@@ -1,5 +1,6 @@
-﻿using Application.Services.UserService;
-using Domain.DomainObjects.Users;
+﻿using Carpool.Application.Interfaces;
+using Carpool.Domain.DomainObjects;
+using Carpool.Domain.SearchPredicates;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Updater.Controllers
@@ -8,20 +9,20 @@ namespace Updater.Controllers
     [ApiController]
     public class UsersController : ControllerBase
     {
-        private readonly IUsersService _userService;
-        public UsersController(IUsersService userService)
+        private readonly IUserService _userService;
+        public UsersController(IUserService userService)
         {
             _userService = userService;
         }
 
-        public class UserDTO
+        public class UserDto
         {
             public string Username { get; set; }
             public string Password { get; set; }
         }
 
         [HttpPost]
-        public async Task<IActionResult> AddNewUser([FromBody] UserDTO userDTO)
+        public async Task<IActionResult> AddNewUser([FromBody] UserDto userDTO)
         {
             IEnumerable<User> searchResult = await _userService.SearchAsync(new UserSearchPredicate() { Username = userDTO.Username });
 

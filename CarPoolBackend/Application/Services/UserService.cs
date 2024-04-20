@@ -1,28 +1,30 @@
-﻿using Application.Repositories;
-using Domain.DomainObjects.Users;
+﻿using Carpool.Application.Interfaces;
+using Carpool.Application.Interfaces.Repositories;
+using Carpool.Domain.DomainObjects;
+using Carpool.Domain.SearchPredicates;
 
-namespace Application.Services.UserService
+namespace Carpool.Application.Services
 {
-    public class UsersService : IUsersService
+    public class UserService : IUserService
     {
-        private readonly IUsersRepository _userRepository;
+        private readonly IUserRepository _userRepository;
 
-        public UsersService(IUsersRepository userRepository)
+        public UserService(IUserRepository userRepository)
         {
             _userRepository = userRepository;
         }
-        public Task<IEnumerable<User>> SearchAsync(UserSearchPredicate predicate)
+        public async Task<IEnumerable<User>> SearchAsync(UserSearchPredicate predicate)
         {
-            return _userRepository.SearchAsync(predicate);
+            return await _userRepository.SearchAsync(predicate);
         }
 
-        public Task<User> SaveAsync(User domainObject)
+        public async Task<User> SaveAsync(User domainObject)
         {
             if (domainObject.IsNew)
             {
                 domainObject.Password = HashPassword(domainObject.Password);
             }
-            return _userRepository.SaveAsync(domainObject);
+            return await _userRepository.SaveAsync(domainObject);
         }
 
         public async Task<(bool isValid, User user)> ValidateCredentialsAsync(string username, string password)

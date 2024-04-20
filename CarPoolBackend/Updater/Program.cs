@@ -1,5 +1,6 @@
-using Application.Repositories;
-using Application.Services.UserService;
+using Carpool.Application.Interfaces;
+using Carpool.Application.Interfaces.Repositories;
+using Carpool.Application.Services;
 using Infrastructure.BaseDbContexts;
 using Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -25,8 +26,8 @@ namespace Updater
                 options.UseNpgsql(config.ConnectionString);
             });
 
-            builder.Services.AddScoped<IUsersRepository, UsersRepository>();
-            builder.Services.AddScoped<IUsersService, UsersService>();
+            builder.Services.AddScoped<IUserRepository, UserRepository>();
+            builder.Services.AddScoped<IUserService, UserService>();
 
             var key = Encoding.ASCII.GetBytes(config.JwtSecretKey);
 

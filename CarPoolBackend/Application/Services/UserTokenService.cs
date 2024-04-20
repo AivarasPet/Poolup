@@ -1,4 +1,6 @@
-﻿namespace Application.Services.UserTokenService
+﻿using Carpool.Application.Interfaces;
+
+namespace Carpool.Application.Services
 {
     public class UserTokenService : IUserTokenService
     {

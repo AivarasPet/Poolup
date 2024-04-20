@@ -1,11 +1,10 @@
-using Application.Repositories;
-using Application.Services.InquiriesService;
-using Application.Services.UserService;
-using Application.Services.UserTokenService;
+using Carpool.Application.Interfaces;
+using Carpool.Application.Interfaces.Repositories;
+using Carpool.Application.Services;
 using Infrastructure.BaseDbContexts;
 using Infrastructure.Repositories;
 using InquiryAPI.Configuration;
-using InquiryAPI.MiddleWare;
+using InquiryAPI.Middleware;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -23,7 +22,7 @@ namespace InquiryAPI
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
             builder.Services.Configure<AppConfiguration>(builder.Configuration);
-            AppConfiguration config = builder.Configuration.Get<AppConfiguration>();
+            AppConfiguration config = builder.Configuration.Get<AppConfiguration>()!;
             builder.Services.AddSingleton<AppConfiguration>(config);
 
             builder.Services.AddDbContext<CarPoolDbContext>(options =>
@@ -54,10 +53,10 @@ namespace InquiryAPI
             builder.Services.AddDbContext<CarPoolDbContext>(options =>
                 options.UseNpgsql(config.ConnectionString));
 
-            builder.Services.AddScoped<IUsersRepository, UsersRepository>();
-            builder.Services.AddScoped<IInquiriesRepository, InquiriesRepository>();
-            builder.Services.AddScoped<IUsersService, UsersService>();
-            builder.Services.AddScoped<IInquiriesService, InquiriesService>();
+            builder.Services.AddScoped<IUserRepository, UserRepository>();
+            builder.Services.AddScoped<ITripsRepository, TripRepository>();
+            builder.Services.AddScoped<IUserService, UserService>();
+            builder.Services.AddScoped<ITripService, TripService>();
             builder.Services.AddScoped<IUserTokenService, UserTokenService>();
 
             var app = builder.Build();

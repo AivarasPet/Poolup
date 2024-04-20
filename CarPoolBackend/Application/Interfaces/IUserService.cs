@@ -1,8 +1,9 @@
-﻿using Domain.DomainObjects.Users;
+﻿using Carpool.Domain.DomainObjects;
+using Carpool.Domain.SearchPredicates;
 
-namespace Application.Services.UserService
+namespace Carpool.Application.Interfaces
 {
-    public interface IUsersService
+    public interface IUserService
     {
         public Task<(bool isValid, User user)> ValidateCredentialsAsync(string username, string password);
         public Task<IEnumerable<User>> SearchAsync(UserSearchPredicate predicate);

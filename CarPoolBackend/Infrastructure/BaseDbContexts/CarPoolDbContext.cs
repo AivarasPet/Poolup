@@ -6,7 +6,7 @@ namespace Infrastructure.BaseDbContexts
     public class CarPoolDbContext : DbContext
     {
         public CarPoolDbContext(DbContextOptions<CarPoolDbContext> options) : base(options) { }
-        public DbSet<InquiryEntity> InquiryEntities { get; set; }
-        public DbSet<UserEntity> UserEntities { get; set; }
+        public DbSet<TripEntity> Trip { get; set; }
+        public DbSet<UserEntity> User { get; set; }
     }
 }

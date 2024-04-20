@@ -7,7 +7,7 @@ namespace Application.Utils
 {
     public class JwtUtils
     {
-        public static string GenerateJwtToken(Guid id, string jwtSecretKey)
+        public static string GenerateJwtToken(string id, string jwtSecretKey)
         {
             var tokenHandler = new JwtSecurityTokenHandler();
             var key = Encoding.ASCII.GetBytes(jwtSecretKey);

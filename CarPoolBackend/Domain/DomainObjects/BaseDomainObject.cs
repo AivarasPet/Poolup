@@ -1,18 +1,26 @@
 ﻿namespace Domain.DomainObjects
 {
-    public class BaseDomainObject
+    public class BaseDomainObject<T>
     {
-        public Guid Id { get; private set; }
+        public T Id { get; private set; }
         protected BaseDomainObject()
         {
-            Id = Guid.NewGuid();
             IsNew = true;
         }
-        protected BaseDomainObject(Guid id)
+        protected BaseDomainObject(T id)
         {
             Id = id;
             IsNew = false;
         }
         public bool IsNew { get; private set; }
+
+        public void UpdateIdAfterDbInsert(T id)
+        {
+            if(IsNew)
+            {
+                Id = id;
+                IsNew = false; 
+            }
+        }
     }
 }

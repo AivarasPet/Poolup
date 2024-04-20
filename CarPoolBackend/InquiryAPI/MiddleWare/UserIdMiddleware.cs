@@ -1,4 +1,4 @@
-﻿using Application.Services.UserTokenService;
+﻿using Carpool.Application.Interfaces;
 
 namespace InquiryAPI.Middleware
 {
@@ -19,7 +19,7 @@ namespace InquiryAPI.Middleware
 
                 if (userIdClaim != null)
                 {
-                    tokenService.UserId = new Guid(userIdClaim.Value);
+                    tokenService.UserId = int.Parse(userIdClaim.Value);
                 }
             }
 

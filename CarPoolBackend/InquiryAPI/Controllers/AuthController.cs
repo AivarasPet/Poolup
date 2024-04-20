@@ -1,6 +1,7 @@
-﻿using Application.Services.UserService;
-using Application.Utils;
-using Domain.DomainObjects.Users;
+﻿using Application.Utils;
+using Carpool.Application.Interfaces;
+using Carpool.Domain.DomainObjects;
+using CarPool.Api.DTOs;
 using InquiryAPI.Configuration;
 using Microsoft.AspNetCore.Mvc;
 
@@ -10,18 +11,12 @@ namespace InquiryAPI.Controllers
     [ApiController]
     public class AuthController : ControllerBase
     {
-        private readonly IUsersService _userService;
+        private readonly IUserService _userService;
         private readonly string _jwtSecretKey;
-        public AuthController(AppConfiguration appConfiguration, IUsersService userService)
+        public AuthController(AppConfiguration appConfiguration, IUserService userService)
         {
             _jwtSecretKey = appConfiguration.JwtSecretKey;
             _userService = userService;
-        }
-
-        public class LoginDTO
-        {
-            public string Username { get; set; }
-            public string Password { get; set; }
         }
 
         [HttpPost]
@@ -30,7 +25,7 @@ namespace InquiryAPI.Controllers
             (bool, User) isUserValid = await _userService.ValidateCredentialsAsync(loginDTO.Username, loginDTO.Password);
             if (isUserValid.Item1)
             {
-                var token = JwtUtils.GenerateJwtToken(isUserValid.Item2.Id, _jwtSecretKey);
+                var token = JwtUtils.GenerateJwtToken(isUserValid.Item2.Id.ToString(), _jwtSecretKey);
                 return Ok(new { token });
             }
 

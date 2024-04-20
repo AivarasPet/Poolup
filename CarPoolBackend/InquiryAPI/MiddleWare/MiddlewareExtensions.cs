@@ -1,6 +1,4 @@
-﻿using InquiryAPI.Middleware;
-
-namespace InquiryAPI.MiddleWare
+﻿namespace InquiryAPI.Middleware
 {
     public static class MiddlewareExtensions
     {
