@@ -13,7 +13,7 @@ namespace InquiryAPI.Middleware
 
         public async Task InvokeAsync(HttpContext context, IUserTokenService tokenService)
         {
-            if (context.User.Identity.IsAuthenticated)
+            if (context.User.Identity!.IsAuthenticated)
             {
                 var userIdClaim = context.User.Claims.Where(q => q.Type == "userId").FirstOrDefault();
 
