@@ -1,0 +1,68 @@
+﻿using Carpool.Domain.DomainObjects;
+using Carpool.Domain.SearchPredicates;
+using Carpool.Infrastructure.Entities;
+using Carpool.Infrastructure.Factories;
+using Infrastructure.BaseDbContexts;
+using Infrastructure.Entities;
+using Microsoft.EntityFrameworkCore;
+
+namespace Carpool.Infrastructure.Repositories
+{
+    public class CarRepository
+    {
+        private readonly CarPoolDbContext _dbContext;
+
+        public CarRepository(CarPoolDbContext dbContext)
+        {
+            _dbContext = dbContext;
+        }
+
+        public async Task<Car> GetByIdAsync(int id)
+        {
+            CarEntity car = await _dbContext.Car.FirstAsync(q => q.Id == id);
+            return CarFactory.Create(car);
+        }
+
+
+        public async Task<Car> SaveAsync(Car domainObject)
+        {
+            CarEntity entity = new CarEntity
+            {
+                Id = domainObject.Id,
+                Maker = domainObject.Maker,
+                Model = domainObject.Model,
+                Year = domainObject.Year
+            };
+
+            if (domainObject.IsNew)
+            {
+                _dbContext.Car.Add(entity);
+            }
+            else
+            {
+                _dbContext.Car.Attach(entity);
+                _dbContext.Entry(entity).State = EntityState.Modified;
+            }
+
+            await _dbContext.SaveChangesAsync();
+
+            domainObject.UpdateIdAfterDbInsert(entity.Id);
+            return domainObject;
+        }
+
+        public async Task<IEnumerable<Car>> SearchAsync(CarSearchPredicate predicate)
+        {
+            IQueryable<CarEntity> queryable = _dbContext
+                .Car
+                .Where(q => (predicate.Id == null || predicate.Id == q.Id)
+                    && (predicate.UserId == null || predicate.UserId.Value == q.UserId)
+                );
+
+            var results = await queryable
+                    .Select(entity => CarFactory.Create(entity))
+                    .ToListAsync();
+
+            return results;
+        }
+    }
+}

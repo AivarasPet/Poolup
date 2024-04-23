@@ -14,24 +14,16 @@ namespace Carpool.Application.Services
             _tripsRepository = inquiriesRepository;
         }
 
-        public Task<Trip> SaveAsync(Trip domainObject)
+        public async Task<Trip> SaveAsync(Trip domainObject)
         {
-            return _tripsRepository.SaveAsync(domainObject);
+            var result = await _tripsRepository.SaveAsync(domainObject);
+            return result;
         }
 
-        public Task<Trip> SaveAsync(Trip domainObject)
+        public async Task<IEnumerable<Trip>> SearchAsync(TripSearchPredicate predicate)
         {
-            throw new NotImplementedException();
-        }
-
-        public Task<IEnumerable<Trip>> SearchAsync(TripSearchPredicate predicate)
-        {
-            return _tripsRepository.SearchAsync(predicate);
-        }
-
-        Task<IEnumerable<Trip>> ITripService.SearchAsync(TripSearchPredicate predicate)
-        {
-            throw new NotImplementedException();
+            var results = await _tripsRepository.SearchAsync(predicate);
+            return results;
         }
     }
 }

@@ -1,4 +1,4 @@
-﻿namespace CarPool.Api.DTOs
+﻿namespace CarPool.Api.DTOs.Trip
 {
     public class TripSaveDto
     {

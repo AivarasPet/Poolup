@@ -1,7 +1,7 @@
 ﻿using Carpool.Application.Interfaces;
 using Carpool.Domain.DomainObjects;
 using Carpool.Domain.SearchPredicates;
-using CarPool.Api.DTOs;
+using CarPool.Api.DTOs.Trip;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -21,19 +21,19 @@ namespace InquiryAPI.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateNew([FromBody] TripSaveDto tripSaveDto)
+        public async Task<IActionResult> Save([FromBody] TripSaveDto tripSaveDto)
         {
             Trip trip = new(tripSaveDto.Description, _userTokenService.UserId);
             trip = await _inquiriesService.SaveAsync(trip);
 
-            TripDto inquiryDTO = new()
+            TripDto tripDto = new()
             {
                 Id = trip.Id,
-                Message = trip.Description,
-                CreationDate = trip.CreationDate,
+                OriginCity = "",
+                DestinationCity = ""
             };
 
-            return Ok(inquiryDTO);
+            return Ok(tripDto);
         }
 
         [HttpGet]
@@ -52,6 +52,11 @@ namespace InquiryAPI.Controllers
                 .ToList();
 
             return Ok(list);
+        }
+
+        private TripDto MapDto(Trip trip)
+        {
+            return null; 
         }
     }
 }

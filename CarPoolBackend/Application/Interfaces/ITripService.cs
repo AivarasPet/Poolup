@@ -5,7 +5,7 @@ namespace Carpool.Application.Interfaces
 {
     public interface ITripService
     {
-        Task<IEnumerable<Trip>> SearchAsync(TripSearchPredicate predicate);
-        Task<Trip> SaveAsync(Trip domainObject);
+        public Task<IEnumerable<Trip>> SearchAsync(TripSearchPredicate predicate);
+        public Task<Trip> SaveAsync(Trip domainObject);
     }
 }
