@@ -1,6 +1,7 @@
 using Carpool.Application.Interfaces;
 using Carpool.Application.Interfaces.Repositories;
 using Carpool.Application.Services;
+using Carpool.Infrastructure.Repositories;
 using Infrastructure.BaseDbContexts;
 using Infrastructure.Repositories;
 using InquiryAPI.Configuration;
@@ -55,8 +56,10 @@ namespace InquiryAPI
 
             builder.Services.AddScoped<IUserRepository, UserRepository>();
             builder.Services.AddScoped<ITripsRepository, TripRepository>();
+            builder.Services.AddScoped<ICarRepository, CarRepository>();
             builder.Services.AddScoped<IUserService, UserService>();
             builder.Services.AddScoped<ITripService, TripService>();
+            builder.Services.AddScoped<ICarService, CarService>();
             builder.Services.AddScoped<IUserTokenService, UserTokenService>();
 
             var app = builder.Build();
