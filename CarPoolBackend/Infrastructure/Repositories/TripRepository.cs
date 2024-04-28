@@ -1,6 +1,7 @@
 ﻿using Carpool.Application.Interfaces.Repositories;
 using Carpool.Domain.DomainObjects;
 using Carpool.Domain.SearchPredicates;
+using Carpool.Infrastructure.Factories;
 using Infrastructure.BaseDbContexts;
 using Infrastructure.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -30,8 +31,29 @@ namespace Infrastructure.Repositories
             {
                 Id = domainObject.Id,
                 Description = domainObject.Description,
-                UserId = domainObject.UserId,
-                CreationDate = domainObject.CreationDate
+                DriverId = domainObject.DriverId,
+                CreationDate = domainObject.CreationDate,
+                DepartureDate = domainObject.DepartureDate,
+                BaggageAllowed = domainObject.BaggageAllowed,
+                DestinationCity = domainObject.DestinationCity,
+                DestinationAddress = domainObject.DestinationAddress,
+                DestinationLatitude = domainObject.DestinationLatitude,
+                DestinationLongitude = domainObject.DestinationLongitude,
+                CarId = domainObject.CarId,
+                ConversationsAllowed = domainObject.ConversationsAllowed,
+                GenderAmenity = domainObject.GenderAmenity,
+                IsMusicPlayed = domainObject.IsMusicPlayed,
+                OriginAddress = domainObject.OriginAddress,
+                OriginCity = domainObject.OriginCity,
+                OriginLatitude = domainObject.OriginLatitude,
+                OriginLongitude = domainObject.OriginLongitude,
+                PetsAllowed = domainObject.PetsAllowed,
+                PickupRadiusInMeters = domainObject.PickupRadiusInMeters,
+                Price = domainObject.Price,
+                SmokingAllowed = domainObject.SmokingAllowed,
+                Status = domainObject.Status,
+                TakenSeats = domainObject.TakenSeats,
+                TotalSeats = domainObject.TotalSeats,
             };
 
             if (domainObject.IsNew)
@@ -55,11 +77,11 @@ namespace Infrastructure.Repositories
             IQueryable<TripEntity> queryable = _dbContext
                 .Trip
                 .Where(q => (predicate.Id == null || predicate.Id == q.Id)
-                    && (predicate.UserId == null || predicate.UserId.Value == q.UserId)
+                    && (predicate.DriverId == null || predicate.DriverId.Value == q.DriverId)
                 );
 
             var results = await queryable
-                    .Select(entity => new Trip(entity.Id, entity.CreationDate, entity.Description, entity.UserId))
+                    .Select(entity => TripFactory.Create(entity))
                     .ToListAsync();
 
             return results;

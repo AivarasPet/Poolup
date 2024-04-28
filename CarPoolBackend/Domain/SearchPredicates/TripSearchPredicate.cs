@@ -3,6 +3,6 @@
     public class TripSearchPredicate
     {
         public int? Id { get; set; }
-        public int? UserId { get; set; }
+        public int? DriverId { get; set; }
     }
 }

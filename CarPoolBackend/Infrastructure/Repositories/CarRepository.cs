@@ -1,14 +1,14 @@
-﻿using Carpool.Domain.DomainObjects;
+﻿using Carpool.Application.Interfaces.Repositories;
+using Carpool.Domain.DomainObjects;
 using Carpool.Domain.SearchPredicates;
 using Carpool.Infrastructure.Entities;
 using Carpool.Infrastructure.Factories;
 using Infrastructure.BaseDbContexts;
-using Infrastructure.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace Carpool.Infrastructure.Repositories
 {
-    public class CarRepository
+    public class CarRepository : ICarRepository
     {
         private readonly CarPoolDbContext _dbContext;
 
@@ -31,7 +31,8 @@ namespace Carpool.Infrastructure.Repositories
                 Id = domainObject.Id,
                 Maker = domainObject.Maker,
                 Model = domainObject.Model,
-                Year = domainObject.Year
+                Year = domainObject.Year,
+                UserId = domainObject.UserId,
             };
 
             if (domainObject.IsNew)

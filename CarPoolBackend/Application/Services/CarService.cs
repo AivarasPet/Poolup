@@ -14,14 +14,10 @@ namespace Carpool.Application.Services
             _carRepository = carRepository;
         }
 
-        public Task<Car> SaveAsync(Car domainObject)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task<IEnumerable<Car>> SearchAsync(CarSearchPredicate predicate)
-        {
-            throw new NotImplementedException();
-        }
+        public async Task<Car> SaveAsync(Car domainObject) =>
+            await _carRepository.SaveAsync(domainObject);
+        
+        public async Task<IEnumerable<Car>> SearchAsync(CarSearchPredicate predicate) =>
+            await _carRepository.SearchAsync(predicate);
     }
 }

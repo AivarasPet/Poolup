@@ -23,14 +23,38 @@ namespace InquiryAPI.Controllers
         [HttpPost]
         public async Task<IActionResult> Save([FromBody] TripSaveDto tripSaveDto)
         {
-            Trip trip = new(tripSaveDto.Description, _userTokenService.UserId);
+            Trip trip = tripSaveDto.Id != null
+            ? new Trip(tripSaveDto.Id.Value) { DestinationCity = tripSaveDto.DestinationCity, OriginCity = tripSaveDto.OriginCity }
+            : new Trip(tripSaveDto.CarId, tripSaveDto.DriverId) { DestinationCity = tripSaveDto.DestinationCity, OriginCity = tripSaveDto.OriginCity };
+
+            trip.DepartureDate = tripSaveDto.DepartureDate;
+            trip.DestinationCity = tripSaveDto.DestinationCity;
+            trip.DestinationAddress = tripSaveDto.DestinationAddress;
+            trip.DestinationLatitude = tripSaveDto.DestinationLatitude;
+            trip.DestinationLongitude = tripSaveDto.DestinationLongitude;
+            trip.CreationDate = tripSaveDto.CreationDate;
+            trip.BaggageAllowed = tripSaveDto.BaggageAllowed;
+            trip.CarId = tripSaveDto.CarId;
+            trip.ConversationsAllowed = tripSaveDto.ConversationsAllowed;
+            trip.GenderAmenity = tripSaveDto.GenderAmenity;
+            trip.IsMusicPlayed = tripSaveDto.IsMusicPlayed;
+            trip.OriginAddress = tripSaveDto.OriginAddress;
+            trip.OriginCity = tripSaveDto.OriginCity;
+            trip.OriginLatitude = tripSaveDto.OriginLatitude;
+            trip.OriginLongitude = tripSaveDto.OriginLongitude;
+            trip.PetsAllowed = tripSaveDto.PetsAllowed;
+            trip.PickupRadiusInMeters = tripSaveDto.PickupRadiusInMeters;
+            trip.Price = tripSaveDto.Price;
+            trip.SmokingAllowed = tripSaveDto.SmokingAllowed;
+            trip.Status = tripSaveDto.Status;
+            trip.TakenSeats = tripSaveDto.TakenSeats;
+            trip.TotalSeats = tripSaveDto.TotalSeats;
+
             trip = await _inquiriesService.SaveAsync(trip);
 
             TripDto tripDto = new()
             {
                 Id = trip.Id,
-                OriginCity = "",
-                DestinationCity = ""
             };
 
             return Ok(tripDto);
@@ -40,7 +64,7 @@ namespace InquiryAPI.Controllers
         public async Task<ActionResult<List<TripListItemDto>>> List()
         {
             IEnumerable<Trip> fetchedItems = await _inquiriesService
-                .SearchAsync(new TripSearchPredicate() { UserId = _userTokenService.UserId });
+                .SearchAsync(new TripSearchPredicate() { DriverId = _userTokenService.UserId });
 
             List<TripListItemDto> list = fetchedItems
                 .OrderByDescending(q => q.CreationDate)
@@ -56,7 +80,7 @@ namespace InquiryAPI.Controllers
 
         private TripDto MapDto(Trip trip)
         {
-            return null; 
+            return null;
         }
     }
 }
