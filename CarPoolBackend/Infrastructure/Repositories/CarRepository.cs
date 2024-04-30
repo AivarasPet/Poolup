@@ -17,10 +17,17 @@ namespace Carpool.Infrastructure.Repositories
             _dbContext = dbContext;
         }
 
+
         public async Task<Car> GetByIdAsync(int id)
         {
-            CarEntity car = await _dbContext.Car.FirstAsync(q => q.Id == id);
-            return CarFactory.Create(car);
+            var entity = await _dbContext.Car.FindAsync(id);
+
+            if (entity == null)
+            {
+                throw new KeyNotFoundException($"No entity found with ID {id}");
+            }
+
+            return CarFactory.Create(entity);
         }
 
 
