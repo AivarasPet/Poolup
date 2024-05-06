@@ -1,0 +1,70 @@
+{
+	"info": {
+		"_postman_id": "0f5dd3c6-59bd-4bf4-b849-eb9dc52a320c",
+		"name": "Carpool_Cars",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "16505155"
+	},
+	"item": [
+		{
+			"name": "Save",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiIxIiwibmJmIjoxNzE0NDE4MjkyLCJleHAiOjE3MTcwMTAyOTIsImlhdCI6MTcxNDQxODI5Mn0.R82yFvc1fKfIWc-Yosa1r7AUkbUqIowUh7nVlQ_wS6I",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"maker\": \"s\",\r\n  \"model\": \"string\",\r\n  \"year\": 2000\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:5248/Cars",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "5248",
+					"path": [
+						"Cars"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "List",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiIxIiwibmJmIjoxNzE0NDE4MjkyLCJleHAiOjE3MTcwMTAyOTIsImlhdCI6MTcxNDQxODI5Mn0.R82yFvc1fKfIWc-Yosa1r7AUkbUqIowUh7nVlQ_wS6I",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:5248/Cars/list",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "5248",
+					"path": [
+						"Cars",
+						"list"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}
