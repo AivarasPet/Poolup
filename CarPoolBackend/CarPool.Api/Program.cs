@@ -55,10 +55,12 @@ namespace InquiryAPI
                 options.UseNpgsql(config.ConnectionString));
 
             builder.Services.AddScoped<IUserRepository, UserRepository>();
-            builder.Services.AddScoped<ITripsRepository, TripRepository>();
+            builder.Services.AddScoped<ITripRepository, TripRepository>();
+            builder.Services.AddScoped<ITripReservationRepository, TripReservationRepository>();
             builder.Services.AddScoped<ICarRepository, CarRepository>();
             builder.Services.AddScoped<IUserService, UserService>();
             builder.Services.AddScoped<ITripService, TripService>();
+            builder.Services.AddScoped<ITripReservationService, TripReservationService>();
             builder.Services.AddScoped<ICarService, CarService>();
             builder.Services.AddScoped<IUserTokenService, UserTokenService>();
 

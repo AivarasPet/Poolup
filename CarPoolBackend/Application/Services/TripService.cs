@@ -9,10 +9,10 @@ namespace Carpool.Application.Services
 {
     public class TripService : ITripService
     {
-        private readonly ITripsRepository _tripRepository;
+        private readonly ITripRepository _tripRepository;
         private readonly IUserTokenService _userTokenService;
 
-        public TripService(ITripsRepository tripRepository, IUserTokenService userTokenService)
+        public TripService(ITripRepository tripRepository, IUserTokenService userTokenService)
         {
             _userTokenService = userTokenService;
             _tripRepository = tripRepository;
@@ -28,7 +28,7 @@ namespace Carpool.Application.Services
                 Trip current = await _tripRepository.GetByIdAsync(domainObject.Id);
                 if (domainObject.DriverId != current.DriverId)
                 {
-                    throw new CarException(CarExceptionType.UserHasNoAccessToThisCar);
+                    throw new TripException(TripExceptionType.UserHasNoAccessToThisTrip);
                 }
             }
             else

@@ -12,6 +12,7 @@ namespace Infrastructure.BaseDbContexts
         }
 
         public DbSet<TripEntity> Trip { get; set; }
+        public DbSet<TripReservationEntity> TripReservation { get; set; }
         public DbSet<UserEntity> User { get; set; }
         public DbSet<CarEntity> Car { get; set; }
 
@@ -21,6 +22,8 @@ namespace Infrastructure.BaseDbContexts
 
             // Apply entity configurations
             modelBuilder.ApplyConfiguration(new TripCfg());
+            modelBuilder.ApplyConfiguration(new TripReservationCfg());
+            modelBuilder.ApplyConfiguration(new UserCfg());
             modelBuilder.ApplyConfiguration(new CarCfg());
         }
     }

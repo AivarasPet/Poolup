@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Repositories
 {
-    public class TripRepository : ITripsRepository
+    public class TripRepository : ITripRepository
     {
 
         private readonly CarPoolDbContext _dbContext;

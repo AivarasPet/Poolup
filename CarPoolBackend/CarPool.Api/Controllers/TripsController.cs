@@ -12,11 +12,11 @@ namespace InquiryAPI.Controllers
     [Authorize]
     public partial class TripsController : ControllerBase
     {
-        private readonly ITripService _inquiriesService;
+        private readonly ITripService _tripService;
         private readonly IUserTokenService _userTokenService;
         public TripsController(ITripService inquiriesService, IUserTokenService userTokenService)
         {
-            _inquiriesService = inquiriesService;
+            _tripService = inquiriesService;
             _userTokenService = userTokenService;
         }
 
@@ -50,7 +50,7 @@ namespace InquiryAPI.Controllers
             trip.TakenSeats = tripSaveDto.TakenSeats;
             trip.TotalSeats = tripSaveDto.TotalSeats;
 
-            trip = await _inquiriesService.SaveAsync(trip);
+            trip = await _tripService.SaveAsync(trip);
 
             TripDto tripDto = new()
             {
@@ -63,7 +63,7 @@ namespace InquiryAPI.Controllers
         [HttpGet]
         public async Task<ActionResult<List<TripListItemDto>>> List()
         {
-            IEnumerable<Trip> fetchedItems = await _inquiriesService
+            IEnumerable<Trip> fetchedItems = await _tripService
                 .SearchAsync(new TripSearchPredicate() { DriverId = _userTokenService.UserId });
 
             List<TripListItemDto> list = fetchedItems
