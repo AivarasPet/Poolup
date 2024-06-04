@@ -2,7 +2,7 @@
 
 namespace Carpool.Domain.Exceptions
 {
-    public class CarException : Exception
+    public class CarException : BaseException
     {
         public CarExceptionType CarExceptionType { get; private set; }
 

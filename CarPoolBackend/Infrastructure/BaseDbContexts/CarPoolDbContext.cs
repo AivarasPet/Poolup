@@ -15,6 +15,9 @@ namespace Infrastructure.BaseDbContexts
         public DbSet<TripReservationEntity> TripReservation { get; set; }
         public DbSet<UserEntity> User { get; set; }
         public DbSet<CarEntity> Car { get; set; }
+        public DbSet<ConversationEntity> Conversation { get; set; }
+        public DbSet<ConversationParticipantEntity> ConversationParticipant { get; set; }
+        public DbSet<MessageEntity> Message { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -25,6 +28,9 @@ namespace Infrastructure.BaseDbContexts
             modelBuilder.ApplyConfiguration(new TripReservationCfg());
             modelBuilder.ApplyConfiguration(new UserCfg());
             modelBuilder.ApplyConfiguration(new CarCfg());
+            modelBuilder.ApplyConfiguration(new ConversationCfg());
+            modelBuilder.ApplyConfiguration(new ConversationParticipantCfg());
+            modelBuilder.ApplyConfiguration(new MessageCfg());
         }
     }
 }

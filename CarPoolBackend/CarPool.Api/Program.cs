@@ -54,15 +54,21 @@ namespace InquiryAPI
             builder.Services.AddDbContext<CarPoolDbContext>(options =>
                 options.UseNpgsql(config.ConnectionString));
 
+            #region Services and Repositories
             builder.Services.AddScoped<IUserRepository, UserRepository>();
-            builder.Services.AddScoped<ITripRepository, TripRepository>();
-            builder.Services.AddScoped<ITripReservationRepository, TripReservationRepository>();
-            builder.Services.AddScoped<ICarRepository, CarRepository>();
             builder.Services.AddScoped<IUserService, UserService>();
-            builder.Services.AddScoped<ITripService, TripService>();
-            builder.Services.AddScoped<ITripReservationService, TripReservationService>();
-            builder.Services.AddScoped<ICarService, CarService>();
             builder.Services.AddScoped<IUserTokenService, UserTokenService>();
+            builder.Services.AddScoped<ITripRepository, TripRepository>();
+            builder.Services.AddScoped<ITripService, TripService>();
+            builder.Services.AddScoped<ITripReservationRepository, TripReservationRepository>();
+            builder.Services.AddScoped<ITripReservationService, TripReservationService>();
+            builder.Services.AddScoped<ICarRepository, CarRepository>();
+            builder.Services.AddScoped<ICarService, CarService>();
+            builder.Services.AddScoped<IMessageRepository, MessageRepository>();
+            builder.Services.AddScoped<IMessageService, MessageService>();
+            builder.Services.AddScoped<IConversationRepository, ConversationRepository>();
+            builder.Services.AddScoped<IConversationService, ConversationService>();
+            #endregion
 
             var app = builder.Build();
 
@@ -82,6 +88,7 @@ namespace InquiryAPI
             app.UseAuthorization();
             app.UseWebSockets();
             app.UseUserIdMiddleware();
+            app.UseErrorHandlingMiddleware();
 
             app.MapControllers();
 

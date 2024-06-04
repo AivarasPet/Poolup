@@ -2,7 +2,7 @@
 
 namespace Carpool.Domain.Exceptions
 {
-    public class TripReservationException : Exception
+    public class TripReservationException : BaseException
     {
         public TripReservationExceptionType _tripReservationExceptionType { get; private set; }
 
