@@ -10,7 +10,7 @@ namespace Carpool.Infrastructure.Entities
         public int UserId { get; set; }
         public int Seats { get; set; }
         public DateTime ReservationDate { get; set; }
-        public ReservationStatus Status { get; set; } 
+        public ReservationStatus Status { get; set; }
         public required string OriginCity { get; set; }
         public required string DestinationCity { get; set; }
         public bool WillPickUpUser { get; set; }
@@ -21,5 +21,6 @@ namespace Carpool.Infrastructure.Entities
         public string? UserDestinationAddress { get; set; }
         public double UserDestinationLatitude { get; set; }
         public double UserDestinationLongitude { get; set; }
+        public Guid MessageId { get; set; }
     }
 }

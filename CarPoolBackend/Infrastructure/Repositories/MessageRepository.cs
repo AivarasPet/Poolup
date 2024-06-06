@@ -27,13 +27,14 @@ namespace Carpool.Infrastructure.Repositories
                             orderby msg.Timestamp descending
                             select new MessageDto 
                             {
+                                Id = msg.Id,
                                 Content = msg.Content,
                                 SenderId = msg.SenderId,
                                 MessageType = msg.MessageType,
                                 Timestamp = msg.Timestamp
                             })
-                           .Skip(messageSearchPredicate.Skip)
-                           .Take(50);
+                           .Skip((messageSearchPredicate.CurrentPage-1) * messageSearchPredicate.PageSize)
+                           .Take(messageSearchPredicate.PageSize);
 
             return await messages.ToListAsync();
         }

@@ -37,5 +37,6 @@ namespace Carpool.Domain.DomainObjects
         public string? UserDestinationAddress { get; set; }
         public double UserDestinationLatitude { get; set; }
         public double UserDestinationLongitude { get; set; }
+        public Guid MessageId { get; set; }
     }
 }
