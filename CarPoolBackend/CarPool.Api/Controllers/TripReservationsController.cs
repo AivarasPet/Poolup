@@ -42,6 +42,8 @@ namespace CarPool.Api.Controllers
             TripReservationDto tripReservationDto = new()
             {
                 Id = tripReservation.Id,
+                OriginCity = tripReservation.OriginCity,
+                DestinationCity = tripReservation.DestinationCity,
             };
 
             return Ok(tripReservationDto);

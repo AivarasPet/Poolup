@@ -23,7 +23,6 @@ namespace Carpool.Infrastructure.Repositories
                             on cp.ConversationId equals msg.ConversationId
                             where cp.ConversationId == messageSearchPredicate.ConversationId
                                 && cp.UserId == messageSearchPredicate.UserId
-                                && msg.Timestamp > messageSearchPredicate.Since
                             orderby msg.Timestamp descending
                             select new MessageDto 
                             {
