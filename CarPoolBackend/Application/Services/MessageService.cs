@@ -1,8 +1,25 @@
 ﻿using Carpool.Application.Interfaces;
+using Carpool.Application.Interfaces.Repositories;
+using Carpool.Domain.DomainObjects;
+using Carpool.Domain.Dto;
+using Carpool.Domain.SearchPredicates;
 
 namespace Carpool.Application.Services
 {
-    public class MessageService : IMessageService 
+    public class MessageService : IMessageService
     {
+        private readonly IMessageRepository _messageRepository;
+
+        public MessageService(IMessageRepository messageRepository)
+        {
+            _messageRepository = messageRepository;
+        }
+
+        public async Task<List<MessageDto>> List(MessageSearchPredicate messageSearchPredicate)
+            => await _messageRepository.List(messageSearchPredicate);
+
+        public async Task<bool> SendMessageAsync(Message message)
+            => await _messageRepository.SendMessageAsync(message);
+        
     }
 }
