@@ -15,8 +15,8 @@ namespace Carpool.Application.Services
             _messageRepository = messageRepository;
         }
 
-        public async Task<List<MessageDto>> List(MessageSearchPredicate messageSearchPredicate)
-            => await _messageRepository.List(messageSearchPredicate);
+        public async Task<List<MessageDto>> List(MessageFilter messageFilter, int userId)
+            => await _messageRepository.List(messageFilter, userId);
 
         public async Task<bool> SendMessageAsync(Message message)
             => await _messageRepository.SendMessageAsync(message);

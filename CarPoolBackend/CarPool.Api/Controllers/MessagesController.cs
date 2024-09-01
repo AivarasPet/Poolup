@@ -1,5 +1,7 @@
 ﻿using Carpool.Application.Interfaces;
 using Carpool.Domain.DomainObjects;
+using Carpool.Domain.Dto;
+using Carpool.Domain.SearchPredicates;
 using CarPool.Api.DTOs.Message;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -33,6 +35,11 @@ namespace CarPool.Api.Controllers
 
             var result = await _messageService.SendMessageAsync(message);
             return Ok(result);
-        } 
+        }
+
+        [HttpGet]
+        public async Task<List<MessageDto>> GetMessages([FromQuery] MessageFilter filter)
+            => await _messageService.List(filter, _userTokenService.UserId);
+        
     }
 }

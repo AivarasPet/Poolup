@@ -1,6 +1,6 @@
-﻿using Carpool.Application.Interfaces;
+﻿using Carpool.Application.Interfaces;       
 
-namespace InquiryAPI.Middleware
+namespace Carpool.Api.Middleware
 {
     public class UserIdMiddleware
     {
