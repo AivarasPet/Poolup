@@ -1,5 +1,6 @@
 ﻿using Carpool.Infrastructure.Entities;
 using Carpool.Infrastructure.EntityConfigurations;
+using Carpool.Infrastructure.Utils;
 using Infrastructure.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -22,6 +23,8 @@ namespace Infrastructure.BaseDbContexts
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
+            modelBuilder.UseSnakeCaseNamingConvention();
 
             // Apply entity configurations
             modelBuilder.ApplyConfiguration(new TripCfg());

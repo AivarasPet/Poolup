@@ -5,6 +5,6 @@
         public int Id { get; set; }
         public int ConversationId { get; set; }
         public int UserId { get; set; }
-        public Guid LastReadMessageId { get; set; }
+        public long LastReadMessageId { get; set; }
     }
 }

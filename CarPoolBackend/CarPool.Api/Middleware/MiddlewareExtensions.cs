@@ -1,4 +1,5 @@
-﻿using CarPool.Api.Middleware;
+﻿using Carpool.Api.Middleware;
+using CarPool.Api.Middleware;
 
 namespace InquiryAPI.Middleware
 {
