@@ -2,6 +2,7 @@ using Carpool.Application.Interfaces;
 using Carpool.Application.Interfaces.Repositories;
 using Carpool.Application.Services;
 using Carpool.Infrastructure.Repositories;
+using IdGen.DependencyInjection;
 using Infrastructure.BaseDbContexts;
 using Infrastructure.Repositories;
 using InquiryAPI.Configuration;
@@ -25,6 +26,7 @@ namespace InquiryAPI
             builder.Services.Configure<AppConfiguration>(builder.Configuration);
             AppConfiguration config = builder.Configuration.Get<AppConfiguration>()!;
             builder.Services.AddSingleton<AppConfiguration>(config);
+            builder.Services.AddIdGen(1); // TODO: add it to appsettings
 
             builder.Services.AddDbContext<CarPoolDbContext>(options =>
             {

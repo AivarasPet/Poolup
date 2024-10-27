@@ -43,12 +43,11 @@ namespace Carpool.Infrastructure.Repositories
 
         public async Task<bool> SendMessageAsync(Message message)
         {
-            //TODO: Rename tables to normal format for postgres
             var query = @"
-                INSERT INTO public.Message (Id, ConversationId, Timestamp, SenderId, MessageType, Content)
+                INSERT INTO public.message (id, conversation_id, timestamp, sender_id, message_type, content)
                 SELECT @Id, @ConversationId, @Timestamp, @SenderId, @MessageType, @Content
-                FROM public.ConversationParticipant
-                WHERE ConversationId = @ConversationId AND UserId = @SenderId;
+                FROM public.conversation_participant
+                WHERE conversation_id = @ConversationId AND user_id = @SenderId;
             ";
 
             // Open the connection using the existing DbContext's connection
