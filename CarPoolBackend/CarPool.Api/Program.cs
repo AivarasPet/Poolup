@@ -20,21 +20,28 @@ namespace InquiryAPI
         {
             var builder = WebApplication.CreateBuilder(args);
 
+            // Registering services
             builder.Services.AddControllers();
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
             builder.Services.Configure<AppConfiguration>(builder.Configuration);
-            AppConfiguration config = builder.Configuration.Get<AppConfiguration>()!;
+
+            // Configuring AppSettings and adding to DI container
+            AppConfiguration config = builder.Configuration.Get<AppConfiguration>();
+            if (config == null) throw new InvalidOperationException("AppConfiguration is missing in configuration.");
             builder.Services.AddSingleton<AppConfiguration>(config);
-            builder.Services.AddIdGen(1); // TODO: add it to appsettings
 
+            // Adding IdGen (you can also add it to appsettings if needed)
+            builder.Services.AddIdGen(1);
+
+            // Configure the DbContext
             builder.Services.AddDbContext<CarPoolDbContext>(options =>
-            {
-                options.UseNpgsql(config.ConnectionString);
-            });
+                options.UseNpgsql(config.ConnectionString));
 
+            builder.Services.AddHealthChecks();
+
+            // JWT Authentication setup
             var key = Encoding.ASCII.GetBytes(config.JwtSecretKey);
-
             builder.Services.AddAuthentication(options =>
             {
                 options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -53,9 +60,7 @@ namespace InquiryAPI
                 };
             });
 
-            builder.Services.AddDbContext<CarPoolDbContext>(options =>
-                options.UseNpgsql(config.ConnectionString));
-
+            // Registering Services and Repositories
             #region Services and Repositories
             builder.Services.AddScoped<IUserRepository, UserRepository>();
             builder.Services.AddScoped<IUserService, UserService>();
@@ -74,33 +79,45 @@ namespace InquiryAPI
 
             var app = builder.Build();
 
+            // Development environment setup
             if (app.Environment.IsDevelopment())
             {
                 app.UseSwagger();
                 app.UseSwaggerUI();
             }
 
-            app.UseCors();
+            // Use Cors if configured
+            app.UseCors(policy =>
+                policy.AllowAnyOrigin()
+                      .AllowAnyMethod()
+                      .AllowAnyHeader()
+            );
 
+            // Enabling HTTPS Redirection
             app.UseHttpsRedirection();
 
+            // Routing and Authentication Middleware
             app.UseRouting();
-
             app.UseAuthentication();
             app.UseAuthorization();
             app.UseWebSockets();
             app.UseUserIdMiddleware();
             app.UseErrorHandlingMiddleware();
 
+            // Mapping Controllers
             app.MapControllers();
 
-            using (IServiceScope scope = app.Services.CreateScope())
+            // Health Checks
+            app.UseHealthChecks("/health");
+
+            // Apply migrations on startup
+            using (var scope = app.Services.CreateScope())
             {
-                IServiceProvider services = scope.ServiceProvider;
-                CarPoolDbContext dbContext = services.GetRequiredService<CarPoolDbContext>();
+                var dbContext = scope.ServiceProvider.GetRequiredService<CarPoolDbContext>();
                 dbContext.Database.Migrate();
             }
 
+            // Run the application
             app.Run();
         }
     }
