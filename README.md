@@ -8,7 +8,8 @@ dotnet ef migrations add InitialCreate --context CarPoolDbContext --project Infr
 
 ## Creating Docker image:
 Go to \CarPool\CarPoolBackend
-docker build -t ecs/carpool -f ./CarPool.Api/Dockerfile 
+
+docker build -t ecs/carpool -f ./CarPool.Api/Dockerfile .
 
 ## How to Do Pull Requests
 
