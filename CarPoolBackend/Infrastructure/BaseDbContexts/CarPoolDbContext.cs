@@ -8,9 +8,8 @@ namespace Infrastructure.BaseDbContexts
 {
     public class CarPoolDbContext : DbContext
     {
-        public CarPoolDbContext(DbContextOptions<CarPoolDbContext> options) : base(options)
-        {
-        }
+        public CarPoolDbContext(DbContextOptions<CarPoolDbContext> options)
+            : base(options) { }
 
         public DbSet<TripEntity> Trip { get; set; }
         public DbSet<TripReservationEntity> TripReservation { get; set; }

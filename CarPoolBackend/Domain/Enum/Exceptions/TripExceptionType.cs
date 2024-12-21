@@ -3,6 +3,6 @@
     public enum TripExceptionType
     {
         None = 0,
-        UserHasNoAccessToThisTrip = 1
+        UserHasNoAccessToThisTrip = 1,
     }
 }

@@ -12,7 +12,11 @@ namespace CarPool.Api.Controllers
     {
         private readonly IConversationService _conversationService;
         private readonly IUserTokenService _userTokenService;
-        public ConversationsController(IConversationService conversationService, IUserTokenService userTokenService)
+
+        public ConversationsController(
+            IConversationService conversationService,
+            IUserTokenService userTokenService
+        )
         {
             _conversationService = conversationService;
             _userTokenService = userTokenService;
@@ -21,13 +25,15 @@ namespace CarPool.Api.Controllers
         [HttpGet]
         public async Task<ActionResult<List<ConversationListItemDto>>> GetConversations()
         {
-            var results = await _conversationService.GetConversations(new Carpool.Domain.SearchPredicates.ConversationSearchPredicate()
-            {
-                CurrentPage = 1,
-                UserId = _userTokenService.UserId
-            });
+            var results = await _conversationService.GetConversations(
+                new Carpool.Domain.SearchPredicates.ConversationSearchPredicate()
+                {
+                    CurrentPage = 1,
+                    UserId = _userTokenService.UserId,
+                }
+            );
 
             return Ok(results);
-        } 
+        }
     }
 }

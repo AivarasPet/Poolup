@@ -1,3 +1,4 @@
+using System.Text;
 using Carpool.Application.Interfaces;
 using Carpool.Application.Interfaces.Repositories;
 using Carpool.Application.Services;
@@ -10,7 +11,6 @@ using InquiryAPI.Middleware;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using System.Text;
 
 namespace InquiryAPI
 {
@@ -28,7 +28,10 @@ namespace InquiryAPI
 
             // Configuring AppSettings and adding to DI container
             AppConfiguration config = builder.Configuration.Get<AppConfiguration>();
-            if (config == null) throw new InvalidOperationException("AppConfiguration is missing in configuration.");
+            if (config == null)
+                throw new InvalidOperationException(
+                    "AppConfiguration is missing in configuration."
+                );
             builder.Services.AddSingleton<AppConfiguration>(config);
 
             // Adding IdGen (you can also add it to appsettings if needed)
@@ -36,29 +39,31 @@ namespace InquiryAPI
 
             // Configure the DbContext
             builder.Services.AddDbContext<CarPoolDbContext>(options =>
-                options.UseNpgsql(config.ConnectionString));
+                options.UseNpgsql(config.ConnectionString)
+            );
 
             builder.Services.AddHealthChecks();
 
             // JWT Authentication setup
             var key = Encoding.ASCII.GetBytes(config.JwtSecretKey);
-            builder.Services.AddAuthentication(options =>
-            {
-                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-            })
-            .AddJwtBearer(options =>
-            {
-                options.RequireHttpsMetadata = false;
-                options.SaveToken = true;
-                options.TokenValidationParameters = new TokenValidationParameters
+            builder
+                .Services.AddAuthentication(options =>
                 {
-                    ValidateIssuerSigningKey = true,
-                    IssuerSigningKey = new SymmetricSecurityKey(key),
-                    ValidateIssuer = false,
-                    ValidateAudience = false
-                };
-            });
+                    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+                })
+                .AddJwtBearer(options =>
+                {
+                    options.RequireHttpsMetadata = false;
+                    options.SaveToken = true;
+                    options.TokenValidationParameters = new TokenValidationParameters
+                    {
+                        ValidateIssuerSigningKey = true,
+                        IssuerSigningKey = new SymmetricSecurityKey(key),
+                        ValidateIssuer = false,
+                        ValidateAudience = false,
+                    };
+                });
 
             // Registering Services and Repositories
             #region Services and Repositories
@@ -87,11 +92,7 @@ namespace InquiryAPI
             }
 
             // Use Cors if configured
-            app.UseCors(policy =>
-                policy.AllowAnyOrigin()
-                      .AllowAnyMethod()
-                      .AllowAnyHeader()
-            );
+            app.UseCors(policy => policy.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader());
 
             // Enabling HTTPS Redirection
             app.UseHttpsRedirection();

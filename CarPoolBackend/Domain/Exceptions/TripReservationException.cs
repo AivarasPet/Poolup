@@ -6,7 +6,10 @@ namespace Carpool.Domain.Exceptions
     {
         public TripReservationExceptionType _tripReservationExceptionType { get; private set; }
 
-        public TripReservationException(string message, TripReservationExceptionType tripReservationExceptionType)
+        public TripReservationException(
+            string message,
+            TripReservationExceptionType tripReservationExceptionType
+        )
             : base(message)
         {
             _tripReservationExceptionType = tripReservationExceptionType;

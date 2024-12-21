@@ -33,7 +33,8 @@ namespace Carpool.Infrastructure.Utils
 
         private static string ToSnakeCase(this string name)
         {
-            if (string.IsNullOrEmpty(name)) return name;
+            if (string.IsNullOrEmpty(name))
+                return name;
 
             var builder = new System.Text.StringBuilder();
             for (int i = 0; i < name.Length; i++)
@@ -46,5 +47,4 @@ namespace Carpool.Infrastructure.Utils
             return builder.ToString();
         }
     }
-
 }

@@ -10,7 +10,6 @@ namespace Infrastructure.Repositories
 {
     public class TripRepository : ITripRepository
     {
-
         private readonly CarPoolDbContext _dbContext;
 
         public TripRepository(CarPoolDbContext dbContext)
@@ -23,7 +22,6 @@ namespace Infrastructure.Repositories
             IEnumerable<Trip> inquiries = await SearchAsync(new TripSearchPredicate() { Id = id });
             return inquiries.First();
         }
-
 
         public async Task<Trip> SaveAsync(Trip domainObject)
         {
@@ -74,15 +72,14 @@ namespace Infrastructure.Repositories
 
         public async Task<IEnumerable<Trip>> SearchAsync(TripSearchPredicate predicate)
         {
-            IQueryable<TripEntity> queryable = _dbContext
-                .Trip
-                .Where(q => (predicate.Id == null || predicate.Id == q.Id)
-                    && (predicate.DriverId == null || predicate.DriverId.Value == q.DriverId)
-                );
+            IQueryable<TripEntity> queryable = _dbContext.Trip.Where(q =>
+                (predicate.Id == null || predicate.Id == q.Id)
+                && (predicate.DriverId == null || predicate.DriverId.Value == q.DriverId)
+            );
 
             var results = await queryable
-                    .Select(entity => TripFactory.Create(entity))
-                    .ToListAsync();
+                .Select(entity => TripFactory.Create(entity))
+                .ToListAsync();
 
             return results;
         }

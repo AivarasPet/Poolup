@@ -1,9 +1,9 @@
-﻿using Carpool.Application.Interfaces;
+﻿using CarPool.Api.DTOs.Trip;
+using CarPool.Api.DTOs.TripReservation;
+using Carpool.Application.Interfaces;
 using Carpool.Application.Objects;
 using Carpool.Domain.DomainObjects;
 using Carpool.Domain.SearchPredicates;
-using CarPool.Api.DTOs.Trip;
-using CarPool.Api.DTOs.TripReservation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -22,21 +22,45 @@ namespace CarPool.Api.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> ReserveSeats([FromBody] TripReservationSaveDto tripReservationSaveDto)
+        public async Task<IActionResult> ReserveSeats(
+            [FromBody] TripReservationSaveDto tripReservationSaveDto
+        )
         {
-            TripReservation tripReservation = tripReservationSaveDto.Id != null
-            ? new TripReservation(tripReservationSaveDto.Id.Value) { DestinationCity = tripReservationSaveDto.DestinationCity, OriginCity = tripReservationSaveDto.OriginCity, Seats = tripReservationSaveDto.Seats }
-            : new TripReservation(tripReservationSaveDto.TripId, tripReservationSaveDto.Seats) { DestinationCity = tripReservationSaveDto.DestinationCity, OriginCity = tripReservationSaveDto.OriginCity };
+            TripReservation tripReservation =
+                tripReservationSaveDto.Id != null
+                    ? new TripReservation(tripReservationSaveDto.Id.Value)
+                    {
+                        DestinationCity = tripReservationSaveDto.DestinationCity,
+                        OriginCity = tripReservationSaveDto.OriginCity,
+                        Seats = tripReservationSaveDto.Seats,
+                    }
+                    : new TripReservation(
+                        tripReservationSaveDto.TripId,
+                        tripReservationSaveDto.Seats
+                    )
+                    {
+                        DestinationCity = tripReservationSaveDto.DestinationCity,
+                        OriginCity = tripReservationSaveDto.OriginCity,
+                    };
 
             tripReservation.WillPickUpUser = tripReservationSaveDto.WillPickUpUser;
             tripReservation.WillDropOffUser = tripReservationSaveDto.WillDropOffUser;
             tripReservation.UserOriginAddress = tripReservationSaveDto.UserOrigin.Address;
             tripReservation.UserOriginLatitude = tripReservationSaveDto.UserOrigin.LatLng.Latitude;
-            tripReservation.UserOriginLongitude = tripReservationSaveDto.UserOrigin.LatLng.Longitude;            
+            tripReservation.UserOriginLongitude = tripReservationSaveDto
+                .UserOrigin
+                .LatLng
+                .Longitude;
             tripReservation.UserDestinationAddress = tripReservationSaveDto.UserDestination.Address;
-            tripReservation.UserDestinationLatitude = tripReservationSaveDto.UserDestination.LatLng.Latitude;
-            tripReservation.UserDestinationLongitude = tripReservationSaveDto.UserDestination.LatLng.Longitude;
-            
+            tripReservation.UserDestinationLatitude = tripReservationSaveDto
+                .UserDestination
+                .LatLng
+                .Latitude;
+            tripReservation.UserDestinationLongitude = tripReservationSaveDto
+                .UserDestination
+                .LatLng
+                .Longitude;
+
             tripReservation = await _tripReservationService.SaveAsync(tripReservation);
 
             TripReservationDto tripReservationDto = new()
@@ -50,10 +74,13 @@ namespace CarPool.Api.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<List<TripListItemDto>>> List([FromQuery] TripSearchDto tripSearchDto)
+        public async Task<ActionResult<List<TripListItemDto>>> List(
+            [FromQuery] TripSearchDto tripSearchDto
+        )
         {
-            IEnumerable<TripReservation> fetchedItems = await _tripReservationService
-                .SearchAsync(new TripReservationSearchPredicate() { TripId = tripSearchDto.TripId });
+            IEnumerable<TripReservation> fetchedItems = await _tripReservationService.SearchAsync(
+                new TripReservationSearchPredicate() { TripId = tripSearchDto.TripId }
+            );
 
             List<TripReservationListItemDto> list = fetchedItems
                 .Select(q => new TripReservationListItemDto()
@@ -68,17 +95,19 @@ namespace CarPool.Api.Controllers
         }
 
         [HttpPost("status-update")]
-        public async Task<IActionResult> AcceptReservation([FromBody] ReservationStatusUpdateDto reservationStatusUpdateDto)
+        public async Task<IActionResult> AcceptReservation(
+            [FromBody] ReservationStatusUpdateDto reservationStatusUpdateDto
+        )
         {
             TripReservationStatueUpdate statusUpdate = new()
             {
                 ReservationStatus = reservationStatusUpdateDto.Status,
-                TripReservationId = reservationStatusUpdateDto.Id
+                TripReservationId = reservationStatusUpdateDto.Id,
             };
 
-             await _tripReservationService.UpdateStatus(statusUpdate);
+            await _tripReservationService.UpdateStatus(statusUpdate);
 
             return Ok();
-        }        
+        }
     }
 }

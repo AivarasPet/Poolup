@@ -23,7 +23,7 @@ namespace Carpool.Application.Services
             if (!domainObject.IsNew)
             {
                 Car current = await _carRepository.GetByIdAsync(domainObject.Id);
-                if(domainObject.UserId != current.UserId)
+                if (domainObject.UserId != current.UserId)
                 {
                     throw new CarException(CarExceptionType.UserHasNoAccessToThisCar);
                 }

@@ -13,27 +13,17 @@ namespace Carpool.Infrastructure.EntityConfigurations
                 builder.HasKey(t => t.Id);
 
                 // Properties
-                builder.Property(t => t.OriginCity)
-                    .IsRequired()
-                    .HasMaxLength(100);
+                builder.Property(t => t.OriginCity).IsRequired().HasMaxLength(100);
 
-                builder.Property(t => t.DestinationCity)
-                    .IsRequired()
-                    .HasMaxLength(100); 
+                builder.Property(t => t.DestinationCity).IsRequired().HasMaxLength(100);
 
-                builder.Property(t => t.UserOriginAddress)
-                    .IsRequired()
-                    .HasMaxLength(255);               
-                
-                builder.Property(t => t.UserDestinationAddress)
-                    .IsRequired()
-                    .HasMaxLength(255);
+                builder.Property(t => t.UserOriginAddress).IsRequired().HasMaxLength(255);
 
-                builder.Property(t => t.WillDropOffUser)
-                    .IsRequired(true).HasDefaultValue(false);
+                builder.Property(t => t.UserDestinationAddress).IsRequired().HasMaxLength(255);
 
-                builder.Property(t => t.WillPickUpUser)
-                    .IsRequired(true).HasDefaultValue(false);
+                builder.Property(t => t.WillDropOffUser).IsRequired(true).HasDefaultValue(false);
+
+                builder.Property(t => t.WillPickUpUser).IsRequired(true).HasDefaultValue(false);
             }
         }
     }

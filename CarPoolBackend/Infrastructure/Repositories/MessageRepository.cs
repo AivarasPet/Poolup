@@ -1,4 +1,5 @@
-﻿using Carpool.Application.Interfaces.Repositories;
+﻿using System.Data.SqlClient;
+using Carpool.Application.Interfaces.Repositories;
 using Carpool.Domain.DomainObjects;
 using Carpool.Domain.Dto;
 using Carpool.Domain.SearchPredicates;
@@ -6,7 +7,6 @@ using Carpool.Infrastructure.Entities;
 using Dapper;
 using Infrastructure.BaseDbContexts;
 using Microsoft.EntityFrameworkCore;
-using System.Data.SqlClient;
 
 namespace Carpool.Infrastructure.Repositories
 {
@@ -21,29 +21,28 @@ namespace Carpool.Infrastructure.Repositories
 
         public async Task<List<MessageDto>> List(MessageFilter messageFilter, int userId)
         {
-            var messages = (from cp in _context.ConversationParticipant
-                            join msg in _context.Message
-                            on cp.ConversationId equals msg.ConversationId
-                            where cp.ConversationId == messageFilter.ConversationId
-                                && cp.UserId == userId
-                            orderby msg.Timestamp descending
-                            select new MessageDto
-                            {
-                                Id = msg.Id,
-                                Content = msg.Content,
-                                SenderId = msg.SenderId,
-                                MessageType = msg.MessageType,
-                                Timestamp = msg.Timestamp
-                            })
-                           .Skip((messageFilter.CurrentPage - 1) * messageFilter.PageSize)
-                           .Take(messageFilter.PageSize);
+            var messages = (
+                from cp in _context.ConversationParticipant
+                join msg in _context.Message on cp.ConversationId equals msg.ConversationId
+                where cp.ConversationId == messageFilter.ConversationId && cp.UserId == userId
+                orderby msg.Timestamp descending
+                select new MessageDto
+                {
+                    Id = msg.Id,
+                    Content = msg.Content,
+                    SenderId = msg.SenderId,
+                    MessageType = msg.MessageType,
+                    Timestamp = msg.Timestamp,
+                }
+            ).Skip((messageFilter.CurrentPage - 1) * messageFilter.PageSize).Take(messageFilter.PageSize);
 
             return await messages.ToListAsync();
         }
 
         public async Task<bool> SendMessageAsync(Message message)
         {
-            var query = @"
+            var query =
+                @"
                 INSERT INTO public.message (id, conversation_id, timestamp, sender_id, message_type, content)
                 SELECT @Id, @ConversationId, @Timestamp, @SenderId, @MessageType, @Content
                 FROM public.conversation_participant
@@ -65,7 +64,7 @@ namespace Carpool.Infrastructure.Repositories
                     Timestamp = message.Timestamp,
                     SenderId = message.SenderId,
                     MessageType = message.MessageType,
-                    Content = message.Content ?? (object)DBNull.Value
+                    Content = message.Content ?? (object)DBNull.Value,
                 };
 
                 var rowsAffected = await connection.ExecuteAsync(query, parameters);

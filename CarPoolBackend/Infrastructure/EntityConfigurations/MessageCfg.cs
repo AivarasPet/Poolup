@@ -1,6 +1,6 @@
 ﻿using Carpool.Infrastructure.Entities;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Carpool.Infrastructure.EntityConfigurations
 {

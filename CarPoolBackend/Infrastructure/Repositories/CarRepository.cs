@@ -17,7 +17,6 @@ namespace Carpool.Infrastructure.Repositories
             _dbContext = dbContext;
         }
 
-
         public async Task<Car> GetByIdAsync(int id)
         {
             var entity = await _dbContext.Car.FindAsync(id);
@@ -29,7 +28,6 @@ namespace Carpool.Infrastructure.Repositories
 
             return CarFactory.Create(entity);
         }
-
 
         public async Task<Car> SaveAsync(Car domainObject)
         {
@@ -60,15 +58,12 @@ namespace Carpool.Infrastructure.Repositories
 
         public async Task<IEnumerable<Car>> SearchAsync(CarSearchPredicate predicate)
         {
-            IQueryable<CarEntity> queryable = _dbContext
-                .Car
-                .Where(q => (predicate.Id == null || predicate.Id == q.Id)
-                    && (predicate.UserId == null || predicate.UserId.Value == q.UserId)
-                );
+            IQueryable<CarEntity> queryable = _dbContext.Car.Where(q =>
+                (predicate.Id == null || predicate.Id == q.Id)
+                && (predicate.UserId == null || predicate.UserId.Value == q.UserId)
+            );
 
-            var results = await queryable
-                    .Select(entity => CarFactory.Create(entity))
-                    .ToListAsync();
+            var results = await queryable.Select(entity => CarFactory.Create(entity)).ToListAsync();
 
             return results;
         }

@@ -10,6 +10,7 @@ namespace Updater.Controllers
     public class UsersController : ControllerBase
     {
         private readonly IUserService _userService;
+
         public UsersController(IUserService userService)
         {
             _userService = userService;
@@ -24,18 +25,16 @@ namespace Updater.Controllers
         [HttpPost]
         public async Task<IActionResult> AddNewUser([FromBody] UserDto userDTO)
         {
-            IEnumerable<User> searchResult = await _userService.SearchAsync(new UserSearchPredicate() { Username = userDTO.Username });
+            IEnumerable<User> searchResult = await _userService.SearchAsync(
+                new UserSearchPredicate() { Username = userDTO.Username }
+            );
 
             if (searchResult.Any())
             {
                 throw new NotSupportedException();
             }
 
-            User user = new User()
-            {
-                Username = userDTO.Username,
-                Password = userDTO.Password,
-            };
+            User user = new User() { Username = userDTO.Username, Password = userDTO.Password };
 
             await _userService.SaveAsync(user);
 

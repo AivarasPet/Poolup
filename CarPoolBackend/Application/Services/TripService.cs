@@ -18,8 +18,7 @@ namespace Carpool.Application.Services
             _tripRepository = tripRepository;
         }
 
-        public async Task<Trip> GetByIdAsync(int id)
-            => await _tripRepository.GetByIdAsync(id);
+        public async Task<Trip> GetByIdAsync(int id) => await _tripRepository.GetByIdAsync(id);
 
         public async Task<Trip> SaveAsync(Trip domainObject)
         {

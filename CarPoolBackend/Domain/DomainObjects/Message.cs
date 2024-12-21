@@ -5,10 +5,12 @@ namespace Carpool.Domain.DomainObjects
 {
     public class Message : BaseDomainObject<long>
     {
-        public Message(long id) : base() 
+        public Message(long id)
+            : base()
         {
             UpdateIdAfterDbInsert(id);
         }
+
         public string? Content { get; set; }
         public int SenderId { get; set; }
         public MessageType MessageType { get; set; }

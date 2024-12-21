@@ -2,6 +2,6 @@
 {
     public class TripSearchDto
     {
-        public int TripId { get; set; } 
+        public int TripId { get; set; }
     }
 }

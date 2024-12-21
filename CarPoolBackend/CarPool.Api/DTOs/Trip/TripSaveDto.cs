@@ -23,6 +23,7 @@ namespace CarPool.Api.DTOs.Trip
         public int TakenSeats { get; set; }
         public int PickupRadiusInMeters { get; set; }
         public TripStatus Status { get; set; }
+
         // Amenities
         public GenderAmenity GenderAmenity { get; set; }
         public bool PetsAllowed { get; set; }

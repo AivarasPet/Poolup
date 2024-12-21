@@ -4,14 +4,16 @@ namespace Carpool.Domain.DomainObjects
 {
     public class Car : BaseDomainObject<int>
     {
-        public Car(string maker, string model, int year) : base()
+        public Car(string maker, string model, int year)
+            : base()
         {
             Maker = maker;
             Model = model;
             Year = year;
         }
-        
-        public Car(int id, string maker, string model, int year) : base(id)
+
+        public Car(int id, string maker, string model, int year)
+            : base(id)
         {
             Maker = maker;
             Model = model;

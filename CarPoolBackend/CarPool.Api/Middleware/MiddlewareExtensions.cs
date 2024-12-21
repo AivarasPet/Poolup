@@ -10,7 +10,9 @@ namespace InquiryAPI.Middleware
             return builder.UseMiddleware<UserIdMiddleware>();
         }
 
-        public static IApplicationBuilder UseErrorHandlingMiddleware(this IApplicationBuilder builder)
+        public static IApplicationBuilder UseErrorHandlingMiddleware(
+            this IApplicationBuilder builder
+        )
         {
             return builder.UseMiddleware<ErrorHandlingMiddleware>();
         }

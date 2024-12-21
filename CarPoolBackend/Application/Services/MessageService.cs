@@ -15,11 +15,10 @@ namespace Carpool.Application.Services
             _messageRepository = messageRepository;
         }
 
-        public async Task<List<MessageDto>> List(MessageFilter messageFilter, int userId)
-            => await _messageRepository.List(messageFilter, userId);
+        public async Task<List<MessageDto>> List(MessageFilter messageFilter, int userId) =>
+            await _messageRepository.List(messageFilter, userId);
 
-        public async Task<bool> SendMessageAsync(Message message)
-            => await _messageRepository.SendMessageAsync(message);
-        
+        public async Task<bool> SendMessageAsync(Message message) =>
+            await _messageRepository.SendMessageAsync(message);
     }
 }

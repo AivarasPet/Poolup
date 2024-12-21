@@ -7,9 +7,9 @@ namespace Carpool.Infrastructure.Factories
     {
         public static Trip Create(TripEntity entity)
         {
-            return new Trip(entity.Id, entity.CreationDate) 
-            { 
-                DestinationCity = entity.DestinationCity, 
+            return new Trip(entity.Id, entity.CreationDate)
+            {
+                DestinationCity = entity.DestinationCity,
                 OriginCity = entity.OriginCity,
                 DepartureDate = entity.DepartureDate,
                 Description = entity.Description,

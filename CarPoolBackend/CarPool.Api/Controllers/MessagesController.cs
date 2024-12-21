@@ -1,8 +1,8 @@
-﻿using Carpool.Application.Interfaces;
+﻿using CarPool.Api.DTOs.Message;
+using Carpool.Application.Interfaces;
 using Carpool.Domain.DomainObjects;
 using Carpool.Domain.Dto;
 using Carpool.Domain.SearchPredicates;
-using CarPool.Api.DTOs.Message;
 using IdGen;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -18,7 +18,11 @@ namespace CarPool.Api.Controllers
         private readonly IUserTokenService _userTokenService;
         private readonly IdGenerator _idGenerator;
 
-        public MessagesController(IMessageService messageService, IUserTokenService userTokenService, IdGenerator idGenerator)
+        public MessagesController(
+            IMessageService messageService,
+            IUserTokenService userTokenService,
+            IdGenerator idGenerator
+        )
         {
             _messageService = messageService;
             _userTokenService = userTokenService;
@@ -42,8 +46,7 @@ namespace CarPool.Api.Controllers
         }
 
         [HttpGet]
-        public async Task<List<MessageDto>> GetMessages([FromQuery] MessageFilter filter)
-            => await _messageService.List(filter, _userTokenService.UserId);
-        
+        public async Task<List<MessageDto>> GetMessages([FromQuery] MessageFilter filter) =>
+            await _messageService.List(filter, _userTokenService.UserId);
     }
 }

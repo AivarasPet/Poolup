@@ -1,4 +1,4 @@
-﻿using Carpool.Application.Interfaces;       
+﻿using Carpool.Application.Interfaces;
 
 namespace Carpool.Api.Middleware
 {
@@ -15,7 +15,9 @@ namespace Carpool.Api.Middleware
         {
             if (context.User.Identity!.IsAuthenticated)
             {
-                var userIdClaim = context.User.Claims.Where(q => q.Type == "userId").FirstOrDefault();
+                var userIdClaim = context
+                    .User.Claims.Where(q => q.Type == "userId")
+                    .FirstOrDefault();
 
                 if (userIdClaim != null)
                 {

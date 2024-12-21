@@ -23,6 +23,7 @@ namespace Infrastructure.Entities
         public int PickupRadiusInMeters { get; set; }
         public string? Description { get; set; }
         public TripStatus Status { get; set; }
+
         // Amenities
         public GenderAmenity GenderAmenity { get; set; }
         public bool PetsAllowed { get; set; }

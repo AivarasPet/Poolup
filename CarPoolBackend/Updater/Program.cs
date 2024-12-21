@@ -1,10 +1,10 @@
+using System.Text;
 using Carpool.Application.Interfaces;
 using Carpool.Application.Interfaces.Repositories;
 using Carpool.Application.Services;
 using Infrastructure.BaseDbContexts;
 using Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
-using System.Text;
 using Updater.Configuration;
 
 namespace Updater

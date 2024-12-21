@@ -1,5 +1,5 @@
-﻿using Carpool.Domain.Exceptions;
-using System.Reflection;
+﻿using System.Reflection;
+using Carpool.Domain.Exceptions;
 
 namespace CarPool.Api.Middleware
 {
@@ -26,14 +26,20 @@ namespace CarPool.Api.Middleware
                 {
                     Type exceptionType = ex.GetType();
 
-                    PropertyInfo? enumProperty = exceptionType.GetProperties().FirstOrDefault(p => p.PropertyType.IsEnum && p.Name.Contains("ExceptionType"));
+                    PropertyInfo? enumProperty = exceptionType
+                        .GetProperties()
+                        .FirstOrDefault(p =>
+                            p.PropertyType.IsEnum && p.Name.Contains("ExceptionType")
+                        );
 
                     if (enumProperty != null)
                     {
                         var enumValue = enumProperty.GetValue(baseException);
-                        if(enumValue != null)
+                        if (enumValue != null)
                         {
-                            await context.Response.WriteAsync($"{enumProperty.PropertyType.Name}.{enumValue}");
+                            await context.Response.WriteAsync(
+                                $"{enumProperty.PropertyType.Name}.{enumValue}"
+                            );
                             return;
                         }
                     }

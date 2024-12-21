@@ -69,16 +69,18 @@ namespace Carpool.Infrastructure.Repositories
             return domainObject;
         }
 
-        public async Task<IEnumerable<TripReservation>> SearchAsync(TripReservationSearchPredicate predicate)
+        public async Task<IEnumerable<TripReservation>> SearchAsync(
+            TripReservationSearchPredicate predicate
+        )
         {
-            IQueryable<TripReservationEntity> queryable = _dbContext
-                .TripReservation
-                .Where(q => (predicate.TripId == null || (predicate.TripId == q.TripId))
-                && (predicate.UserId == null || predicate.UserId == q.UserId));
+            IQueryable<TripReservationEntity> queryable = _dbContext.TripReservation.Where(q =>
+                (predicate.TripId == null || (predicate.TripId == q.TripId))
+                && (predicate.UserId == null || predicate.UserId == q.UserId)
+            );
 
             var results = await queryable
-                    .Select(entity => TripReservationFactory.Create(entity))
-                    .ToListAsync();
+                .Select(entity => TripReservationFactory.Create(entity))
+                .ToListAsync();
 
             return results;
         }

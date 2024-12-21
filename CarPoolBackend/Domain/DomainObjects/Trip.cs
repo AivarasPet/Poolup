@@ -5,18 +5,19 @@ namespace Carpool.Domain.DomainObjects
 {
     public class Trip : BaseDomainObject<int>
     {
-        public Trip(int driverId, int carId) : base()
+        public Trip(int driverId, int carId)
+            : base()
         {
             CreationDate = DateTime.UtcNow;
             DriverId = driverId;
             CarId = carId;
         }
 
-        public Trip(int id) : base(id)
-        {
-        }
+        public Trip(int id)
+            : base(id) { }
 
-        public Trip(int id, DateTime creationDate) : base(id)
+        public Trip(int id, DateTime creationDate)
+            : base(id)
         {
             CreationDate = creationDate;
         }
@@ -39,6 +40,7 @@ namespace Carpool.Domain.DomainObjects
         public int PickupRadiusInMeters { get; set; }
         public string? Description { get; set; }
         public TripStatus Status { get; set; }
+
         // Amenities
         public GenderAmenity GenderAmenity { get; set; }
         public bool PetsAllowed { get; set; }

@@ -14,7 +14,9 @@ namespace Carpool.Application.Services
             _conversationRepository = conversationRepository;
         }
 
-        public async Task<List<ConversationListItemDto>> GetConversations(ConversationSearchPredicate conversationSearchPredicate)
+        public async Task<List<ConversationListItemDto>> GetConversations(
+            ConversationSearchPredicate conversationSearchPredicate
+        )
         {
             _conversationRepository.GetConversations(conversationSearchPredicate);
             throw new NotImplementedException();

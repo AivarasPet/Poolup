@@ -18,7 +18,7 @@ namespace Carpool.Infrastructure.Factories
                 UserDestinationLongitude = entity.UserDestinationLongitude,
                 UserOriginAddress = entity.UserOriginAddress,
                 UserOriginLatitude = entity.UserOriginLatitude,
-                UserOriginLongitude = entity.UserOriginLongitude,  
+                UserOriginLongitude = entity.UserOriginLongitude,
                 WillDropOffUser = entity.WillDropOffUser,
                 WillPickUpUser = entity.WillPickUpUser,
                 Seats = entity.Seats,
@@ -26,6 +26,5 @@ namespace Carpool.Infrastructure.Factories
                 TripId = entity.TripId,
             };
         }
-
     }
 }
