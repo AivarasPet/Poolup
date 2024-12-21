@@ -59,16 +59,17 @@ namespace Infrastructure.Repositories
 
         public async Task<IEnumerable<User>> SearchAsync(UserSearchPredicate predicate)
         {
-            IQueryable<UserEntity> queryable = _dbContext.User
-                .Where(q => (predicate.Id == null || predicate.Id == q.Id)
-                    && (predicate.Username == null || predicate.Username == q.Username)
-                    && (predicate.Password == null || predicate.Password == q.Password));
+            IQueryable<UserEntity> queryable = _dbContext.User.Where(q =>
+                (predicate.Id == null || predicate.Id == q.Id)
+                && (predicate.Username == null || predicate.Username == q.Username)
+                && (predicate.Password == null || predicate.Password == q.Password)
+            );
 
             return await queryable
                 .Select(entity => new User(entity.Id)
                 {
                     Username = entity.Username,
-                    Password = entity.Password
+                    Password = entity.Password,
                 })
                 .ToListAsync();
         }
