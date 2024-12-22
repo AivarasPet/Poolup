@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace InquiryAPI.Controllers
 {
-    [Route("trips")]
+    [Route("api/trips")]
     [ApiController]
     [Authorize]
     public partial class TripsController : ControllerBase

@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace InquiryAPI.Controllers
 {
-    [Route("[controller]")]
+    [Route("api/auth")]
     [ApiController]
     public class AuthController : ControllerBase
     {

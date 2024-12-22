@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace CarPool.Api.Controllers;
 
-[Route("cars")]
+[Route("api/cars")]
 [ApiController]
 [Authorize]
 public class CarsController : ControllerBase
