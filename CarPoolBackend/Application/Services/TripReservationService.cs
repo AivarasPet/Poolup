@@ -5,6 +5,7 @@ using Carpool.Domain.DomainObjects;
 using Carpool.Domain.Enum.Exceptions;
 using Carpool.Domain.Exceptions;
 using Carpool.Domain.SearchPredicates;
+using IdGen;
 
 namespace Carpool.Application.Services
 {
@@ -12,17 +13,25 @@ namespace Carpool.Application.Services
     {
         private readonly ITripReservationRepository _tripReservationRepository;
         private readonly ITripRepository _tripRepository;
+        private readonly IConversationRepository _conversationRepository;
+        private readonly IMessageService _messageService;
         private readonly IUserTokenService _userTokenService;
+        private readonly IdGenerator _idGenerator;
 
         public TripReservationService(
             ITripReservationRepository tripReservationRepository,
             ITripRepository tripRepository,
-            IUserTokenService userTokenService
-        )
+            IUserTokenService userTokenService,
+            IConversationRepository conversationRepository,
+            IMessageService messageService,
+            IdGenerator idGenerator)
         {
             _tripReservationRepository = tripReservationRepository;
             _tripRepository = tripRepository;
             _userTokenService = userTokenService;
+            _conversationRepository = conversationRepository;
+            _messageService = messageService;
+            _idGenerator = idGenerator;
         }
 
         public async Task<TripReservation> GetByIdAsync(int id)
@@ -67,7 +76,21 @@ namespace Carpool.Application.Services
             Trip trip = await _tripRepository.GetByIdAsync(domainObject.TripId);
             domainObject.TripId = trip.Id;
             domainObject.DriverId = trip.DriverId;
-            return await _tripReservationRepository.SaveAsync(domainObject);
+            var savedReservation = await _tripReservationRepository.SaveAsync(domainObject);
+
+            int conversationId = await _conversationRepository.GetOrCreateTripReservationConversationAsync(_userTokenService.UserId, domainObject.DriverId);
+            Message message = new(_idGenerator.CreateId())
+            {
+                ConversationId = conversationId,
+                Content = "",
+                MessageType = Carpool.Domain.Enum.MessageType.TripReservation,
+                SenderId = _userTokenService.UserId,
+                Timestamp = DateTime.UtcNow,
+            };
+
+            await _messageService.SendMessageAsync(message);
+
+            return savedReservation;
         }
 
         public async Task<IEnumerable<TripReservation>> SearchAsync(
