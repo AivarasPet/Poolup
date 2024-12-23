@@ -81,10 +81,5 @@ namespace InquiryAPI.Controllers
 
             return Ok(list);
         }
-
-        private TripDto MapDto(Trip trip)
-        {
-            return null;
-        }
     }
 }

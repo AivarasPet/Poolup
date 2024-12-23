@@ -1,0 +1,23 @@
+﻿using Carpool.Application.Interfaces;
+using Carpool.Application.Interfaces.Repositories;
+using Carpool.Domain.DomainObjects;
+using Carpool.Domain.Dto;
+
+namespace Carpool.Application.Services
+{
+    public class UserReviewService : IUserReviewService
+    {
+        private readonly IUserReviewRepository _userReviewRepository;
+
+        public UserReviewService(IUserReviewRepository userReviewRepository)
+        {
+            _userReviewRepository = userReviewRepository;
+        }
+
+        public async Task<List<UserReviewListItemDto>> GetList(int userId)
+            => await _userReviewRepository.GetListAsync(userId);
+
+        public async Task<ApiResultDto<UserReview>> SaveAsync(UserReview domainObject)
+            => await _userReviewRepository.SaveAsync(domainObject);
+    }
+}
