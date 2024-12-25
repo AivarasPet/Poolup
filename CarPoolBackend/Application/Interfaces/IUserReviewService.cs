@@ -6,6 +6,7 @@ namespace Carpool.Application.Interfaces
     public interface IUserReviewService
     {
         public Task<List<UserReviewListItemDto>> GetList(int userId);
+        public Task<UserReviewAverageDto> GetUserReviewAverage(int userId);
         public Task<ApiResultDto<UserReview>> SaveAsync(UserReview domainObject);
     }
 }

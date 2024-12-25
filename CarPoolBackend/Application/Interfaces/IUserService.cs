@@ -11,5 +11,6 @@ namespace Carpool.Application.Interfaces
         );
         public Task<IEnumerable<User>> SearchAsync(UserSearchPredicate predicate);
         public Task<User> SaveAsync(User domainObject);
+        public Task<User> GetByIdAsync(int id);
     }
 }

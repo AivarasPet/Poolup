@@ -19,5 +19,8 @@ namespace Carpool.Application.Services
 
         public async Task<ApiResultDto<UserReview>> SaveAsync(UserReview domainObject)
             => await _userReviewRepository.SaveAsync(domainObject);
+
+        public async Task<UserReviewAverageDto> GetUserReviewAverage(int userId)
+            => await _userReviewRepository.GetUserReviewAverage(userId);
     }
 }

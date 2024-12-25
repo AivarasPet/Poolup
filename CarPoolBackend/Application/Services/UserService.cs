@@ -53,5 +53,8 @@ namespace Carpool.Application.Services
         {
             return BCrypt.Net.BCrypt.Verify(inputPassword, hashedPassword);
         }
+
+        public async Task<User> GetByIdAsync(int id)
+            => await _userRepository.GetByIdAsync(id);
     }
 }

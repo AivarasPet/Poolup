@@ -42,6 +42,41 @@ namespace Carpool.Infrastructure.Repositories
             return result;
         }
 
+        public async Task<UserReviewAverageDto> GetUserReviewAverage(int userId)
+        {
+            // For driver review
+            var driverRatingTask = _dbContext.UserReview
+                .Where(q => q.UserId == userId && q.IsDriverReview)
+                .Select(q => (double)q.Stars)
+                .DefaultIfEmpty(0) // Ensures AverageAsync doesn't throw if no records exist
+                .AverageAsync();
+
+            var driverRatingCountTask = _dbContext.UserReview
+                .CountAsync(q => q.UserId == userId && q.IsDriverReview);
+
+            // For passenger review
+            var passengerRatingTask = _dbContext.UserReview
+                .Where(q => q.UserId == userId && !q.IsDriverReview)
+                .Select(q => (double)q.Stars)
+                .DefaultIfEmpty(0)
+                .AverageAsync();
+
+            var passengerRatingCountTask = _dbContext.UserReview
+                .CountAsync(q => q.UserId == userId && !q.IsDriverReview);
+
+            // Execute queries in parallel
+            await Task.WhenAll(driverRatingTask, driverRatingCountTask, passengerRatingTask, passengerRatingCountTask);
+
+            return new UserReviewAverageDto
+            {
+                DriverRating = await driverRatingTask,
+                DriverRatingCount = await driverRatingCountTask,
+                PassengerRating = await passengerRatingTask,
+                PassengerRatingCount = await passengerRatingCountTask
+            };
+        }
+
+
         public async Task<ApiResultDto<UserReview>> SaveAsync(UserReview domainObject)
         {
             var response = new ApiResultDto<UserReview>();
