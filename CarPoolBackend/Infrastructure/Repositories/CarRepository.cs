@@ -8,22 +8,24 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Carpool.Infrastructure.Repositories
 {
-    public class CarRepository : ICarRepository
+    public class CarRepository(CarPoolDbContext dbContext) : ICarRepository
     {
-        private readonly CarPoolDbContext _dbContext;
+        private readonly CarPoolDbContext _dbContext = dbContext;
 
-        public CarRepository(CarPoolDbContext dbContext)
+        public async Task<int> GetCountAsync(int userId)
         {
-            _dbContext = dbContext;
+            return await _dbContext.Car.Where((car) => car.UserId == userId).CountAsync();
         }
 
-        public async Task<Car> GetByIdAsync(int id)
+        public async Task<Car?> GetByIdAsync(int id, int userId)
         {
-            var entity = await _dbContext.Car.FindAsync(id);
+            var entity = await _dbContext.Car.FirstOrDefaultAsync(
+                (car) => car.Id == id && car.UserId == userId
+            );
 
             if (entity == null)
             {
-                throw new KeyNotFoundException($"No entity found with ID {id}");
+                return null;
             }
 
             return CarFactory.Create(entity);
@@ -31,24 +33,17 @@ namespace Carpool.Infrastructure.Repositories
 
         public async Task<Car> SaveAsync(Car domainObject)
         {
-            CarEntity entity = new CarEntity
+            CarEntity entity = new()
             {
                 Id = domainObject.Id,
+                LicenseNumber = domainObject.LicenseNumber,
                 Maker = domainObject.Maker,
                 Model = domainObject.Model,
                 Year = domainObject.Year,
                 UserId = domainObject.UserId,
             };
 
-            if (domainObject.IsNew)
-            {
-                _dbContext.Car.Add(entity);
-            }
-            else
-            {
-                _dbContext.Car.Attach(entity);
-                _dbContext.Entry(entity).State = EntityState.Modified;
-            }
+            _dbContext.Car.Add(entity);
 
             await _dbContext.SaveChangesAsync();
 
@@ -66,6 +61,15 @@ namespace Carpool.Infrastructure.Repositories
             var results = await queryable.Select(entity => CarFactory.Create(entity)).ToListAsync();
 
             return results;
+        }
+
+        public async Task<bool> DeleteAsync(int id)
+        {
+            var affectedEntities = await _dbContext
+                .Car.Where((c) => c.Id == id)
+                .ExecuteUpdateAsync((car) => car.SetProperty((entity) => entity.IsDeleted, true));
+
+            return affectedEntities > 0;
         }
     }
 }

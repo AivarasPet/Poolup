@@ -13,13 +13,21 @@ namespace Carpool.Infrastructure.EntityConfigurations
                 // Primary key
                 builder.HasKey(t => t.Id);
 
+                builder
+                    .Property(c => c.LicenseNumber)
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .IsUnicode(false);
+
                 // Required properties with string length limitations
                 builder.Property(c => c.Maker).IsRequired().HasMaxLength(100);
 
-                builder.Property(c => c.Model).IsRequired().HasMaxLength(100);
+                builder.Property(c => c.Model).HasMaxLength(100);
 
                 // Year property, no special configuration needed beyond defining it as non-nullable
                 builder.Property(c => c.Year).IsRequired();
+
+                builder.Property(c => c.IsDeleted).IsRequired().HasDefaultValue(false);
 
                 // UserId as a foreign key to a UserEntity
                 builder
