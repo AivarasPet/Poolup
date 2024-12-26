@@ -39,7 +39,7 @@ namespace Carpool.Application.Services
             return result;
         }
 
-        public async Task<IEnumerable<Trip>> SearchAsync(TripSearchPredicate predicate)
+        public async Task<IEnumerable<Trip>> SearchAsync(TripFilter predicate)
         {
             var results = await _tripRepository.SearchAsync(predicate);
             return results;

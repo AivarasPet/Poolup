@@ -6,7 +6,7 @@ namespace Carpool.Application.Interfaces.Repositories
     public interface IConversationRepository
     {
         public Task<List<ConversationListItemBaseDto>> GetConversationsAsync(
-            ConversationSearchPredicate conversationSearchPredicate
+            ConversationFilter conversationSearchPredicate
         );
 
         public Task<int> GetOrCreateTripReservationConversationAsync(int userId, int driverId);

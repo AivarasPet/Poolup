@@ -79,7 +79,7 @@ namespace CarPool.Api.Controllers
         )
         {
             IEnumerable<TripReservation> fetchedItems = await _tripReservationService.SearchAsync(
-                new TripReservationSearchPredicate() { TripId = tripSearchDto.TripId }
+                new TripReservationFilter() { TripId = tripSearchDto.TripId }
             );
 
             List<TripReservationListItemDto> list = fetchedItems

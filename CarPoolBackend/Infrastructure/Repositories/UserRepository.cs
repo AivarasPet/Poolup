@@ -28,7 +28,7 @@ namespace Infrastructure.Repositories
 
         public async Task<User> GetByIdAsync(int id)
         {
-            IEnumerable<User> users = await SearchAsync(new UserSearchPredicate() { Id = id });
+            IEnumerable<User> users = await SearchAsync(new UserFilter() { Id = id });
             return users.First();
         }
 
@@ -59,7 +59,7 @@ namespace Infrastructure.Repositories
             return domainObject;
         }
 
-        public async Task<IEnumerable<User>> SearchAsync(UserSearchPredicate predicate)
+        public async Task<IEnumerable<User>> SearchAsync(UserFilter predicate)
         {
             IQueryable<UserEntity> queryable = _dbContext.User.Where(q =>
                 (predicate.Id == null || predicate.Id == q.Id)

@@ -6,7 +6,7 @@ namespace Carpool.Application.Interfaces
     public interface IConversationService
     {
         public Task<List<ConversationListItemDto>> GetConversations(
-            ConversationSearchPredicate conversationSearchPredicate
+            ConversationFilter conversationSearchPredicate
         );
 
         public Task<int> GetOrCreateTripReservationConversationAsync(int userId, int driverId);

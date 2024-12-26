@@ -39,7 +39,7 @@ public class CarsController : ControllerBase
     public async Task<ActionResult<List<ClassifierDto>>> GetUserCars()
     {
         IEnumerable<Car> fetchedItems = await _carService.SearchAsync(
-            new CarSearchPredicate() { UserId = _userTokenService.UserId, IsDeleted = false }
+            new CarFilter() { UserId = _userTokenService.UserId, IsDeleted = false }
         );
 
         List<ClassifierDto> list = fetchedItems

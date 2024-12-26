@@ -71,7 +71,7 @@ namespace InquiryAPI.Controllers
         public async Task<ActionResult<List<TripListItemDto>>> List()
         {
             IEnumerable<Trip> fetchedItems = await _tripService.SearchAsync(
-                new TripSearchPredicate() { DriverId = _userTokenService.UserId }
+                new TripFilter() { DriverId = _userTokenService.UserId }
             );
 
             List<TripListItemDto> list = fetchedItems

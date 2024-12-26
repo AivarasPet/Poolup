@@ -9,7 +9,7 @@ namespace Carpool.Application.Interfaces
             string username,
             string password
         );
-        public Task<IEnumerable<User>> SearchAsync(UserSearchPredicate predicate);
+        public Task<IEnumerable<User>> SearchAsync(UserFilter predicate);
         public Task<User> SaveAsync(User domainObject);
         public Task<User> GetByIdAsync(int id);
     }

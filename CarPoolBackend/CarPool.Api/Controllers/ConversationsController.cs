@@ -33,7 +33,7 @@ namespace CarPool.Api.Controllers
         public async Task<ActionResult<List<ConversationListItemDto>>> GetConversations()
         {
             var results = await _conversationService.GetConversations(
-                new Carpool.Domain.SearchPredicates.ConversationSearchPredicate()
+                new Carpool.Domain.SearchPredicates.ConversationFilter()
                 {
                     CurrentPage = 1,
                     UserId = _userTokenService.UserId,

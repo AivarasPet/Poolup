@@ -37,7 +37,7 @@ namespace Carpool.Application.Services
             return savedCar;
         }
 
-        public async Task<IEnumerable<Car>> SearchAsync(CarSearchPredicate predicate) =>
+        public async Task<IEnumerable<Car>> SearchAsync(CarFilter predicate) =>
             await _carRepository.SearchAsync(predicate);
     }
 }

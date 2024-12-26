@@ -23,7 +23,7 @@ namespace Carpool.Infrastructure.Repositories
         }
 
         public async Task<List<ConversationListItemBaseDto>> GetConversationsAsync(
-            ConversationSearchPredicate conversationSearchPredicate
+            ConversationFilter conversationSearchPredicate
         )
         {
             // Step 1: Get the latest message for each conversation

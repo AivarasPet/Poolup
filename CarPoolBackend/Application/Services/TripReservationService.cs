@@ -43,7 +43,7 @@ namespace Carpool.Application.Services
         {
             List<TripReservation> reservations = (
                 await _tripReservationRepository.SearchAsync(
-                    new TripReservationSearchPredicate()
+                    new TripReservationFilter()
                     {
                         TripId = domainObject.TripId,
                         UserId = domainObject.UserId,
@@ -94,7 +94,7 @@ namespace Carpool.Application.Services
         }
 
         public async Task<IEnumerable<TripReservation>> SearchAsync(
-            TripReservationSearchPredicate predicate
+            TripReservationFilter predicate
         )
         {
             return await _tripReservationRepository.SearchAsync(predicate);

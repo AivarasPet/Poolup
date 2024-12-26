@@ -56,7 +56,7 @@ namespace Carpool.Infrastructure.Repositories
             return domainObject;
         }
 
-        public async Task<IEnumerable<Car>> SearchAsync(CarSearchPredicate predicate)
+        public async Task<IEnumerable<Car>> SearchAsync(CarFilter predicate)
         {
             IQueryable<CarEntity> queryable = _dbContext.Car.Where(q =>
                 (predicate.Id == null || predicate.Id == q.Id)
