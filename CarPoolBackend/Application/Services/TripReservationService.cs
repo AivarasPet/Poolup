@@ -2,8 +2,7 @@
 using Carpool.Application.Interfaces.Repositories;
 using Carpool.Application.Objects;
 using Carpool.Domain.DomainObjects;
-using Carpool.Domain.Enum.Exceptions;
-using Carpool.Domain.Exceptions;
+using Carpool.Domain.Enum;
 using Carpool.Domain.SearchPredicates;
 using IdGen;
 
@@ -39,7 +38,7 @@ namespace Carpool.Application.Services
             throw new NotImplementedException();
         }
 
-        public async Task<TripReservation> SaveAsync(TripReservation domainObject)
+        public async Task<ServiceResult<TripReservation>> SaveAsync(TripReservation domainObject)
         {
             List<TripReservation> reservations = (
                 await _tripReservationRepository.SearchAsync(
@@ -53,9 +52,10 @@ namespace Carpool.Application.Services
 
             if (reservations.Count > 0 && domainObject.Id != reservations[0].TripId)
             {
-                throw new TripReservationException(
-                    TripReservationExceptionType.OneReservationPerTripOnly
-                );
+                return new ServiceResult<TripReservation>
+                {
+                    Error = SystemErrorCodes.OneReservationPerTripOnly
+                };
             }
 
             if (!domainObject.IsNew)
@@ -65,7 +65,10 @@ namespace Carpool.Application.Services
                 );
                 if (tripReservation.UserId != _userTokenService.UserId)
                 {
-                    throw new TripReservationException(TripReservationExceptionType.Unauthorized);
+                    return new ServiceResult<TripReservation>
+                    {
+                        Error = SystemErrorCodes.TripReservationUnauthorized
+                    };
                 }
             }
             else
@@ -90,7 +93,10 @@ namespace Carpool.Application.Services
 
             await _messageService.SendMessageAsync(message);
 
-            return savedReservation;
+            return new ServiceResult<TripReservation>
+            {
+                Result = savedReservation
+            };
         }
 
         public async Task<IEnumerable<TripReservation>> SearchAsync(
@@ -100,19 +106,26 @@ namespace Carpool.Application.Services
             return await _tripReservationRepository.SearchAsync(predicate);
         }
 
-        public async Task UpdateStatus(TripReservationStatueUpdate tripStatusUpdate)
+        public async Task<ServiceResult<bool>> UpdateStatus(TripReservationStatueUpdate tripStatusUpdate)
         {
             TripReservation tripReservation = await _tripReservationRepository.GetByIdAsync(
                 tripStatusUpdate.TripReservationId
             );
             if (tripReservation.DriverId != _userTokenService.UserId)
             {
-                throw new TripReservationException(TripReservationExceptionType.Unauthorized);
+                return new ServiceResult<bool>
+                {
+                    Error = SystemErrorCodes.TripReservationUnauthorized
+                };
             }
 
             // TODO: Status verification
             tripReservation.Status = tripStatusUpdate.ReservationStatus;
             await _tripReservationRepository.SaveAsync(tripReservation);
+            return new ServiceResult<bool>
+            {
+                Result = true
+            };
         }
     }
 }

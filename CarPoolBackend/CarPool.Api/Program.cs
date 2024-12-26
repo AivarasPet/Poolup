@@ -103,7 +103,6 @@ namespace InquiryAPI
             app.UseAuthorization();
             app.UseWebSockets();
             app.UseUserIdMiddleware();
-            app.UseErrorHandlingMiddleware();
 
             // Mapping Controllers
             app.MapControllers();

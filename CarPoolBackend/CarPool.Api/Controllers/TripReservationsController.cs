@@ -6,6 +6,8 @@ using Carpool.Domain.DomainObjects;
 using Carpool.Domain.SearchPredicates;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using CarPool.Api.Mappers;
+using Carpool.Application.Services;
 
 namespace CarPool.Api.Controllers
 {
@@ -61,11 +63,16 @@ namespace CarPool.Api.Controllers
                 .LatLng
                 .Longitude;
 
-            tripReservation = await _tripReservationService.SaveAsync(tripReservation);
+            var result = await _tripReservationService.SaveAsync(tripReservation);
+
+            if (result.Error != null)
+            {
+                return BadRequest(ErrorResponseFactory.Get(result.Error.Value));
+            }
 
             TripReservationDto tripReservationDto = new()
             {
-                Id = tripReservation.Id,
+                Id = result.Result!.Id,
                 OriginCity = tripReservation.OriginCity,
                 DestinationCity = tripReservation.DestinationCity,
             };

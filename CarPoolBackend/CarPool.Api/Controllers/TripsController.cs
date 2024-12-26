@@ -4,6 +4,7 @@ using Carpool.Domain.DomainObjects;
 using Carpool.Domain.SearchPredicates;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using CarPool.Api.Mappers;
 
 namespace InquiryAPI.Controllers
 {
@@ -60,7 +61,13 @@ namespace InquiryAPI.Controllers
             trip.TakenSeats = tripSaveDto.TakenSeats;
             trip.TotalSeats = tripSaveDto.TotalSeats;
 
-            trip = await _tripService.SaveAsync(trip);
+            trip.DriverId = _userTokenService.UserId;
+            var result = await _tripService.SaveAsync(trip);
+
+            if (result.Error != null)
+            {
+                return BadRequest(ErrorResponseFactory.Get(result.Error.Value));
+            } 
 
             TripDto tripDto = new() { Id = trip.Id };
 

@@ -4,5 +4,9 @@
     {
         None = 0,
         DuplicateTripReviewCannotBeInserted = 1,
+        UserHasNoAccessToThisCar = 2,
+        UserHasNoAccessToThisTrip = 3,
+        OneReservationPerTripOnly = 4,
+        TripReservationUnauthorized = 5,
     }
 }

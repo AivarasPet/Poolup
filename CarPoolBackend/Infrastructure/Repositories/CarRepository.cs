@@ -1,4 +1,5 @@
 ﻿using Carpool.Application.Interfaces.Repositories;
+using Carpool.Application.Objects;
 using Carpool.Domain.DomainObjects;
 using Carpool.Domain.SearchPredicates;
 using Carpool.Infrastructure.Entities;
@@ -17,7 +18,7 @@ namespace Carpool.Infrastructure.Repositories
             _dbContext = dbContext;
         }
 
-        public async Task<Car> GetByIdAsync(int id)
+        public async Task<Car>GetByIdAsync(int id)
         {
             var entity = await _dbContext.Car.FindAsync(id);
 
@@ -29,7 +30,7 @@ namespace Carpool.Infrastructure.Repositories
             return CarFactory.Create(entity);
         }
 
-        public async Task<Car> SaveAsync(Car domainObject)
+        public async Task<ServiceResult<Car>>SaveAsync(Car domainObject)
         {
             CarEntity entity = new CarEntity
             {
@@ -53,7 +54,10 @@ namespace Carpool.Infrastructure.Repositories
             await _dbContext.SaveChangesAsync();
 
             domainObject.UpdateIdAfterDbInsert(entity.Id);
-            return domainObject;
+            return new ServiceResult<Car>()
+            {
+                Result = domainObject
+            };
         }
 
         public async Task<IEnumerable<Car>> SearchAsync(CarFilter predicate)

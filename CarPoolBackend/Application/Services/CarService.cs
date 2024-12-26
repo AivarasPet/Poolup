@@ -1,8 +1,8 @@
 ﻿using Carpool.Application.Interfaces;
 using Carpool.Application.Interfaces.Repositories;
+using Carpool.Application.Objects;
 using Carpool.Domain.DomainObjects;
-using Carpool.Domain.Enum.Exceptions;
-using Carpool.Domain.Exceptions;
+using Carpool.Domain.Enum;
 using Carpool.Domain.SearchPredicates;
 
 namespace Carpool.Application.Services
@@ -18,14 +18,17 @@ namespace Carpool.Application.Services
             _userTokenService = userTokenService;
         }
 
-        public async Task<Car> SaveAsync(Car domainObject)
+        public async Task<ServiceResult<Car>> SaveAsync(Car domainObject)
         {
             if (!domainObject.IsNew)
             {
                 Car current = await _carRepository.GetByIdAsync(domainObject.Id);
                 if (domainObject.UserId != current.UserId)
                 {
-                    throw new CarException(CarExceptionType.UserHasNoAccessToThisCar);
+                    return new ServiceResult<Car>()
+                    {
+                        Error = SystemErrorCodes.UserHasNoAccessToThisCar
+                    };
                 }
             }
             else
@@ -33,8 +36,9 @@ namespace Carpool.Application.Services
                 domainObject.UserId = _userTokenService.UserId;
             }
 
-            Car savedCar = await _carRepository.SaveAsync(domainObject);
-            return savedCar;
+            var result = await _carRepository.SaveAsync(domainObject);
+
+            return result;
         }
 
         public async Task<IEnumerable<Car>> SearchAsync(CarFilter predicate) =>

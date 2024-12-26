@@ -5,6 +5,7 @@ using Carpool.Domain.DomainObjects;
 using Carpool.Domain.SearchPredicates;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using CarPool.Api.Mappers;
 
 namespace CarPool.Api.Controllers;
 
@@ -30,7 +31,12 @@ public class CarsController : ControllerBase
                 ? new Car(carSaveDto.Id.Value, carSaveDto.Maker, carSaveDto.Model, carSaveDto.Year)
                 : new Car(carSaveDto.Maker, carSaveDto.Model, carSaveDto.Year);
 
-        car = await _carService.SaveAsync(car);
+        var result = await _carService.SaveAsync(car);
+
+        if (result.Error != null)
+        {
+            return BadRequest(ErrorResponseFactory.Get(result.Error.Value));
+        }
 
         return Ok(car);
     }
