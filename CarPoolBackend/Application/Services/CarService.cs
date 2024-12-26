@@ -7,37 +7,22 @@ using Carpool.Domain.SearchPredicates;
 
 namespace Carpool.Application.Services
 {
-    public class CarService : ICarService
+    public class CarService(ICarRepository carRepository) : ICarService
     {
-        private readonly ICarRepository _carRepository;
-        private readonly IUserTokenService _userTokenService;
+        private readonly ICarRepository _carRepository = carRepository;
 
-        public CarService(ICarRepository carRepository, IUserTokenService userTokenService)
-        {
-            _carRepository = carRepository;
-            _userTokenService = userTokenService;
-        }
-
-        public async Task<Car> SaveAsync(Car domainObject)
-        {
-            if (!domainObject.IsNew)
-            {
-                Car current = await _carRepository.GetByIdAsync(domainObject.Id);
-                if (domainObject.UserId != current.UserId)
-                {
-                    throw new CarException(CarExceptionType.UserHasNoAccessToThisCar);
-                }
-            }
-            else
-            {
-                domainObject.UserId = _userTokenService.UserId;
-            }
-
-            Car savedCar = await _carRepository.SaveAsync(domainObject);
-            return savedCar;
-        }
+        public async Task<Car> SaveAsync(Car domainObject) =>
+            await _carRepository.SaveAsync(domainObject);
 
         public async Task<IEnumerable<Car>> SearchAsync(CarSearchPredicate predicate) =>
             await _carRepository.SearchAsync(predicate);
+
+        public async Task<Car?> GetByIdAsync(int id, int userId) =>
+            await _carRepository.GetByIdAsync(id, userId);
+
+        public async Task<bool> DeleteAsync(int id) => await _carRepository.DeleteAsync(id);
+
+        public async Task<int> GetCountAsync(int userId) =>
+            await _carRepository.GetCountAsync(userId);
     }
 }

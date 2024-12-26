@@ -5,8 +5,13 @@ namespace Carpool.Application.Interfaces.Repositories
 {
     public interface ICarRepository
     {
-        public Task<Car> SaveAsync(Car domainObject);
         public Task<IEnumerable<Car>> SearchAsync(CarSearchPredicate predicate);
-        public Task<Car> GetByIdAsync(int id);
+        public Task<Car?> GetByIdAsync(int id, int userId);
+
+        public Task<Car> SaveAsync(Car domainObject);
+
+        public Task<bool> DeleteAsync(int id);
+
+        public Task<int> GetCountAsync(int userId);
     }
 }

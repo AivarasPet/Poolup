@@ -1,10 +1,21 @@
-﻿namespace CarPool.Api.DTOs.Car
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace CarPool.Api.DTOs.Car
 {
     public class CarSaveDto
     {
-        public int? Id { get; set; }
+        [Required]
+        [MinLength(2)]
+        public required string LicenseNumber { get; set; }
+
+        [Required]
+        [MinLength(1)]
         public required string Maker { get; set; }
-        public required string Model { get; set; }
+
+        [MinLength(1)]
+        public required string? Model { get; set; }
+
+        [Range(1900, 2026, ErrorMessage = "Year must be between 1900 and 2026.")]
         public int Year { get; set; }
     }
 }

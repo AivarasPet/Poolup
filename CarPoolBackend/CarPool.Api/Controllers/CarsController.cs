@@ -25,14 +25,31 @@ public class CarsController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Save([FromBody] CarSaveDto carSaveDto)
     {
-        Car car =
-            carSaveDto.Id != null
-                ? new Car(carSaveDto.Id.Value, carSaveDto.Maker, carSaveDto.Model, carSaveDto.Year)
-                : new Car(carSaveDto.Maker, carSaveDto.Model, carSaveDto.Year);
+        // pratestuot ar be annotationiu validuoja
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
 
-        car = await _carService.SaveAsync(car);
+        var userCarCount = await _carService.GetCountAsync(_userTokenService.UserId);
 
-        return Ok(car);
+        if (userCarCount >= 15)
+        {
+            return BadRequest("User has reached the maximum number of cars."); // custom exception. gauti error objekca
+        }
+
+        var car = new Car()
+        {
+            LicenseNumber = carSaveDto.LicenseNumber,
+            Maker = carSaveDto.Maker,
+            Model = carSaveDto.Model,
+            Year = carSaveDto.Year,
+            UserId = _userTokenService.UserId,
+        };
+
+        var createdCar = await _carService.SaveAsync(car);
+
+        return Ok(createdCar);
     }
 
     [HttpGet("list")]
@@ -42,10 +59,31 @@ public class CarsController : ControllerBase
             new CarSearchPredicate() { UserId = _userTokenService.UserId, IsDeleted = false }
         );
 
-        List<ClassifierDto> list = fetchedItems
-            .Select(q => new ClassifierDto() { Id = q.Id, Name = q.Maker + " " + q.Model })
+        List<CarDto> cars = fetchedItems
+            .Select(q => new CarDto()
+            {
+                Id = q.Id,
+                LicenseNumber = q.LicenseNumber,
+                Maker = q.Maker,
+                Model = q.Model,
+                Year = q.Year,
+            })
             .ToList();
 
-        return Ok(list);
+        return Ok(cars);
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> Delete([FromRoute] int id)
+    {
+        Car? car = await _carService.GetByIdAsync(id, _userTokenService.UserId);
+        if (car == null)
+        {
+            return NotFound($"Car with ID {id} for user not found.");
+        }
+
+        await _carService.DeleteAsync(id);
+
+        return Ok();
     }
 }
