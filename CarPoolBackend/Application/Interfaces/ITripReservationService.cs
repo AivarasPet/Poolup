@@ -11,6 +11,6 @@ namespace Carpool.Application.Interfaces
         );
         public Task<ServiceResult<TripReservation>> SaveAsync(TripReservation domainObject);
         public Task<ServiceResult<bool>> UpdateStatus(TripReservationStatueUpdate tripStatusUpdate);
-        public Task<TripReservation> GetByIdAsync(int id);
+        public Task<TripReservation?> GetByIdAsync(int id);
     }
 }

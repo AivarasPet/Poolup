@@ -28,7 +28,7 @@ namespace Carpool.Application.Services
             return await _userRepository.SaveAsync(domainObject);
         }
 
-        public async Task<(bool isValid, User user)> ValidateCredentialsAsync(
+        public async Task<(bool isValid, User? user)> ValidateCredentialsAsync(
             string username,
             string password
         )

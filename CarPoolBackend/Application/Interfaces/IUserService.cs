@@ -5,7 +5,7 @@ namespace Carpool.Application.Interfaces
 {
     public interface IUserService
     {
-        public Task<(bool isValid, User user)> ValidateCredentialsAsync(
+        public Task<(bool isValid, User? user)> ValidateCredentialsAsync(
             string username,
             string password
         );

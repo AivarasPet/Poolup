@@ -33,9 +33,9 @@ namespace Carpool.Application.Services
             _idGenerator = idGenerator;
         }
 
-        public async Task<TripReservation> GetByIdAsync(int id)
+        public async Task<TripReservation?> GetByIdAsync(int id)
         {
-            throw new NotImplementedException();
+            return null;
         }
 
         public async Task<ServiceResult<TripReservation>> SaveAsync(TripReservation domainObject)

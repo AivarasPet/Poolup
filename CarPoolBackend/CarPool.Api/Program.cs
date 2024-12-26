@@ -27,7 +27,7 @@ namespace InquiryAPI
             builder.Services.Configure<AppConfiguration>(builder.Configuration);
 
             // Configuring AppSettings and adding to DI container
-            AppConfiguration config = builder.Configuration.Get<AppConfiguration>();
+            AppConfiguration config = builder.Configuration.Get<AppConfiguration>()!;
             if (config == null)
                 throw new InvalidOperationException(
                     "AppConfiguration is missing in configuration."
