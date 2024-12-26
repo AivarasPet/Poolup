@@ -1,4 +1,5 @@
-﻿using Carpool.Domain.DomainObjects;
+﻿using Carpool.Application.Objects;
+using Carpool.Domain.DomainObjects;
 using Carpool.Domain.Dto;
 
 namespace Carpool.Application.Interfaces.Repositories
@@ -7,6 +8,6 @@ namespace Carpool.Application.Interfaces.Repositories
     {
         public Task<List<UserReviewListItemDto>> GetListAsync(int userId);
         public Task<UserReviewAverageDto> GetUserReviewAverage(int userId);
-        public Task<ApiResultDto<UserReview>> SaveAsync(UserReview domainObject);
+        public Task<ServiceResult<UserReview>> SaveAsync(UserReview domainObject);
     }
 }
