@@ -70,7 +70,7 @@ namespace Carpool.Infrastructure.Repositories
         }
 
         public async Task<IEnumerable<TripReservation>> SearchAsync(
-            TripReservationSearchPredicate predicate
+            TripReservationFilter predicate
         )
         {
             IQueryable<TripReservationEntity> queryable = _dbContext.TripReservation.Where(q =>

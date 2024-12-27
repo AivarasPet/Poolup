@@ -1,4 +1,4 @@
-﻿namespace CarPool.Api.DTOs.Message
+﻿namespace Carpool.Domain.Dto
 {
     public record SendMessageDto
     {

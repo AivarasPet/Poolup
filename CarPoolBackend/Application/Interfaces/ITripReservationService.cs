@@ -7,10 +7,10 @@ namespace Carpool.Application.Interfaces
     public interface ITripReservationService
     {
         public Task<IEnumerable<TripReservation>> SearchAsync(
-            TripReservationSearchPredicate predicate
+            TripReservationFilter predicate
         );
-        public Task<TripReservation> SaveAsync(TripReservation domainObject);
-        public Task UpdateStatus(TripReservationStatueUpdate tripStatusUpdate);
-        public Task<TripReservation> GetByIdAsync(int id);
+        public Task<ServiceResult<TripReservation>> SaveAsync(TripReservation domainObject);
+        public Task<ServiceResult<bool>> UpdateStatus(TripReservationStatueUpdate tripStatusUpdate);
+        public Task<TripReservation?> GetByIdAsync(int id);
     }
 }

@@ -1,8 +1,8 @@
 ﻿using Carpool.Application.Interfaces;
 using Carpool.Application.Interfaces.Repositories;
+using Carpool.Application.Objects;
 using Carpool.Domain.DomainObjects;
-using Carpool.Domain.Enum.Exceptions;
-using Carpool.Domain.Exceptions;
+using Carpool.Domain.Enum;
 using Carpool.Domain.SearchPredicates;
 
 namespace Carpool.Application.Services
@@ -20,15 +20,18 @@ namespace Carpool.Application.Services
 
         public async Task<Trip> GetByIdAsync(int id) => await _tripRepository.GetByIdAsync(id);
 
-        public async Task<Trip> SaveAsync(Trip domainObject)
+        public async Task<ServiceResult<Trip>> SaveAsync(Trip domainObject)
         {
             if (!domainObject.IsNew)
             {
                 Trip current = await _tripRepository.GetByIdAsync(domainObject.Id);
                 if (domainObject.DriverId != current.DriverId)
                 {
-                    throw new TripException(TripExceptionType.UserHasNoAccessToThisTrip);
-                }
+                    return new ServiceResult<Trip>()
+                    {
+                        Error = SystemErrorCodes.UserHasNoAccessToThisTrip
+                    };
+                }   
             }
             else
             {
@@ -36,10 +39,13 @@ namespace Carpool.Application.Services
             }
 
             Trip result = await _tripRepository.SaveAsync(domainObject);
-            return result;
+            return new ServiceResult<Trip>()
+            {
+                Result = result
+            };
         }
 
-        public async Task<IEnumerable<Trip>> SearchAsync(TripSearchPredicate predicate)
+        public async Task<IEnumerable<Trip>> SearchAsync(TripFilter predicate)
         {
             var results = await _tripRepository.SearchAsync(predicate);
             return results;

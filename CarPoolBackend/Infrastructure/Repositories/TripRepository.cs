@@ -19,7 +19,7 @@ namespace Infrastructure.Repositories
 
         public async Task<Trip> GetByIdAsync(int id)
         {
-            IEnumerable<Trip> inquiries = await SearchAsync(new TripSearchPredicate() { Id = id });
+            IEnumerable<Trip> inquiries = await SearchAsync(new TripFilter() { Id = id });
             return inquiries.First();
         }
 
@@ -70,7 +70,7 @@ namespace Infrastructure.Repositories
             return domainObject;
         }
 
-        public async Task<IEnumerable<Trip>> SearchAsync(TripSearchPredicate predicate)
+        public async Task<IEnumerable<Trip>> SearchAsync(TripFilter predicate)
         {
             IQueryable<TripEntity> queryable = _dbContext.Trip.Where(q =>
                 (predicate.Id == null || predicate.Id == q.Id)

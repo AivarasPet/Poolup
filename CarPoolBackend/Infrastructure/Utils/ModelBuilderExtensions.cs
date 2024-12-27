@@ -9,7 +9,7 @@ namespace Carpool.Infrastructure.Utils
             foreach (var entity in modelBuilder.Model.GetEntityTypes())
             {
                 // Convert table names to snake_case
-                entity.SetTableName(entity.GetTableName().ToSnakeCase());
+                entity.SetTableName(entity.GetTableName()!.ToSnakeCase());
 
                 // Convert column names to snake_case
                 foreach (var property in entity.GetProperties())
@@ -20,13 +20,13 @@ namespace Carpool.Infrastructure.Utils
                 // Convert foreign key constraint names to snake_case
                 foreach (var foreignKey in entity.GetForeignKeys())
                 {
-                    foreignKey.SetConstraintName(foreignKey.GetConstraintName().ToSnakeCase());
+                    foreignKey.SetConstraintName(foreignKey.GetConstraintName()!.ToSnakeCase());
                 }
 
                 // Convert index names to snake_case
                 foreach (var index in entity.GetIndexes())
                 {
-                    index.SetDatabaseName(index.GetDatabaseName().ToSnakeCase());
+                    index.SetDatabaseName(index.GetDatabaseName()!.ToSnakeCase());
                 }
             }
         }

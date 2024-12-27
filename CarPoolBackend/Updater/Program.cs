@@ -19,7 +19,7 @@ namespace Updater
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
             builder.Services.Configure<AppConfiguration>(builder.Configuration);
-            AppConfiguration config = builder.Configuration.Get<AppConfiguration>();
+            AppConfiguration config = builder.Configuration.Get<AppConfiguration>()!;
 
             builder.Services.AddDbContext<CarPoolDbContext>(options =>
             {

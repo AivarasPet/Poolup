@@ -1,5 +1,4 @@
-﻿using CarPool.Api.DTOs.Message;
-using Carpool.Application.Interfaces;
+﻿using Carpool.Application.Interfaces;
 using Carpool.Domain.DomainObjects;
 using Carpool.Domain.Dto;
 using Carpool.Domain.SearchPredicates;
@@ -9,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace CarPool.Api.Controllers
 {
-    [Route("messages")]
+    [Route("api/messages")]
     [ApiController]
     [Authorize]
     public class MessagesController : ControllerBase

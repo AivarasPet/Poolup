@@ -1,4 +1,5 @@
 ﻿using Carpool.Application.Interfaces.Repositories;
+using Carpool.Application.Objects;
 using Carpool.Domain.DomainObjects;
 using Carpool.Domain.SearchPredicates;
 using Carpool.Infrastructure.Entities;
@@ -20,7 +21,7 @@ namespace Carpool.Infrastructure.Repositories
         public async Task<Car?> GetByIdAsync(int id, int userId)
         {
             var entity = await _dbContext.Car.FirstOrDefaultAsync(
-                (car) => car.Id == id && car.UserId == userId
+                (car) => car.Id == id && car.UserId == userId && !car.IsDeleted
             );
 
             if (entity == null)
@@ -51,7 +52,7 @@ namespace Carpool.Infrastructure.Repositories
             return domainObject;
         }
 
-        public async Task<IEnumerable<Car>> SearchAsync(CarSearchPredicate predicate)
+        public async Task<IEnumerable<Car>> SearchAsync(CarFilter predicate)
         {
             IQueryable<CarEntity> queryable = _dbContext.Car.Where(q =>
                 (predicate.Id == null || predicate.Id == q.Id)
@@ -59,9 +60,7 @@ namespace Carpool.Infrastructure.Repositories
                 && !q.IsDeleted
             );
 
-            var results = await queryable.Select(entity => CarFactory.Create(entity)).ToListAsync();
-
-            return results;
+            return await queryable.Select(entity => CarFactory.Create(entity)).ToListAsync();
         }
 
         public async Task<bool> DeleteAsync(int id)

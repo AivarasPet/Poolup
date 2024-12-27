@@ -4,10 +4,11 @@ using Carpool.Domain.DomainObjects;
 using Carpool.Domain.SearchPredicates;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using CarPool.Api.Mappers;
 
 namespace InquiryAPI.Controllers
 {
-    [Route("trips")]
+    [Route("api/trips")]
     [ApiController]
     [Authorize]
     public partial class TripsController : ControllerBase
@@ -60,7 +61,13 @@ namespace InquiryAPI.Controllers
             trip.TakenSeats = tripSaveDto.TakenSeats;
             trip.TotalSeats = tripSaveDto.TotalSeats;
 
-            trip = await _tripService.SaveAsync(trip);
+            trip.DriverId = _userTokenService.UserId;
+            var result = await _tripService.SaveAsync(trip);
+
+            if (result.Error != null)
+            {
+                return BadRequest(ErrorResponseFactory.Get(result.Error.Value));
+            } 
 
             TripDto tripDto = new() { Id = trip.Id };
 
@@ -71,7 +78,7 @@ namespace InquiryAPI.Controllers
         public async Task<ActionResult<List<TripListItemDto>>> List()
         {
             IEnumerable<Trip> fetchedItems = await _tripService.SearchAsync(
-                new TripSearchPredicate() { DriverId = _userTokenService.UserId }
+                new TripFilter() { DriverId = _userTokenService.UserId }
             );
 
             List<TripListItemDto> list = fetchedItems
@@ -80,11 +87,6 @@ namespace InquiryAPI.Controllers
                 .ToList();
 
             return Ok(list);
-        }
-
-        private TripDto MapDto(Trip trip)
-        {
-            return null;
         }
     }
 }

@@ -11,6 +11,6 @@ namespace Carpool.Application.Interfaces.Repositories
 
         public Task<User> SaveAsync(User domainObject);
 
-        public Task<IEnumerable<User>> SearchAsync(UserSearchPredicate predicate);
+        public Task<IEnumerable<User>> SearchAsync(UserFilter predicate);
     }
 }
