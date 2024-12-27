@@ -10,7 +10,7 @@ namespace Carpool.Application.Interfaces.Repositories
         
         public Task<Car?> GetByIdAsync(int id, int userId);
 
-        public Task<ServiceResult<Car>> SaveAsync(Car domainObject);
+        public Task<Car> SaveAsync(Car domainObject);
 
         public Task<bool> DeleteAsync(int id);
 

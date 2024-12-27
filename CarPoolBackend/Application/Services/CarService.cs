@@ -10,7 +10,7 @@ namespace Carpool.Application.Services
     {
         private readonly ICarRepository _carRepository = carRepository;
 
-        public async Task<ServiceResult<Car>> SaveAsync(Car domainObject) =>
+        public async Task<Car> SaveAsync(Car domainObject) =>
             await _carRepository.SaveAsync(domainObject);
 
         public async Task<IEnumerable<Car>> SearchAsync(CarFilter predicate) =>

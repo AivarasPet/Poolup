@@ -1,5 +1,4 @@
-﻿using Carpool.Application.Objects;
-using Carpool.Domain.DomainObjects;
+﻿using Carpool.Domain.DomainObjects;
 using Carpool.Domain.SearchPredicates;
 
 namespace Carpool.Application.Interfaces
@@ -8,7 +7,7 @@ namespace Carpool.Application.Interfaces
     {
         public Task<IEnumerable<Car>> SearchAsync(CarFilter predicate);
         
-        public Task<ServiceResult<Car>> SaveAsync(Car domainObject);
+        public Task<Car> SaveAsync(Car domainObject);
 
         public Task<Car?> GetByIdAsync(int id, int userId);
 
