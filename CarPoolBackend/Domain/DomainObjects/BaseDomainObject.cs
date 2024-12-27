@@ -2,7 +2,7 @@
 {
     public class BaseDomainObject<T>
     {
-        public T Id { get; private set; }
+        public T? Id { get; private set; }
 
         protected BaseDomainObject()
         {

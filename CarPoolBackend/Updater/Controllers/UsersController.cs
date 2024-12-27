@@ -26,7 +26,7 @@ namespace Updater.Controllers
         public async Task<IActionResult> AddNewUser([FromBody] UserDto userDTO)
         {
             IEnumerable<User> searchResult = await _userService.SearchAsync(
-                new UserSearchPredicate() { Username = userDTO.Username }
+                new UserFilter() { Username = userDTO.Username }
             );
 
             if (searchResult.Any())

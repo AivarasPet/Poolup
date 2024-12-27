@@ -1,8 +1,8 @@
 ﻿using Carpool.Application.Interfaces;
 using Carpool.Application.Interfaces.Repositories;
+using Carpool.Application.Objects;
 using Carpool.Domain.DomainObjects;
-using Carpool.Domain.Enum.Exceptions;
-using Carpool.Domain.Exceptions;
+using Carpool.Domain.Enum;
 using Carpool.Domain.SearchPredicates;
 
 namespace Carpool.Application.Services
@@ -11,10 +11,10 @@ namespace Carpool.Application.Services
     {
         private readonly ICarRepository _carRepository = carRepository;
 
-        public async Task<Car> SaveAsync(Car domainObject) =>
+        public async Task<ServiceResult<Car>> SaveAsync(Car domainObject) =>
             await _carRepository.SaveAsync(domainObject);
 
-        public async Task<IEnumerable<Car>> SearchAsync(CarSearchPredicate predicate) =>
+        public async Task<IEnumerable<Car>> SearchAsync(CarFilter predicate) =>
             await _carRepository.SearchAsync(predicate);
 
         public async Task<Car?> GetByIdAsync(int id, int userId) =>

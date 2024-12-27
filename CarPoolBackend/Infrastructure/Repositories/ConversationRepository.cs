@@ -1,6 +1,7 @@
 ﻿using Carpool.Application.Interfaces.Repositories;
 using Carpool.Domain.Dto;
 using Carpool.Domain.SearchPredicates;
+using Carpool.Infrastructure.Entities;
 using Infrastructure.BaseDbContexts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -21,8 +22,8 @@ namespace Carpool.Infrastructure.Repositories
             _logger = logger;
         }
 
-        public async Task<List<ConversationListItemBaseDto>> GetConversations(
-            ConversationSearchPredicate conversationSearchPredicate
+        public async Task<List<ConversationListItemBaseDto>> GetConversationsAsync(
+            ConversationFilter conversationSearchPredicate
         )
         {
             // Step 1: Get the latest message for each conversation
@@ -72,6 +73,54 @@ namespace Carpool.Infrastructure.Repositories
                 .ToListAsync();
 
             return paginatedConversations;
+        }
+
+        public async Task<int> GetOrCreateTripReservationConversationAsync(int userId, int driverId)
+        {
+            // Check if a conversation already exists involving both the user and driver
+            int existingConversation = await _context.ConversationParticipant
+                .Where(cp => cp.UserId == userId)
+                .Join(_context.ConversationParticipant,
+                      userParticipant => userParticipant.ConversationId,
+                      driverParticipant => driverParticipant.ConversationId,
+                      (userParticipant, driverParticipant) => new { userParticipant, driverParticipant })
+                .Where(joined => joined.driverParticipant.UserId == driverId)
+                .Select(joined => joined.userParticipant.ConversationId)
+                .FirstOrDefaultAsync();
+
+            // If a conversation exists, return its details
+            if (existingConversation != default)
+            {
+                return existingConversation;
+            }
+
+            // If no conversation exists, create a new one
+            var newConversation = new ConversationEntity();
+            _context.Conversation.Add(newConversation);
+            await _context.SaveChangesAsync();
+
+            // Add participants to the new conversation
+            var participants = new List<ConversationParticipantEntity>
+            {
+                new ConversationParticipantEntity
+                {
+                    ConversationId = newConversation.Id,
+                    UserId = userId,
+                    LastReadMessageId = 0
+                },
+                new ConversationParticipantEntity
+                {
+                    ConversationId = newConversation.Id,
+                    UserId = driverId,
+                    LastReadMessageId = 0
+                }
+            };
+
+            _context.ConversationParticipant.AddRange(participants);
+            await _context.SaveChangesAsync();
+
+            // Return the new conversation details
+            return newConversation.Id;
         }
     }
 }

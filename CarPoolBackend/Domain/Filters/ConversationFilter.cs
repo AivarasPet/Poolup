@@ -1,6 +1,6 @@
 ﻿namespace Carpool.Domain.SearchPredicates
 {
-    public class ConversationSearchPredicate
+    public class ConversationFilter
     {
         public int UserId { get; set; }
         public int CurrentPage { get; set; }

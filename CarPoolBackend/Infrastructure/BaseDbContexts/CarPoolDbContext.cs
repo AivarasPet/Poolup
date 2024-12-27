@@ -18,6 +18,7 @@ namespace Infrastructure.BaseDbContexts
         public DbSet<ConversationEntity> Conversation { get; set; }
         public DbSet<ConversationParticipantEntity> ConversationParticipant { get; set; }
         public DbSet<MessageEntity> Message { get; set; }
+        public DbSet<UserReviewEntity> UserReview { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -33,6 +34,7 @@ namespace Infrastructure.BaseDbContexts
             modelBuilder.ApplyConfiguration(new ConversationCfg());
             modelBuilder.ApplyConfiguration(new ConversationParticipantCfg());
             modelBuilder.ApplyConfiguration(new MessageCfg());
+            modelBuilder.ApplyConfiguration(new UserReviewCfg());
         }
     }
 }

@@ -11,6 +11,9 @@ namespace Carpool.Infrastructure.EntityConfigurations
             {
                 // Primary key
                 builder.HasKey(t => t.Id);
+
+                builder.Property(t => t.Id)
+                    .UseIdentityColumn();
             }
         }
     }

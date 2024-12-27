@@ -5,10 +5,11 @@ using Carpool.Domain.DomainObjects;
 using Carpool.Domain.SearchPredicates;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using CarPool.Api.Mappers;
 
 namespace CarPool.Api.Controllers;
 
-[Route("cars")]
+[Route("api/cars")]
 [ApiController]
 [Authorize]
 public class CarsController : ControllerBase
@@ -56,7 +57,7 @@ public class CarsController : ControllerBase
     public async Task<ActionResult<List<ClassifierDto>>> GetUserCars()
     {
         IEnumerable<Car> fetchedItems = await _carService.SearchAsync(
-            new CarSearchPredicate() { UserId = _userTokenService.UserId, IsDeleted = false }
+            new CarFilter() { UserId = _userTokenService.UserId, IsDeleted = false }
         );
 
         List<CarDto> cars = fetchedItems

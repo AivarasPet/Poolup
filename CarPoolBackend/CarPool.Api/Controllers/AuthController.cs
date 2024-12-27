@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace InquiryAPI.Controllers
 {
-    [Route("[controller]")]
+    [Route("api/auth")]
     [ApiController]
     public class AuthController : ControllerBase
     {
@@ -23,14 +23,14 @@ namespace InquiryAPI.Controllers
         [HttpPost]
         public async Task<IActionResult> Login([FromBody] LoginDTO loginDTO)
         {
-            (bool, User) isUserValid = await _userService.ValidateCredentialsAsync(
+            (bool, User?) isUserValid = await _userService.ValidateCredentialsAsync(
                 loginDTO.Username,
                 loginDTO.Password
             );
             if (isUserValid.Item1)
             {
                 var token = JwtUtils.GenerateJwtToken(
-                    isUserValid.Item2.Id.ToString(),
+                    isUserValid.Item2!.Id.ToString(),
                     _jwtSecretKey
                 );
                 return Ok(new { token });

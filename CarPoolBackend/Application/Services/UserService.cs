@@ -14,7 +14,7 @@ namespace Carpool.Application.Services
             _userRepository = userRepository;
         }
 
-        public async Task<IEnumerable<User>> SearchAsync(UserSearchPredicate predicate)
+        public async Task<IEnumerable<User>> SearchAsync(UserFilter predicate)
         {
             return await _userRepository.SearchAsync(predicate);
         }
@@ -28,13 +28,13 @@ namespace Carpool.Application.Services
             return await _userRepository.SaveAsync(domainObject);
         }
 
-        public async Task<(bool isValid, User user)> ValidateCredentialsAsync(
+        public async Task<(bool isValid, User? user)> ValidateCredentialsAsync(
             string username,
             string password
         )
         {
             IEnumerable<User> users = await _userRepository.SearchAsync(
-                new UserSearchPredicate() { Username = username }
+                new UserFilter() { Username = username }
             );
 
             var user = users.FirstOrDefault();
@@ -53,5 +53,8 @@ namespace Carpool.Application.Services
         {
             return BCrypt.Net.BCrypt.Verify(inputPassword, hashedPassword);
         }
+
+        public async Task<User> GetByIdAsync(int id)
+            => await _userRepository.GetByIdAsync(id);
     }
 }
