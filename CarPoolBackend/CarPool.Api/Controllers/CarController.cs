@@ -1,7 +1,9 @@
 ﻿using CarPool.Api.DTOs;
 using CarPool.Api.DTOs.Car;
+using CarPool.Api.Mappers;
 using Carpool.Application.Interfaces;
 using Carpool.Domain.DomainObjects;
+using Carpool.Domain.Enum;
 using Carpool.Domain.SearchPredicates;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -29,7 +31,7 @@ public class CarController(ICarService carService, IUserTokenService userTokenSe
 
         if (userCarCount >= 15)
         {
-            return BadRequest("User has reached the maximum number of cars."); // custom exception. gauti error objekca
+            return BadRequest(ErrorResponseFactory.Get(SystemErrorCodes.MaximumNumberOfCarsAdded));
         }
 
         var car = new Car()
@@ -50,7 +52,7 @@ public class CarController(ICarService carService, IUserTokenService userTokenSe
     public async Task<ActionResult<List<ClassifierDto>>> GetUserCars()
     {
         IEnumerable<Car> fetchedItems = await _carService.SearchAsync(
-            new CarSearchPredicate() { UserId = _userTokenService.UserId, IsDeleted = false }
+            new CarFilter() { UserId = _userTokenService.UserId, IsDeleted = false }
         );
 
         List<CarDto> cars = fetchedItems
