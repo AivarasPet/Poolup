@@ -1,8 +1,6 @@
 ﻿using Carpool.Application.Interfaces;
 using Carpool.Application.Interfaces.Repositories;
 using Carpool.Domain.DomainObjects;
-using Carpool.Domain.Enum.Exceptions;
-using Carpool.Domain.Exceptions;
 using Carpool.Domain.SearchPredicates;
 
 namespace Carpool.Application.Services

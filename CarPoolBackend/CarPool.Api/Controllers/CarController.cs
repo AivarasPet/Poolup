@@ -11,21 +11,15 @@ namespace CarPool.Api.Controllers;
 [Route("cars")]
 [ApiController]
 [Authorize]
-public class CarsController : ControllerBase
+public class CarController(ICarService carService, IUserTokenService userTokenService)
+    : ControllerBase
 {
-    private readonly ICarService _carService;
-    private readonly IUserTokenService _userTokenService;
-
-    public CarsController(ICarService carService, IUserTokenService userTokenService)
-    {
-        _carService = carService;
-        _userTokenService = userTokenService;
-    }
+    private readonly ICarService _carService = carService;
+    private readonly IUserTokenService _userTokenService = userTokenService;
 
     [HttpPost]
     public async Task<IActionResult> Save([FromBody] CarSaveDto carSaveDto)
     {
-        // pratestuot ar be annotationiu validuoja
         if (!ModelState.IsValid)
         {
             return BadRequest(ModelState);
@@ -52,7 +46,7 @@ public class CarsController : ControllerBase
         return Ok(createdCar);
     }
 
-    [HttpGet("list")]
+    [HttpGet]
     public async Task<ActionResult<List<ClassifierDto>>> GetUserCars()
     {
         IEnumerable<Car> fetchedItems = await _carService.SearchAsync(
@@ -84,6 +78,6 @@ public class CarsController : ControllerBase
 
         await _carService.DeleteAsync(id);
 
-        return Ok();
+        return NoContent();
     }
 }

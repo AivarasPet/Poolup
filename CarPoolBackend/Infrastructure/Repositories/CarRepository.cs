@@ -55,7 +55,8 @@ namespace Carpool.Infrastructure.Repositories
         {
             IQueryable<CarEntity> queryable = _dbContext.Car.Where(q =>
                 (predicate.Id == null || predicate.Id == q.Id)
-                && (predicate.UserId == null || predicate.UserId.Value == q.UserId)
+                && predicate.UserId == q.UserId
+                && !q.IsDeleted
             );
 
             var results = await queryable.Select(entity => CarFactory.Create(entity)).ToListAsync();
