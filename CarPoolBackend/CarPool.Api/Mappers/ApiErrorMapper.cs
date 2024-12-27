@@ -1,5 +1,5 @@
-﻿using Carpool.Domain.Enum;
-using CarPool.Api.Enum;
+﻿using CarPool.Api.Enum;
+using Carpool.Domain.Enum;
 
 namespace CarPool.Api.Mappers
 {
@@ -9,7 +9,10 @@ namespace CarPool.Api.Mappers
         {
             var carpoolErrorCode = systemErrorCode switch
             {
-                SystemErrorCodes.DuplicateTripReviewCannotBeInserted => CarpoolApiErrorCodes.UserReviewNotFound,
+                SystemErrorCodes.DuplicateTripReviewCannotBeInserted =>
+                    CarpoolApiErrorCodes.UserReviewNotFound,
+                SystemErrorCodes.MaximumNumberOfCarsAdded =>
+                    CarpoolApiErrorCodes.MaximumNumberOfCarsAdded,
                 _ => CarpoolApiErrorCodes.UnknownError,
             };
 

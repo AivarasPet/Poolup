@@ -4,5 +4,6 @@
     {
         UnknownError = 1,
         UserReviewNotFound = 2,
+        MaximumNumberOfCarsAdded = 3,
     }
 }

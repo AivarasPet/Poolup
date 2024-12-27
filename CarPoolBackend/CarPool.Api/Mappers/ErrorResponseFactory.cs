@@ -1,5 +1,5 @@
-﻿using Carpool.Domain.Enum;
-using CarPool.Api.DTOs;
+﻿using CarPool.Api.DTOs;
+using Carpool.Domain.Enum;
 
 namespace CarPool.Api.Mappers
 {
