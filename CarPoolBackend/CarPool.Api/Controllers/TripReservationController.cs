@@ -1,24 +1,23 @@
-﻿using CarPool.Api.DTOs.Trip;
-using CarPool.Api.DTOs.TripReservation;
-using Carpool.Application.Interfaces;
+﻿using Carpool.Application.Interfaces;
 using Carpool.Application.Objects;
 using Carpool.Domain.DomainObjects;
 using Carpool.Domain.SearchPredicates;
+using CarPool.Api.DTOs.Trip;
+using CarPool.Api.DTOs.TripReservation;
+using CarPool.Api.Mappers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using CarPool.Api.Mappers;
-using Carpool.Application.Services;
 
 namespace CarPool.Api.Controllers
 {
     [Route("api/trip-reservations")]
     [ApiController]
     [Authorize]
-    public class TripReservationsController : ControllerBase
+    public class TripReservationController : ControllerBase
     {
         private readonly ITripReservationService _tripReservationService;
 
-        public TripReservationsController(ITripReservationService tripReservationService)
+        public TripReservationController(ITripReservationService tripReservationService)
         {
             _tripReservationService = tripReservationService;
         }

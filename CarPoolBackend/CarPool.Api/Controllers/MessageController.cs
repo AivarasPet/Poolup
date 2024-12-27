@@ -11,13 +11,13 @@ namespace CarPool.Api.Controllers
     [Route("api/messages")]
     [ApiController]
     [Authorize]
-    public class MessagesController : ControllerBase
+    public class MessageController : ControllerBase
     {
         private readonly IMessageService _messageService;
         private readonly IUserTokenService _userTokenService;
         private readonly IdGenerator _idGenerator;
 
-        public MessagesController(
+        public MessageController(
             IMessageService messageService,
             IUserTokenService userTokenService,
             IdGenerator idGenerator

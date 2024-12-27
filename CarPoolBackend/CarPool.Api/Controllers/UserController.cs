@@ -1,5 +1,4 @@
 ﻿using Carpool.Application.Interfaces;
-using Carpool.Domain.Dto;
 using CarPool.Api.DTOs.User;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -9,12 +8,12 @@ namespace CarPool.Api.Controllers
     [Route("api/users")]
     [ApiController]
     [Authorize]
-    public class UsersController : ControllerBase
+    public class UserController : ControllerBase
     {
         private readonly IUserReviewService _userReviewService;
         private readonly IUserService _userService;
 
-        public UsersController(IUserReviewService userReviewService, IUserService userService)
+        public UserController(IUserReviewService userReviewService, IUserService userService)
         {
             _userReviewService = userReviewService;
             _userService = userService;

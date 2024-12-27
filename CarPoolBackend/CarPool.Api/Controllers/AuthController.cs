@@ -5,7 +5,7 @@ using Carpool.Domain.DomainObjects;
 using InquiryAPI.Configuration;
 using Microsoft.AspNetCore.Mvc;
 
-namespace InquiryAPI.Controllers
+namespace CarPool.Api.Controllers
 {
     [Route("api/auth")]
     [ApiController]

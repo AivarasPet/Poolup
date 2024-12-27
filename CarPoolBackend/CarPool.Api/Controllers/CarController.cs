@@ -25,7 +25,7 @@ public class CarController(ICarService carService, IUserTokenService userTokenSe
         if (!ModelState.IsValid)
         {
             return BadRequest(
-                ErrorResponseFactory.Get(SystemErrorCodes.BadRequest, ModelState.ToString())
+                ErrorResponseFactory.Get(Enum.CarpoolApiErrorCodes.InvalidModel, ModelState?.ToString() ?? "")
             );
         }
 

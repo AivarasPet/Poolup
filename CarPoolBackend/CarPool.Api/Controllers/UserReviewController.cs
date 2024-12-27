@@ -11,12 +11,12 @@ namespace CarPool.Api.Controllers
     [Route("api/user-reviews")]
     [ApiController]
     [Authorize]
-    public class UserReviewsController : ControllerBase
+    public class UserReviewController : ControllerBase
     {
         private readonly IUserReviewService _userReviewService;
         private readonly IUserTokenService _userTokenService;
 
-        public UserReviewsController(IUserReviewService userReviewService, IUserTokenService userTokenService)
+        public UserReviewController(IUserReviewService userReviewService, IUserTokenService userTokenService)
         {
             _userReviewService = userReviewService;
             _userTokenService = userTokenService;

@@ -6,17 +6,17 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using CarPool.Api.Mappers;
 
-namespace InquiryAPI.Controllers
+namespace CarPool.Api.Controllers
 {
     [Route("api/trips")]
     [ApiController]
     [Authorize]
-    public partial class TripsController : ControllerBase
+    public partial class TripController : ControllerBase
     {
         private readonly ITripService _tripService;
         private readonly IUserTokenService _userTokenService;
 
-        public TripsController(ITripService inquiriesService, IUserTokenService userTokenService)
+        public TripController(ITripService inquiriesService, IUserTokenService userTokenService)
         {
             _tripService = inquiriesService;
             _userTokenService = userTokenService;
