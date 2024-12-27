@@ -54,11 +54,7 @@ namespace Carpool.Infrastructure.Repositories
 
         public async Task<IEnumerable<Car>> SearchAsync(CarFilter predicate)
         {
-            IQueryable<CarEntity> queryable = _dbContext.Car.Where(q =>
-                (predicate.Id == null || predicate.Id == q.Id)
-                && predicate.UserId == q.UserId
-                && !q.IsDeleted
-            );
+            var queryable = _dbContext.Car.Where(q => predicate.UserId == q.UserId && !q.IsDeleted);
 
             return await queryable.Select(entity => CarFactory.Create(entity)).ToListAsync();
         }

@@ -24,7 +24,9 @@ public class CarController(ICarService carService, IUserTokenService userTokenSe
     {
         if (!ModelState.IsValid)
         {
-            return BadRequest(ModelState);
+            return BadRequest(
+                ErrorResponseFactory.Get(SystemErrorCodes.BadRequest, ModelState.ToString())
+            );
         }
 
         var userCarCount = await _carService.GetCountAsync(_userTokenService.UserId);
@@ -51,7 +53,7 @@ public class CarController(ICarService carService, IUserTokenService userTokenSe
     [HttpGet]
     public async Task<ActionResult<List<ClassifierDto>>> GetUserCars()
     {
-        IEnumerable<Car> fetchedItems = await _carService.SearchAsync(
+        var fetchedItems = await _carService.SearchAsync(
             new CarFilter() { UserId = _userTokenService.UserId, IsDeleted = false }
         );
 
@@ -72,7 +74,7 @@ public class CarController(ICarService carService, IUserTokenService userTokenSe
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete([FromRoute] int id)
     {
-        Car? car = await _carService.GetByIdAsync(id, _userTokenService.UserId);
+        var car = await _carService.GetByIdAsync(id, _userTokenService.UserId);
         if (car == null)
         {
             return NotFound($"Car with ID {id} for user not found.");
