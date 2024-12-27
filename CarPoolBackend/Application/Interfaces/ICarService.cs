@@ -7,6 +7,7 @@ namespace Carpool.Application.Interfaces
     public interface ICarService
     {
         public Task<IEnumerable<Car>> SearchAsync(CarFilter predicate);
+        
         public Task<ServiceResult<Car>> SaveAsync(Car domainObject);
 
         public Task<Car?> GetByIdAsync(int id, int userId);

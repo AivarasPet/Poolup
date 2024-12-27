@@ -2,7 +2,6 @@
 using Carpool.Application.Interfaces.Repositories;
 using Carpool.Application.Objects;
 using Carpool.Domain.DomainObjects;
-using Carpool.Domain.Enum;
 using Carpool.Domain.SearchPredicates;
 
 namespace Carpool.Application.Services

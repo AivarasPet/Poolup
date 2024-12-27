@@ -21,7 +21,7 @@ namespace Carpool.Infrastructure.Repositories
         public async Task<Car?> GetByIdAsync(int id, int userId)
         {
             var entity = await _dbContext.Car.FirstOrDefaultAsync(
-                (car) => car.Id == id && car.UserId == userId
+                (car) => car.Id == id && car.UserId == userId && !car.IsDeleted
             );
 
             if (entity == null)
@@ -32,7 +32,7 @@ namespace Carpool.Infrastructure.Repositories
             return CarFactory.Create(entity);
         }
 
-        public async Task<ServiceResult<Car>>SaveAsync(Car domainObject)
+        public async Task<Car> SaveAsync(Car domainObject)
         {
             CarEntity entity = new()
             {
@@ -49,22 +49,18 @@ namespace Carpool.Infrastructure.Repositories
             await _dbContext.SaveChangesAsync();
 
             domainObject.UpdateIdAfterDbInsert(entity.Id);
-            return new ServiceResult<Car>()
-            {
-                Result = domainObject
-            };
+            return domainObject;
         }
 
         public async Task<IEnumerable<Car>> SearchAsync(CarFilter predicate)
         {
             IQueryable<CarEntity> queryable = _dbContext.Car.Where(q =>
                 (predicate.Id == null || predicate.Id == q.Id)
-                && (predicate.UserId == null || predicate.UserId.Value == q.UserId)
+                && predicate.UserId == q.UserId
+                && !q.IsDeleted
             );
 
-            var results = await queryable.Select(entity => CarFactory.Create(entity)).ToListAsync();
-
-            return results;
+            return await queryable.Select(entity => CarFactory.Create(entity)).ToListAsync();
         }
 
         public async Task<bool> DeleteAsync(int id)

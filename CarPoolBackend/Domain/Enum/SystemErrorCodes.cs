@@ -8,5 +8,6 @@
         UserHasNoAccessToThisTrip = 3,
         OneReservationPerTripOnly = 4,
         TripReservationUnauthorized = 5,
+        MaximumNumberOfCarsAdded = 6,
     }
 }
