@@ -1,18 +1,21 @@
-using System.Text;
 using Carpool.Application.Interfaces;
 using Carpool.Application.Interfaces.Repositories;
 using Carpool.Application.Services;
 using Carpool.Infrastructure.Repositories;
+using Carpool.Infrastructure.Services;
+using CarPool.Api.Options;
 using IdGen.DependencyInjection;
 using Infrastructure.BaseDbContexts;
 using Infrastructure.Repositories;
-using InquiryAPI.Configuration;
 using InquiryAPI.Middleware;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using System.Text;
+using Vonage.Extensions;
+using Vonage.Request;
 
-namespace InquiryAPI
+namespace CarPool
 {
     class Program
     {
@@ -24,28 +27,28 @@ namespace InquiryAPI
             builder.Services.AddControllers();
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
-            builder.Services.Configure<AppConfiguration>(builder.Configuration);
-
-            // Configuring AppSettings and adding to DI container
-            AppConfiguration config = builder.Configuration.Get<AppConfiguration>()!;
-            if (config == null)
-                throw new InvalidOperationException(
-                    "AppConfiguration is missing in configuration."
-                );
-            builder.Services.AddSingleton<AppConfiguration>(config);
+            builder.Services.Configure<VonageOptions>(builder.Configuration.GetSection("Vonage"));
 
             // Adding IdGen (you can also add it to appsettings if needed)
             builder.Services.AddIdGen(1);
 
+            // Vonage
+            var vonageOptions = builder.Configuration.GetSection("Vonage").Get<VonageOptions>()!;
+            Credentials credentials = Credentials.FromApiKeyAndSecret(vonageOptions.ApiKey, vonageOptions.Secret);
+            builder.Services.AddVonageClientScoped(credentials);
+
+            // Memory cache
+            builder.Services.AddMemoryCache();
+
             // Configure the DbContext
             builder.Services.AddDbContext<CarPoolDbContext>(options =>
-                options.UseNpgsql(config.ConnectionString)
+                options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"))
             );
 
             builder.Services.AddHealthChecks();
 
             // JWT Authentication setup
-            var key = Encoding.ASCII.GetBytes(config.JwtSecretKey);
+            var key = Encoding.ASCII.GetBytes(builder.Configuration.GetSection("Jwt").GetValue<string>("JwtSecretKey")!);
             builder
                 .Services.AddAuthentication(options =>
                 {
@@ -69,6 +72,8 @@ namespace InquiryAPI
             #region Services and Repositories
             builder.Services.AddScoped<IUserRepository, UserRepository>();
             builder.Services.AddScoped<IUserService, UserService>();
+            builder.Services.AddScoped<IUserReviewRepository, UserReviewRepository>();
+            builder.Services.AddScoped<IUserReviewService, UserReviewService>();
             builder.Services.AddScoped<IUserTokenService, UserTokenService>();
             builder.Services.AddScoped<ITripRepository, TripRepository>();
             builder.Services.AddScoped<ITripService, TripService>();
@@ -80,6 +85,8 @@ namespace InquiryAPI
             builder.Services.AddScoped<IMessageService, MessageService>();
             builder.Services.AddScoped<IConversationRepository, ConversationRepository>();
             builder.Services.AddScoped<IConversationService, ConversationService>();
+            builder.Services.AddScoped<IUserVerifier, VonageUserVerifier>();
+            builder.Services.AddScoped<IUserAuthCacheService, UserAuthCacheService>();
             #endregion
 
             var app = builder.Build();

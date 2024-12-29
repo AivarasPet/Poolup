@@ -16,5 +16,7 @@ namespace CarPool.Api.Mappers
         {
             return new ErrorResponse(errorCode, message ?? errorCode.ToString());
         }
+
+
     }
 }

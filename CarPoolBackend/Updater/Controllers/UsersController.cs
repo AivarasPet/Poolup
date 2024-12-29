@@ -20,6 +20,7 @@ namespace Updater.Controllers
         {
             public required string Username { get; set; }
             public required string Password { get; set; }
+            public required string PhoneNumber { get; set; }
         }
 
         [HttpPost]
@@ -34,7 +35,7 @@ namespace Updater.Controllers
                 throw new NotSupportedException();
             }
 
-            User user = new User() { Username = userDTO.Username, Password = userDTO.Password };
+            User user = new User() { Username = userDTO.Username, Password = userDTO.Password, PhoneNumber = userDTO.PhoneNumber };
 
             await _userService.SaveAsync(user);
 

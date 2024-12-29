@@ -1,0 +1,21 @@
+{
+  "name": ".NET Core Launch (web)",
+  "type": "coreclr",
+  "request": "launch",
+  "preLaunchTask": "build",
+  "program": "${workspaceFolder}/CarPoolBackend/CarPool.Api",
+  "args": [],
+  "cwd": "${workspaceFolder}/CarPoolBackend/CarPool.Api",
+  "stopAtEntry": false,
+  "serverReadyAction": {
+    "action": "openExternally",
+    "pattern": "\\bNow listening on:\\s+(https?://\\S+)",
+    "uriFormat": "%s/swagger/index.html"
+  },
+  "env": {
+    "ASPNETCORE_ENVIRONMENT": "Development"
+  },
+  "sourceFileMap": {
+    "/Views": "${workspaceFolder}/Views"
+  }
+}

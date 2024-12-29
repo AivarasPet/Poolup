@@ -5,6 +5,10 @@
         UnknownError = 1,
         UserReviewNotFound = 2,
         MaximumNumberOfCarsAdded = 3,
-        InvalidModel = 4,
+        PhoneVerificationRequestHasNotBeenMade = 4,
+        InvalidModel = 5,
+        PhoneVerificationIncorrectCode = 6,
+        PhoneVerificationFailedToSend = 7,
+        TooManyVerificationRequests = 8,
     }
 }

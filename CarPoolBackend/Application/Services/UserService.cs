@@ -44,6 +44,17 @@ namespace Carpool.Application.Services
             return (isValid, user);
         }
 
+        public async Task<User?> ValidateCredentialsAsync(string phoneNumber)
+        {
+            IEnumerable<User> users = await _userRepository.SearchAsync(new UserFilter()
+            {
+                PhoneNumber = phoneNumber,
+            });
+
+            return  users.FirstOrDefault();        
+        }
+
+
         private string HashPassword(string password)
         {
             return BCrypt.Net.BCrypt.HashPassword(password);

@@ -4,6 +4,8 @@ using Carpool.Domain.SearchPredicates;
 using Infrastructure.BaseDbContexts;
 using Infrastructure.Entities;
 using Microsoft.EntityFrameworkCore;
+using Vonage;
+using Vonage.Verify;
 
 namespace Infrastructure.Repositories
 {
@@ -41,6 +43,7 @@ namespace Infrastructure.Repositories
                 Id = domainObject.Id,
                 Username = domainObject.Username,
                 Password = domainObject.Password,
+                PhoneNumber = domainObject.PhoneNumber,
             };
 
             if (domainObject.IsNew)
@@ -65,6 +68,7 @@ namespace Infrastructure.Repositories
                 (predicate.Id == null || predicate.Id == q.Id)
                 && (predicate.Username == null || predicate.Username == q.Username)
                 && (predicate.Password == null || predicate.Password == q.Password)
+                && (predicate.PhoneNumber == null || predicate.PhoneNumber == q.PhoneNumber)
             );
 
             return await queryable
@@ -72,6 +76,7 @@ namespace Infrastructure.Repositories
                 {
                     Username = entity.Username,
                     Password = entity.Password,
+                    PhoneNumber = entity.PhoneNumber,
                 })
                 .ToListAsync();
         }
