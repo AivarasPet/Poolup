@@ -424,6 +424,13 @@ namespace Carpool.Infrastructure.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("password");
 
+                    b.Property<string>("PhoneNumber")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .IsUnicode(false)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("phone_number");
+
                     b.Property<string>("Username")
                         .IsRequired()
                         .HasMaxLength(100)

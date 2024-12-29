@@ -5,17 +5,17 @@ namespace Carpool.Infrastructure.Services
 {
     public class UserAuthCacheService : IUserAuthCacheService
     {
-        private readonly MemoryCache _cache;
+        private readonly IMemoryCache _cache;
 
-        public UserAuthCacheService()
+        public UserAuthCacheService(IMemoryCache memoryCache)
         {
-            _cache = new MemoryCache(new MemoryCacheOptions());
+            _cache = memoryCache;
         }
 
         // Add a string to the cache
-        public void SetVerificationRequestId(string request, string phoneNumber, TimeSpan expiration)
+        public void SetVerificationRequestId(string phoneNumber, string requestId, TimeSpan expiration)
         {
-            _cache.Set(request, phoneNumber, new MemoryCacheEntryOptions
+            _cache.Set(phoneNumber, requestId, new MemoryCacheEntryOptions
             {
                 AbsoluteExpirationRelativeToNow = expiration
             });

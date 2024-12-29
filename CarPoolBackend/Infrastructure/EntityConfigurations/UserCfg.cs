@@ -17,6 +17,8 @@ namespace Carpool.Infrastructure.EntityConfigurations
                 builder.Property(c => c.Username).IsRequired().HasMaxLength(100);
 
                 builder.Property(c => c.Password).IsRequired().HasMaxLength(100);
+
+                builder.Property(c => c.PhoneNumber).IsRequired().HasMaxLength(20).IsUnicode(false);
             }
         }
     }

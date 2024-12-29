@@ -28,6 +28,7 @@ namespace CarPool
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
             builder.Services.Configure<VonageOptions>(builder.Configuration.GetSection("Vonage"));
+            builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
 
             // Adding IdGen (you can also add it to appsettings if needed)
             builder.Services.AddIdGen(1);

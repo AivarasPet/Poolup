@@ -85,6 +85,8 @@ namespace CarPool.Api.Controllers
                 _jwtOptions.JwtSecretKey
             );
 
+            // TODO: remove number from cache
+
             return Ok(new { token });
         }
 
