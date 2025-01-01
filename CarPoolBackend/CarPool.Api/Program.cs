@@ -3,6 +3,7 @@ using Carpool.Application.Interfaces.Repositories;
 using Carpool.Application.Services;
 using Carpool.Infrastructure.Repositories;
 using Carpool.Infrastructure.Services;
+using CarPool.Api.Middleware;
 using CarPool.Api.Options;
 using IdGen.DependencyInjection;
 using Infrastructure.BaseDbContexts;
@@ -114,6 +115,12 @@ namespace CarPool
 
             // Mapping Controllers
             app.MapControllers();
+
+            // Hide exception details in production
+            if (!app.Environment.IsDevelopment())
+            {
+                app.UseMiddleware<GlobalExceptionMiddleware>();
+            }
 
             // Health Checks
             app.UseHealthChecks("/health");
