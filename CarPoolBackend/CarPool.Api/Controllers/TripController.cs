@@ -64,9 +64,9 @@ namespace CarPool.Api.Controllers
             trip.DriverId = _userTokenService.UserId;
             var result = await _tripService.SaveAsync(trip);
 
-            if (result.Error != null)
+            if (result.ErrorCode != null)
             {
-                return BadRequest(ErrorResponseFactory.Get(result.Error.Value));
+                return BadRequest(ErrorResponseFactory.Get(result.ErrorCode.Value));
             } 
 
             TripDto tripDto = new() { Id = trip.Id };

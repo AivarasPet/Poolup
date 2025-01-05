@@ -9,5 +9,10 @@
         OneReservationPerTripOnly = 4,
         TripReservationUnauthorized = 5,
         MaximumNumberOfCarsAdded = 6,
+        TooManyVerificationRequestsPerNumber = 7,
+        PhoneVerificationFailedToSend = 8,
+        PhoneVerificationRequestHasNotBeenMade = 9,
+        PhoneVerificationIncorrectCode = 10,
+        TooManyVerificationRequests = 11,
     }
 }

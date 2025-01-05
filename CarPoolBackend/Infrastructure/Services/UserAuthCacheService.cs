@@ -6,6 +6,7 @@ namespace Carpool.Infrastructure.Services
     public class UserAuthCacheService : IUserAuthCacheService
     {
         private readonly IMemoryCache _cache;
+        private const int _trackingExpirationInMinutes = 1000;
 
         public UserAuthCacheService(IMemoryCache memoryCache)
         {
@@ -32,12 +33,23 @@ namespace Carpool.Infrastructure.Services
             var cacheKey = GetRequestTrackingCacheKey(phoneNumber);
             var requestTimestamps = _cache.GetOrCreate(cacheKey, entry =>
             {
-                entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(10);
+                entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(_trackingExpirationInMinutes);
                 return new List<DateTime>();
             });
 
             requestTimestamps!.Add(DateTime.UtcNow);
             _cache.Set(cacheKey, requestTimestamps);
+
+            // Track all requests in a global key as well
+            const string globalCacheKey = "auth_requests:all";
+            var globalTimestamps = _cache.GetOrCreate(globalCacheKey, entry =>
+            {
+                entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(_trackingExpirationInMinutes);
+                return new List<DateTime>();
+            });
+
+            globalTimestamps!.Add(DateTime.UtcNow);
+            _cache.Set(globalCacheKey, globalTimestamps);
         }
 
         public bool HasExceededRequestLimit(string phoneNumber, int maxRequests, TimeSpan period)
@@ -53,6 +65,21 @@ namespace Carpool.Infrastructure.Services
             _cache.Set(cacheKey, requestTimestamps);
 
             return requestTimestamps.Count >= maxRequests;
+        }
+
+        public bool HasExceededRequestLimit(int maxRequests, TimeSpan period)
+        {
+            const string globalCacheKey = "auth_requests:all";
+            if (!_cache.TryGetValue(globalCacheKey, out List<DateTime>? globalTimestamps))
+            {
+                return false;
+            }
+
+            var now = DateTime.UtcNow;
+            globalTimestamps!.RemoveAll(timestamp => (now - timestamp) > period);
+            _cache.Set(globalCacheKey, globalTimestamps);
+
+            return globalTimestamps.Count >= maxRequests;
         }
 
         private static string GetRequestTrackingCacheKey(string phoneNumber)

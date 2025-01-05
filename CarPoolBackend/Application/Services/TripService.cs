@@ -29,7 +29,7 @@ namespace Carpool.Application.Services
                 {
                     return new ServiceResult<Trip>()
                     {
-                        Error = SystemErrorCodes.UserHasNoAccessToThisTrip
+                        ErrorCode = SystemErrorCodes.UserHasNoAccessToThisTrip
                     };
                 }   
             }

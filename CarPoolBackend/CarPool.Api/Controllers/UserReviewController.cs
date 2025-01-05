@@ -47,9 +47,9 @@ namespace CarPool.Api.Controllers
 
             var result = await _userReviewService.SaveAsync(userReview);
 
-            if (result.Error != null)
+            if (result.ErrorCode != null)
             {
-                return BadRequest(ErrorResponseFactory.Get(result.Error.Value));
+                return BadRequest(ErrorResponseFactory.Get(result.ErrorCode.Value));
             }
 
             return Ok(result.Result);

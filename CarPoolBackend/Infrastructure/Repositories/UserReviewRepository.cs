@@ -91,7 +91,7 @@ namespace Carpool.Infrastructure.Repositories
                 {
                     if (await _dbContext.UserReview.AnyAsync(q => q.TripId == tripEntity.Id && q.AuthorId == domainObject.AuthorId))
                     {
-                        response.Error = SystemErrorCodes.DuplicateTripReviewCannotBeInserted;
+                        response.ErrorCode = SystemErrorCodes.DuplicateTripReviewCannotBeInserted;
                         return response;
                     }
                 }

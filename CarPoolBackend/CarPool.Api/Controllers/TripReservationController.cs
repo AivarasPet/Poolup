@@ -64,9 +64,9 @@ namespace CarPool.Api.Controllers
 
             var result = await _tripReservationService.SaveAsync(tripReservation);
 
-            if (result.Error != null)
+            if (result.ErrorCode != null)
             {
-                return BadRequest(ErrorResponseFactory.Get(result.Error.Value));
+                return BadRequest(ErrorResponseFactory.Get(result.ErrorCode.Value));
             }
 
             TripReservationDto tripReservationDto = new()

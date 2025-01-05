@@ -10,9 +10,19 @@ namespace CarPool.Api.Mappers
             var carpoolErrorCode = systemErrorCode switch
             {
                 SystemErrorCodes.DuplicateTripReviewCannotBeInserted =>
-                    CarpoolApiErrorCodes.UserReviewNotFound,
+                      CarpoolApiErrorCodes.UserReviewNotFound,
                 SystemErrorCodes.MaximumNumberOfCarsAdded =>
                     CarpoolApiErrorCodes.MaximumNumberOfCarsAdded,
+                SystemErrorCodes.TooManyVerificationRequestsPerNumber =>
+                    CarpoolApiErrorCodes.TooManyVerificationRequests,
+                SystemErrorCodes.PhoneVerificationFailedToSend =>
+                    CarpoolApiErrorCodes.PhoneVerificationFailedToSend,
+                SystemErrorCodes.PhoneVerificationRequestHasNotBeenMade =>
+                    CarpoolApiErrorCodes.PhoneVerificationRequestHasNotBeenMade,
+                SystemErrorCodes.PhoneVerificationIncorrectCode =>
+                    CarpoolApiErrorCodes.PhoneVerificationIncorrectCode,
+                SystemErrorCodes.TooManyVerificationRequests =>
+                    CarpoolApiErrorCodes.TooManyVerificationRequests,
                 _ => CarpoolApiErrorCodes.UnknownError,
             };
 

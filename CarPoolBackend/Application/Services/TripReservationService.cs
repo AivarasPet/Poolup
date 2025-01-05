@@ -54,7 +54,7 @@ namespace Carpool.Application.Services
             {
                 return new ServiceResult<TripReservation>
                 {
-                    Error = SystemErrorCodes.OneReservationPerTripOnly
+                    ErrorCode = SystemErrorCodes.OneReservationPerTripOnly
                 };
             }
 
@@ -67,7 +67,7 @@ namespace Carpool.Application.Services
                 {
                     return new ServiceResult<TripReservation>
                     {
-                        Error = SystemErrorCodes.TripReservationUnauthorized
+                        ErrorCode = SystemErrorCodes.TripReservationUnauthorized
                     };
                 }
             }
@@ -115,7 +115,7 @@ namespace Carpool.Application.Services
             {
                 return new ServiceResult<bool>
                 {
-                    Error = SystemErrorCodes.TripReservationUnauthorized
+                    ErrorCode = SystemErrorCodes.TripReservationUnauthorized
                 };
             }
 

@@ -89,6 +89,7 @@ namespace CarPool
             builder.Services.AddScoped<IConversationService, ConversationService>();
             builder.Services.AddScoped<IUserVerifier, VonageUserVerifier>();
             builder.Services.AddScoped<IUserAuthCacheService, UserAuthCacheService>();
+            builder.Services.AddScoped<IAuthService, AuthService>();
             #endregion
 
             var app = builder.Build();
