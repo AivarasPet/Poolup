@@ -1,10 +1,10 @@
 ﻿using Carpool.Application.Interfaces.Repositories;
+using Carpool.Application.Objects;
 using Carpool.Domain.DomainObjects;
 using Carpool.Domain.SearchPredicates;
 using Carpool.Infrastructure.Entities;
 using Carpool.Infrastructure.Factories;
 using Infrastructure.BaseDbContexts;
-using Infrastructure.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace Carpool.Infrastructure.Repositories
@@ -20,7 +20,7 @@ namespace Carpool.Infrastructure.Repositories
 
         public async Task<TripReservation> GetByIdAsync(int id)
         {
-            var entity = await _dbContext.TripReservation.FindAsync(id);
+            var entity = await _dbContext.TripReservation.AsNoTracking().FirstOrDefaultAsync(q => q.Id == id);
 
             if (entity == null)
             {

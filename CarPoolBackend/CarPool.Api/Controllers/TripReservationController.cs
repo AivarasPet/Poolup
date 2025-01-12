@@ -16,10 +16,12 @@ namespace CarPool.Api.Controllers
     public class TripReservationController : ControllerBase
     {
         private readonly ITripReservationService _tripReservationService;
+        private readonly IUserTokenService _userTokenService;
 
-        public TripReservationController(ITripReservationService tripReservationService)
+        public TripReservationController(ITripReservationService tripReservationService, IUserTokenService userTokenService)
         {
             _tripReservationService = tripReservationService;
+            _userTokenService = userTokenService;
         }
 
         [HttpPost]
@@ -101,7 +103,7 @@ namespace CarPool.Api.Controllers
         }
 
         [HttpPost("status-update")]
-        public async Task<IActionResult> AcceptReservation(
+        public async Task<IActionResult> UpdateReservationStatus(
             [FromBody] ReservationStatusUpdateDto reservationStatusUpdateDto
         )
         {
@@ -111,7 +113,7 @@ namespace CarPool.Api.Controllers
                 TripReservationId = reservationStatusUpdateDto.Id,
             };
 
-            await _tripReservationService.UpdateStatus(statusUpdate);
+            await _tripReservationService.UpdateStatus(statusUpdate, _userTokenService.UserId);
 
             return Ok();
         }

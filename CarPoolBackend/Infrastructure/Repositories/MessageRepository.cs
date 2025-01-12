@@ -63,7 +63,7 @@ namespace Carpool.Infrastructure.Repositories
                     ConversationId = message.ConversationId,
                     Timestamp = message.Timestamp,
                     SenderId = message.SenderId,
-                    MessageType = message.MessageType,
+                    MessageType = (byte)message.MessageType,
                     Content = message.Content ?? (object)DBNull.Value,
                 };
 

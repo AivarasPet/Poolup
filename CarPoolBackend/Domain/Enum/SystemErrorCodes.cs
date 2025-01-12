@@ -14,5 +14,8 @@
         PhoneVerificationRequestHasNotBeenMade = 9,
         PhoneVerificationIncorrectCode = 10,
         TooManyVerificationRequests = 11,
+        TripNotFound = 12,
+        FailedToInsertAutoReviewAndRevoke = 13,
+        CannotUpdateTheSameStatusCode = 14,
     }
 }

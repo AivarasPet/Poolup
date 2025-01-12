@@ -1,4 +1,5 @@
-﻿using Carpool.Application.Interfaces;
+﻿using Carpool.Application.Factories;
+using Carpool.Application.Interfaces;
 using Carpool.Application.Interfaces.Repositories;
 using Carpool.Application.Objects;
 using Carpool.Domain.DomainObjects;
@@ -15,7 +16,10 @@ namespace Carpool.Application.Services
         private readonly IConversationRepository _conversationRepository;
         private readonly IMessageService _messageService;
         private readonly IUserTokenService _userTokenService;
+        private readonly IUserReviewRepository _userReviewRepository;
+        private readonly IUnitOfWork _unitOfWork;
         private readonly IdGenerator _idGenerator;
+        private const int _minutesBeforeRevokeIsDisallowed = 10;
 
         public TripReservationService(
             ITripReservationRepository tripReservationRepository,
@@ -23,7 +27,9 @@ namespace Carpool.Application.Services
             IUserTokenService userTokenService,
             IConversationRepository conversationRepository,
             IMessageService messageService,
-            IdGenerator idGenerator)
+            IdGenerator idGenerator,
+            IUnitOfWork unitOfWork,
+            IUserReviewRepository userReviewRepository)
         {
             _tripReservationRepository = tripReservationRepository;
             _tripRepository = tripRepository;
@@ -31,6 +37,8 @@ namespace Carpool.Application.Services
             _conversationRepository = conversationRepository;
             _messageService = messageService;
             _idGenerator = idGenerator;
+            _unitOfWork = unitOfWork;
+            _userReviewRepository = userReviewRepository;
         }
 
         public async Task<TripReservation?> GetByIdAsync(int id)
@@ -106,26 +114,74 @@ namespace Carpool.Application.Services
             return await _tripReservationRepository.SearchAsync(predicate);
         }
 
-        public async Task<ServiceResult<bool>> UpdateStatus(TripReservationStatueUpdate tripStatusUpdate)
+        public async Task<ServiceResult<bool>> UpdateStatus(TripReservationStatueUpdate tripStatusUpdate, int userId)
         {
+            if (tripStatusUpdate.ReservationStatus == ReservationStatus.Revoked)
+            {
+                return await Revoke(tripStatusUpdate.TripReservationId, userId);
+            }
+
             TripReservation tripReservation = await _tripReservationRepository.GetByIdAsync(
                 tripStatusUpdate.TripReservationId
             );
+
+            if (tripReservation.Status == tripStatusUpdate.ReservationStatus)
+            {
+                ServiceResult<bool>.Error(SystemErrorCodes.CannotUpdateTheSameStatusCode);
+            }
+
             if (tripReservation.DriverId != _userTokenService.UserId)
             {
-                return new ServiceResult<bool>
-                {
-                    ErrorCode = SystemErrorCodes.TripReservationUnauthorized
-                };
+                return ServiceResult<bool>.Error(SystemErrorCodes.TripReservationUnauthorized);
             }
 
             // TODO: Status verification
             tripReservation.Status = tripStatusUpdate.ReservationStatus;
             await _tripReservationRepository.SaveAsync(tripReservation);
-            return new ServiceResult<bool>
+            return ServiceResult<bool>.Success(true);
+        }
+
+        private async Task<ServiceResult<bool>> Revoke(int tripReservationId, int userId)
+        {
+            var tripReservation = await _tripReservationRepository.GetByIdAsync(tripReservationId);
+            if (tripReservation == null || tripReservation.UserId != userId)
             {
-                Result = true
-            };
+                return ServiceResult<bool>.Error(SystemErrorCodes.TripReservationUnauthorized);
+            }
+
+
+            if (tripReservation.Status == ReservationStatus.Revoked)
+            {
+                ServiceResult<bool>.Error(SystemErrorCodes.CannotUpdateTheSameStatusCode);
+            }
+
+            var trip = await _tripRepository.GetByIdAsync(tripReservation.TripId);
+            if(trip == null)
+            {
+                return ServiceResult<bool>.Error(SystemErrorCodes.TripNotFound);
+            }
+
+            tripReservation.Status = ReservationStatus.Revoked;
+
+            await _unitOfWork.BeginTransactionAsync();
+            try
+            {
+                if ((DateTime.UtcNow - trip.DepartureDate).TotalMinutes <= _minutesBeforeRevokeIsDisallowed)
+                {
+                    await _userReviewRepository.SaveAsync(UserReviewFactory.CreateAutoRevokeTooLateReview(userId, tripReservation.TripId));
+                }
+
+                await _tripReservationRepository.SaveAsync(tripReservation);
+                await _unitOfWork.CommitTransactionAsync();
+            }
+            catch (Exception)
+            {
+                // TODO: add logging
+                await _unitOfWork.RollbackTransactionAsync();
+                return ServiceResult<bool>.Error(SystemErrorCodes.FailedToInsertAutoReviewAndRevoke);
+            }
+
+            return ServiceResult<bool>.Success(true);
         }
     }
 }

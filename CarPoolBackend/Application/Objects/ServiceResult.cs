@@ -6,6 +6,9 @@ namespace Carpool.Application.Objects
     {
         public T? Result { get; set; }
         public SystemErrorCodes? ErrorCode { get; set; }
+
+        public bool IsSuccess => this.ErrorCode != null;
+
         public static ServiceResult<T> Error(SystemErrorCodes systemErrorCode)
         {
             return new ServiceResult<T>
