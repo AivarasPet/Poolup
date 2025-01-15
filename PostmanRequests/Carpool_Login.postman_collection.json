@@ -1,6 +1,6 @@
 {
 	"info": {
-		"_postman_id": "dc9b7d1b-26fc-4bb0-81f9-b5e78bad6e1e",
+		"_postman_id": "c1397bc3-3f79-4b9b-b428-c1de87bcb42c",
 		"name": "Carpool_Login",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
 		"_exporter_id": "16505155"
@@ -21,14 +21,105 @@
 					}
 				},
 				"url": {
-					"raw": "http://localhost:5248/Auth",
+					"raw": "http://localhost:5248/api/auth",
 					"protocol": "http",
 					"host": [
 						"localhost"
 					],
 					"port": "5248",
 					"path": [
+						"api",
+						"auth"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Login PROD",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"username\": \"test\",\r\n  \"password\": \"test\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "carpool-load-balancer-120597910.eu-north-1.elb.amazonaws.com/Auth",
+					"host": [
+						"carpool-load-balancer-120597910",
+						"eu-north-1",
+						"elb",
+						"amazonaws",
+						"com"
+					],
+					"path": [
 						"Auth"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Login Via SMS",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"PhoneNumber\": \"+37060305896\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:5248/api/auth/request-otp",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "5248",
+					"path": [
+						"api",
+						"auth",
+						"request-otp"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Verify SMS Code",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"Code\": \"3390\",\r\n    \"PhoneNumber\": \"+37060305896\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:5248/api/auth/verify-otp",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "5248",
+					"path": [
+						"api",
+						"auth",
+						"verify-otp"
 					]
 				}
 			},

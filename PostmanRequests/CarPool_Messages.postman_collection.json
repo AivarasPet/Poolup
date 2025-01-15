@@ -1,0 +1,75 @@
+{
+	"info": {
+		"_postman_id": "0c5aecb0-4fd0-46c0-87c5-376e77c7be09",
+		"name": "CarPool_Messages",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "16505155"
+	},
+	"item": [
+		{
+			"name": "Send",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiIxIiwibmJmIjoxNzMwMDQ2NzA1LCJleHAiOjE3MzI2Mzg3MDUsImlhdCI6MTczMDA0NjcwNX0.3CkE0KAJfiorB16J6_sHuXbGJy9XL1lvyyWqsEuSnCo",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"content\": \"labas\",\r\n    \"conversationId\": 1\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:5248/messages",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "5248",
+					"path": [
+						"messages"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "List",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiIxIiwibmJmIjoxNzMwMDQ2NzA1LCJleHAiOjE3MzI2Mzg3MDUsImlhdCI6MTczMDA0NjcwNX0.3CkE0KAJfiorB16J6_sHuXbGJy9XL1lvyyWqsEuSnCo",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:5248/messages?ConversationId=1",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "5248",
+					"path": [
+						"messages"
+					],
+					"query": [
+						{
+							"key": "ConversationId",
+							"value": "1"
+						}
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}

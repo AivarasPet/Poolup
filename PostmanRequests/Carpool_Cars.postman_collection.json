@@ -1,6 +1,6 @@
 {
 	"info": {
-		"_postman_id": "0f5dd3c6-59bd-4bf4-b849-eb9dc52a320c",
+		"_postman_id": "5aff5e7c-bfcb-4179-bc93-60146f3644d5",
 		"name": "Carpool_Cars",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
 		"_exporter_id": "16505155"
@@ -9,6 +9,16 @@
 		{
 			"name": "Save",
 			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiIxIiwibmJmIjoxNzM2Njk0NDQzLCJleHAiOjE3MzkyODY0NDMsImlhdCI6MTczNjY5NDQ0M30.phupODepFd35LctwuUnaDwW6rfK2dnYnE4ka_SzmF9c",
+							"type": "string"
+						}
+					]
+				},
 				"method": "POST",
 				"header": [
 					{
@@ -19,7 +29,7 @@
 				],
 				"body": {
 					"mode": "raw",
-					"raw": "{\r\n  \"maker\": \"s\",\r\n  \"model\": \"string\",\r\n  \"year\": 2000\r\n}",
+					"raw": "{\r\n  \"maker\": \"s\",\r\n  \"model\": \"string\",\r\n  \"licenseNumber\": \"ABC123\",\r\n  \"year\": 2000\r\n}",
 					"options": {
 						"raw": {
 							"language": "json"
@@ -27,14 +37,15 @@
 					}
 				},
 				"url": {
-					"raw": "http://localhost:5248/Cars",
+					"raw": "http://localhost:5248/api/cars",
 					"protocol": "http",
 					"host": [
 						"localhost"
 					],
 					"port": "5248",
 					"path": [
-						"Cars"
+						"api",
+						"cars"
 					]
 				}
 			},

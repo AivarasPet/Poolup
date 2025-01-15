@@ -1,0 +1,49 @@
+{
+	"info": {
+		"_postman_id": "ec0b98ac-4173-42e9-b7aa-4aa39702bd53",
+		"name": "Carpool_Conversations",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "16505155"
+	},
+	"item": [
+		{
+			"name": "StartConversation",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiIxIiwibmJmIjoxNzM0ODY5OTc0LCJleHAiOjE3Mzc0NjE5NzQsImlhdCI6MTczNDg2OTk3NH0.yRkL-zA4fY0Aqomg0siSKJgISjnW5ZPhZagczw8a_F0",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"userId\": 2,\r\n    \"message\": {\r\n        \"content\": \"hi\"\r\n    }\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:5248/api/conversations",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "5248",
+					"path": [
+						"api",
+						"conversations"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}

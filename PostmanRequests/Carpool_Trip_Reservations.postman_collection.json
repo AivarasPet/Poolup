@@ -1,0 +1,103 @@
+{
+	"info": {
+		"_postman_id": "b78c206c-664c-494a-bc05-15475cc6fe86",
+		"name": "Carpool_Trip_Reservations",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "16505155"
+	},
+	"item": [
+		{
+			"name": "Reserve trip",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiIxIiwibmJmIjoxNzM0OTA2NzgwLCJleHAiOjE3Mzc0OTg3ODAsImlhdCI6MTczNDkwNjc4MH0.1kXeZbi_ez7e1u1FFuHQqyJyL8gptvzg0gaExjy2D5I",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiIxIiwibmJmIjoxNzE0NDE4MjkyLCJleHAiOjE3MTcwMTAyOTIsImlhdCI6MTcxNDQxODI5Mn0.R82yFvc1fKfIWc-Yosa1r7AUkbUqIowUh7nVlQ_wS6I",
+						"type": "text",
+						"disabled": true
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"Id\": null,\r\n  \"TripId\": 5,\r\n  \"Seats\": 2,\r\n  \"UserOrigin\": {\r\n    \"LatLng\": {\r\n      \"Latitude\": 37.7749,\r\n      \"Longitude\": -122.4194\r\n    },\r\n    \"Address\": \"123 Market Street, San Francisco, CA\"\r\n  },\r\n  \"OriginCity\": \"San Francisco\",\r\n  \"UserDestination\": {\r\n    \"LatLng\": {\r\n      \"Latitude\": 34.0522,\r\n      \"Longitude\": -118.2437\r\n    },\r\n    \"Address\": \"456 Sunset Blvd, Los Angeles, CA\"\r\n  },\r\n  \"DestinationCity\": \"Los Angeles\",\r\n  \"WillPickUpUser\": true,\r\n  \"WillDropOffUser\": false\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:5248/api/trip-reservations",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "5248",
+					"path": [
+						"api",
+						"trip-reservations"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Reserve trip Copy",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiIxIiwibmJmIjoxNzM0OTA2NzgwLCJleHAiOjE3Mzc0OTg3ODAsImlhdCI6MTczNDkwNjc4MH0.1kXeZbi_ez7e1u1FFuHQqyJyL8gptvzg0gaExjy2D5I",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiIxIiwibmJmIjoxNzE0NDE4MjkyLCJleHAiOjE3MTcwMTAyOTIsImlhdCI6MTcxNDQxODI5Mn0.R82yFvc1fKfIWc-Yosa1r7AUkbUqIowUh7nVlQ_wS6I",
+						"type": "text",
+						"disabled": true
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"Id\": 7,\r\n    \"Status\": 4\r\n}\r\n",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:5248/api/trip-reservations/status-update",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "5248",
+					"path": [
+						"api",
+						"trip-reservations",
+						"status-update"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}

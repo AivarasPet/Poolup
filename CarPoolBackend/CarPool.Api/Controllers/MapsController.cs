@@ -24,7 +24,7 @@ namespace CarPool.Api.Controllers
         }
 
         [HttpGet("readable-address")]
-        public async Task<ActionResult> GetReadableAddress(LatLngDto latLng)
+        public async Task<ActionResult> GetReadableAddress([FromQuery] LatLngDto latLng)
         {
             return await _mapsClient.GetReadableAddress(latLng);
         }
@@ -36,7 +36,7 @@ namespace CarPool.Api.Controllers
         }
 
         [HttpGet("route-estimation")]
-        public async Task<ActionResult> GetRouteEstimation(List<LatLngDto> points)
+        public async Task<ActionResult> GetRouteEstimation([FromQuery] List<LatLngDto> points)
         {
             return await _mapsClient.GetRouteEstimation(points);
         }

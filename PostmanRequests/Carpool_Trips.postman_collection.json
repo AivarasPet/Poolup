@@ -1,6 +1,6 @@
 {
 	"info": {
-		"_postman_id": "e39db328-9e43-40f5-bab4-e433ac291fad",
+		"_postman_id": "6d122e35-b8ee-4e7a-8316-3fd9d51c9fcd",
 		"name": "Carpool_Trips",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
 		"_exporter_id": "16505155"
@@ -9,17 +9,28 @@
 		{
 			"name": "Save",
 			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiIxIiwibmJmIjoxNzM2Njk0NDQzLCJleHAiOjE3MzkyODY0NDMsImlhdCI6MTczNjY5NDQ0M30.phupODepFd35LctwuUnaDwW6rfK2dnYnE4ka_SzmF9c",
+							"type": "string"
+						}
+					]
+				},
 				"method": "POST",
 				"header": [
 					{
 						"key": "Authorization",
 						"value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiIxIiwibmJmIjoxNzE0NDE4MjkyLCJleHAiOjE3MTcwMTAyOTIsImlhdCI6MTcxNDQxODI5Mn0.R82yFvc1fKfIWc-Yosa1r7AUkbUqIowUh7nVlQ_wS6I",
-						"type": "text"
+						"type": "text",
+						"disabled": true
 					}
 				],
 				"body": {
 					"mode": "raw",
-					"raw": "{\r\n  \"Id\": null,\r\n  \"Description\": \"Trip from city A to city B\",\r\n  \"CreationDate\": \"2024-05-06T12:00:00Z\",\r\n  \"OriginCity\": \"City A\",\r\n  \"DestinationCity\": \"City B\",\r\n  \"OriginAddress\": \"123 Main St, City A\",\r\n  \"OriginLatitude\": 34.0522,\r\n  \"OriginLongitude\": -118.2437,\r\n  \"DestinationAddress\": \"456 Elm St, City B\",\r\n  \"DestinationLatitude\": 36.7783,\r\n  \"DestinationLongitude\": -119.4179,\r\n  \"DepartureDate\": \"2024-05-07T08:00:00Z\",\r\n  \"Price\": 100.00,\r\n  \"CarId\": 2,\r\n  \"TotalSeats\": 4,\r\n  \"TakenSeats\": 1,\r\n  \"PickupRadiusInMeters\": 1000,\r\n  \"Status\": \"Scheduled\",\r\n  \"GenderAmenity\": \"Mixed\",\r\n  \"PetsAllowed\": true,\r\n  \"IsMusicPlayed\": true,\r\n  \"BaggageAllowed\": true,\r\n  \"SmokingAllowed\": false,\r\n  \"ConversationsAllowed\": true\r\n}\r\n",
+					"raw": "{\r\n  \"Id\": null,\r\n  \"Description\": \"Trip from city A to city B\",\r\n  \"CreationDate\": \"2024-05-06T12:00:00Z\",\r\n  \"OriginCity\": \"City A\",\r\n  \"DestinationCity\": \"City B\",\r\n  \"OriginAddress\": \"123 Main St, City A\",\r\n  \"OriginLatitude\": 34.0522,\r\n  \"OriginLongitude\": -118.2437,\r\n  \"DestinationAddress\": \"456 Elm St, City B\",\r\n  \"DestinationLatitude\": 36.7783,\r\n  \"DestinationLongitude\": -119.4179,\r\n  \"DepartureDate\": \"2024-05-07T08:00:00Z\",\r\n  \"Price\": 100.00,\r\n  \"CarId\": 1,\r\n  \"TotalSeats\": 4,\r\n  \"TakenSeats\": 1,\r\n  \"PickupRadiusInMeters\": 1000,\r\n  \"GenderAmenity\": 1,\r\n  \"PetsAllowed\": true,\r\n  \"IsMusicPlayed\": true,\r\n  \"BaggageAllowed\": true,\r\n  \"SmokingAllowed\": false,\r\n  \"ConversationsAllowed\": true\r\n}\r\n",
 					"options": {
 						"raw": {
 							"language": "json"
@@ -27,13 +38,14 @@
 					}
 				},
 				"url": {
-					"raw": "http://localhost:5248/trips",
+					"raw": "http://localhost:5248/api/trips",
 					"protocol": "http",
 					"host": [
 						"localhost"
 					],
 					"port": "5248",
 					"path": [
+						"api",
 						"trips"
 					]
 				}

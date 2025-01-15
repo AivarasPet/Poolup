@@ -22,6 +22,7 @@ public class GoogleMapsClient : IMapsClient
             var queryParams = new Dictionary<string, string>
             {
                 { "key", _options.ApiKey },
+                { "language", "lt" },
                 { "input", value },
                 { "components", "country:lt" }
             };
@@ -43,6 +44,7 @@ public class GoogleMapsClient : IMapsClient
             var queryParams = new Dictionary<string, string>
             {
                 { "key", _options.ApiKey },
+                { "language", "lt" },
                 { "latlng", latLng.ToString() },
                 { "result_type", "street_address" }
             };
@@ -64,6 +66,7 @@ public class GoogleMapsClient : IMapsClient
             var queryParams = new Dictionary<string, string>
             {
                 { "key", _options.ApiKey },
+                { "language", "lt" },
                 { "place_id", placeId },
                 { "fields", "address_components,geometry" }
             };
@@ -93,6 +96,7 @@ public class GoogleMapsClient : IMapsClient
             var queryParams = new Dictionary<string, string>
             {
                 { "key", _options.ApiKey },
+                { "language", "lt" },
                 { "origins", origin.ToString() },
                 { "destinations", destination.ToString() }
             };

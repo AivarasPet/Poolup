@@ -1,0 +1,202 @@
+{
+	"info": {
+		"_postman_id": "1066500d-7e19-4e8c-83c1-fccf68f43ed3",
+		"name": "Carpool_Maps",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "16505155"
+	},
+	"item": [
+		{
+			"name": "location-predictions",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiIxIiwibmJmIjoxNzM2OTYzODA5LCJleHAiOjE3Mzk1NTU4MDksImlhdCI6MTczNjk2MzgwOX0.CjDAOjLP34bP_vie2eK41hZ_Ka0g71w-388AvqCN6qo",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer YOUR_ACCESS_TOKEN",
+						"disabled": true
+					}
+				],
+				"url": {
+					"raw": "http://localhost:5248/api/maps/location-predictions?value=sampleValue",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "5248",
+					"path": [
+						"api",
+						"maps",
+						"location-predictions"
+					],
+					"query": [
+						{
+							"key": "value",
+							"value": "sampleValue"
+						}
+					]
+				},
+				"description": "Generated from cURL: curl -X GET \"https://your-api-url/api/maps/location-predictions?value=sampleValue\" \\\r\n-H \"Authorization: Bearer YOUR_ACCESS_TOKEN\"\r\n"
+			},
+			"response": []
+		},
+		{
+			"name": "readable-address",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiIxIiwibmJmIjoxNzM2OTYzODA5LCJleHAiOjE3Mzk1NTU4MDksImlhdCI6MTczNjk2MzgwOX0.CjDAOjLP34bP_vie2eK41hZ_Ka0g71w-388AvqCN6qo",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer YOUR_ACCESS_TOKEN",
+						"disabled": true
+					}
+				],
+				"url": {
+					"raw": "http://localhost:5248/api/maps/readable-address?Latitude=37.79&Longitude=-122.4",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "5248",
+					"path": [
+						"api",
+						"maps",
+						"readable-address"
+					],
+					"query": [
+						{
+							"key": "Latitude",
+							"value": "37.79"
+						},
+						{
+							"key": "Longitude",
+							"value": "-122.4"
+						}
+					]
+				},
+				"description": "Generated from cURL: curl -X GET \"https://your-api-url/api/maps/readable-address?latitude=37.7749&longitude=-122.4194\" \\\r\n-H \"Authorization: Bearer YOUR_ACCESS_TOKEN\"\r\n"
+			},
+			"response": []
+		},
+		{
+			"name": "place-details",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiIxIiwibmJmIjoxNzM2OTYzODA5LCJleHAiOjE3Mzk1NTU4MDksImlhdCI6MTczNjk2MzgwOX0.CjDAOjLP34bP_vie2eK41hZ_Ka0g71w-388AvqCN6qo",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer YOUR_ACCESS_TOKEN",
+						"disabled": true
+					}
+				],
+				"url": {
+					"raw": "http://localhost:5248/api/maps/place-details?placeId=ChIJi0RH5Prb5EYRoYdtFGe8rIA",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "5248",
+					"path": [
+						"api",
+						"maps",
+						"place-details"
+					],
+					"query": [
+						{
+							"key": "placeId",
+							"value": "ChIJi0RH5Prb5EYRoYdtFGe8rIA"
+						}
+					]
+				},
+				"description": "Generated from cURL: curl -X GET \"https://your-api-url/api/maps/place-details?placeId=PLACE_ID_HERE\" \\\r\n-H \"Authorization: Bearer YOUR_ACCESS_TOKEN\"\r\n"
+			},
+			"response": []
+		},
+		{
+			"name": "route-estimation",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiIxIiwibmJmIjoxNzM2OTYzODA5LCJleHAiOjE3Mzk1NTU4MDksImlhdCI6MTczNjk2MzgwOX0.CjDAOjLP34bP_vie2eK41hZ_Ka0g71w-388AvqCN6qo",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer YOUR_ACCESS_TOKEN",
+						"disabled": true
+					}
+				],
+				"url": {
+					"raw": "http://localhost:5248/api/maps/route-estimation?points[0].latitude=37.7749&points[0].longitude=-122.4194&points[1].latitude=34.0522&points[1].longitude=-118.2437",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "5248",
+					"path": [
+						"api",
+						"maps",
+						"route-estimation"
+					],
+					"query": [
+						{
+							"key": "points[0].latitude",
+							"value": "37.7749"
+						},
+						{
+							"key": "points[0].longitude",
+							"value": "-122.4194"
+						},
+						{
+							"key": "points[1].latitude",
+							"value": "34.0522"
+						},
+						{
+							"key": "points[1].longitude",
+							"value": "-118.2437"
+						}
+					]
+				},
+				"description": "Generated from cURL: curl -X GET \"https://your-api-url/api/maps/route-estimation?points[0].latitude=37.7749&points[0].longitude=-122.4194&points[1].latitude=34.0522&points[1].longitude=-118.2437\" \\\r\n-H \"Authorization: Bearer YOUR_ACCESS_TOKEN\"\r\n"
+			},
+			"response": []
+		}
+	]
+}
