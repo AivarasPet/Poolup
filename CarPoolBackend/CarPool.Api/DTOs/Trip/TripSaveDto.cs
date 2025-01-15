@@ -10,12 +10,8 @@ namespace CarPool.Api.DTOs.Trip
         public int DriverId { get; set; }
         public required string OriginCity { get; set; }
         public required string DestinationCity { get; set; }
-        public string? OriginAddress { get; set; }
-        public double OriginLatitude { get; set; }
-        public double OriginLongitude { get; set; }
-        public string? DestinationAddress { get; set; }
-        public double DestinationLatitude { get; set; }
-        public double DestinationLongitude { get; set; }
+        public required AppLocationDataDto OriginLocation { get; set; }
+        public required AppLocationDataDto DestinationLocation { get; set; }
         public DateTime DepartureDate { get; set; }
         public double Price { get; set; }
         public int CarId { get; set; }

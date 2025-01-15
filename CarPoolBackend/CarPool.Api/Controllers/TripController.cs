@@ -40,19 +40,19 @@ namespace CarPool.Api.Controllers
 
             trip.DepartureDate = tripSaveDto.DepartureDate;
             trip.DestinationCity = tripSaveDto.DestinationCity;
-            trip.DestinationAddress = tripSaveDto.DestinationAddress;
-            trip.DestinationLatitude = tripSaveDto.DestinationLatitude;
-            trip.DestinationLongitude = tripSaveDto.DestinationLongitude;
+            trip.DestinationAddress = tripSaveDto.DestinationLocation.Address;
+            trip.DestinationLatitude = tripSaveDto.DestinationLocation.LatLng.Latitude;
+            trip.DestinationLongitude = tripSaveDto.DestinationLocation.LatLng.Longitude;
             trip.CreationDate = tripSaveDto.CreationDate;
             trip.BaggageAllowed = tripSaveDto.BaggageAllowed;
             trip.CarId = tripSaveDto.CarId;
             trip.ConversationsAllowed = tripSaveDto.ConversationsAllowed;
             trip.GenderAmenity = tripSaveDto.GenderAmenity;
             trip.IsMusicPlayed = tripSaveDto.IsMusicPlayed;
-            trip.OriginAddress = tripSaveDto.OriginAddress;
+            trip.OriginAddress = tripSaveDto.OriginLocation.Address;
             trip.OriginCity = tripSaveDto.OriginCity;
-            trip.OriginLatitude = tripSaveDto.OriginLatitude;
-            trip.OriginLongitude = tripSaveDto.OriginLongitude;
+            trip.OriginLatitude = tripSaveDto.OriginLocation.LatLng.Latitude;
+            trip.OriginLongitude = tripSaveDto.DestinationLocation.LatLng.Longitude;
             trip.PetsAllowed = tripSaveDto.PetsAllowed;
             trip.PickupRadiusInMeters = tripSaveDto.PickupRadiusInMeters;
             trip.Price = tripSaveDto.Price;
