@@ -10,5 +10,6 @@
         PhoneVerificationIncorrectCode = 6,
         PhoneVerificationFailedToSend = 7,
         TooManyVerificationRequests = 8,
+        PhoneNumberWrongFormat = 9,
     }
 }

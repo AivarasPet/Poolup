@@ -1,4 +1,6 @@
-﻿namespace CarPool.Api.DTOs
+﻿using Carpool.Domain.Dto;
+
+namespace CarPool.Api.DTOs
 {
     public class AppLocationDataDto
     {

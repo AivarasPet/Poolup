@@ -6,6 +6,7 @@ using Carpool.Domain.Dto;
 using Carpool.Domain.Enum;
 using Carpool.Domain.SearchPredicates;
 using Microsoft.AspNetCore.Mvc;
+using System.Text.RegularExpressions;
 
 namespace Carpool.Application.Services
 {
@@ -17,6 +18,10 @@ namespace Carpool.Application.Services
         private static TimeSpan _phoneVerificationTimeout = TimeSpan.FromMinutes(10);
         private const int _verificationRequestLimitPerNumber = 3;
         private const int _verificationRequestLimit = 20;
+        private static readonly Regex LithuanianPhoneNumberRegex = new Regex(
+            @"^\+?370\d{7}$",
+            RegexOptions.Compiled
+        );
 
         public AuthService(IUserService userService, IUserVerifier userVerifier, IUserAuthCacheService userAuthCacheService)
         {
@@ -26,6 +31,11 @@ namespace Carpool.Application.Services
         }
         public async Task<ServiceResult<bool>> RequestOTP([FromBody] PhoneLoginDto phoneLoginDto)
         {
+            if(!LithuanianPhoneNumberRegex.IsMatch(phoneLoginDto.PhoneNumber))
+            {
+                return ServiceResult<bool>.Error(SystemErrorCodes.PhoneNumberWrongFormat);
+            }
+
             if (_userAuthCacheService.HasExceededRequestLimit(_verificationRequestLimit, _phoneVerificationTimeout))
             {
                 return ServiceResult<bool>.Error(SystemErrorCodes.TooManyVerificationRequests);

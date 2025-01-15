@@ -5,6 +5,7 @@ using Carpool.Domain.SearchPredicates;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using CarPool.Api.Mappers;
+using Carpool.Domain.Dto;
 
 namespace CarPool.Api.Controllers
 {
@@ -98,7 +99,7 @@ namespace CarPool.Api.Controllers
                 OriginLocation = new DTOs.AppLocationDataDto()
                 {
                     Address = tripDomainObject.OriginAddress,
-                    LatLng = new DTOs.LatLngDto()
+                    LatLng = new LatLngDto()
                     {
                         Latitude = tripDomainObject.OriginLatitude,
                         Longitude = tripDomainObject.OriginLongitude
@@ -107,7 +108,7 @@ namespace CarPool.Api.Controllers
                 DestinationLocation = new DTOs.AppLocationDataDto()
                 {
                     Address = tripDomainObject.DestinationAddress,
-                    LatLng = new DTOs.LatLngDto()
+                    LatLng = new LatLngDto()
                     {
                         Latitude = tripDomainObject.DestinationLatitude,
                         Longitude = tripDomainObject.DestinationLongitude

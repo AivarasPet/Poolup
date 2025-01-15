@@ -23,6 +23,8 @@ namespace CarPool.Api.Mappers
                     CarpoolApiErrorCodes.PhoneVerificationIncorrectCode,
                 SystemErrorCodes.TooManyVerificationRequests =>
                     CarpoolApiErrorCodes.TooManyVerificationRequests,
+                SystemErrorCodes.PhoneNumberWrongFormat =>
+                    CarpoolApiErrorCodes.PhoneNumberWrongFormat,
                 _ => CarpoolApiErrorCodes.UnknownError,
             };
 

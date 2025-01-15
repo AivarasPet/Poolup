@@ -17,5 +17,6 @@
         TripNotFound = 12,
         FailedToInsertAutoReviewAndRevoke = 13,
         CannotUpdateTheSameStatusCode = 14,
+        PhoneNumberWrongFormat = 15,
     }
 }

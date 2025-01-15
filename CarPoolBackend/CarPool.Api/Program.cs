@@ -1,6 +1,7 @@
 using Carpool.Application.Interfaces;
 using Carpool.Application.Interfaces.Repositories;
 using Carpool.Application.Services;
+using Carpool.Infrastructure.Options;
 using Carpool.Infrastructure.Repositories;
 using Carpool.Infrastructure.Services;
 using CarPool.Api.Middleware;
@@ -30,6 +31,7 @@ namespace CarPool
             builder.Services.AddSwaggerGen();
             builder.Services.Configure<VonageOptions>(builder.Configuration.GetSection("Vonage"));
             builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
+            builder.Services.Configure<GoogleMapsOptions>(builder.Configuration.GetSection("GoogleMaps"));
 
             // Adding IdGen (you can also add it to appsettings if needed)
             builder.Services.AddIdGen(1);
@@ -70,8 +72,11 @@ namespace CarPool
                     };
                 });
 
+            builder.Services.AddHttpClient("GoogleMaps");
+
             // Registering Services and Repositories
             #region Services and Repositories
+            builder.Services.AddScoped<IMapsClient, GoogleMapsClient>();
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
             builder.Services.AddScoped<IUserRepository, UserRepository>();
             builder.Services.AddScoped<IUserService, UserService>();
