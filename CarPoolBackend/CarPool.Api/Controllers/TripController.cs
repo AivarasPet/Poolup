@@ -23,7 +23,7 @@ namespace CarPool.Api.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Save([FromBody] TripSaveDto tripSaveDto)
+        public async Task<IActionResult> Save([FromBody] TripDto tripSaveDto)
         {
             Trip trip =
                 tripSaveDto.Id != null
@@ -64,9 +64,8 @@ namespace CarPool.Api.Controllers
             trip.DriverId = _userTokenService.UserId;
             var result = await _tripService.SaveAsync(trip);
 
-            TripDto tripDto = new() { Id = trip.Id };
-
-            return Ok(tripDto);
+            tripSaveDto.Id = trip.Id;
+            return Ok(tripSaveDto);
         }
 
         [HttpGet]
@@ -82,6 +81,55 @@ namespace CarPool.Api.Controllers
                 .ToList();
 
             return Ok(list);
+        }
+
+        [HttpGet("{id}")]
+        public async Task<ActionResult<TripDto>> GetById(int id)
+        {
+            var tripDomainObject = await _tripService.GetByIdAsync(id);
+
+            TripDto trip = new()
+            {
+                Id = tripDomainObject.Id,
+                CreationDate = tripDomainObject.CreationDate,
+                DriverId = tripDomainObject.DriverId,
+                OriginCity = tripDomainObject.OriginCity,
+                DestinationCity = tripDomainObject.DestinationCity,
+                OriginLocation = new DTOs.AppLocationDataDto()
+                {
+                    Address = tripDomainObject.OriginAddress,
+                    LatLng = new DTOs.LatLngDto()
+                    {
+                        Latitude = tripDomainObject.OriginLatitude,
+                        Longitude = tripDomainObject.OriginLongitude
+                    }
+                },
+                DestinationLocation = new DTOs.AppLocationDataDto()
+                {
+                    Address = tripDomainObject.DestinationAddress,
+                    LatLng = new DTOs.LatLngDto()
+                    {
+                        Latitude = tripDomainObject.DestinationLatitude,
+                        Longitude = tripDomainObject.DestinationLongitude
+                    }
+                },
+                DepartureDate = tripDomainObject.DepartureDate,
+                Price = tripDomainObject.Price,
+                CarId = tripDomainObject.CarId!.Value,
+                TotalSeats = tripDomainObject.TotalSeats,
+                TakenSeats = tripDomainObject.TakenSeats,
+                PickupRadiusInMeters = tripDomainObject.PickupRadiusInMeters,
+                Description = tripDomainObject.Description,
+                Status = tripDomainObject.Status,
+                GenderAmenity = tripDomainObject.GenderAmenity,
+                PetsAllowed = tripDomainObject.PetsAllowed,
+                IsMusicPlayed = tripDomainObject.IsMusicPlayed,
+                BaggageAllowed = tripDomainObject.BaggageAllowed,
+                SmokingAllowed = tripDomainObject.SmokingAllowed,
+                ConversationsAllowed = tripDomainObject.ConversationsAllowed
+            };
+
+            return Ok(trip);
         }
     }
 }
