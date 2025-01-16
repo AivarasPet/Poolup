@@ -15,7 +15,7 @@
             {
                 await _next(context);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 // TODO: do logging
 

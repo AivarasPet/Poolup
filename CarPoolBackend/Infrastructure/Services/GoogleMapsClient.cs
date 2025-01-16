@@ -3,6 +3,7 @@ using Carpool.Domain.Dto;
 using Carpool.Infrastructure.Options;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
+using System.Net;
 
 public class GoogleMapsClient : IMapsClient
 {
@@ -15,7 +16,7 @@ public class GoogleMapsClient : IMapsClient
         _options = options.Value;
     }
 
-    public async Task<ActionResult> GetLocationPredictions(string value)
+    public async Task<ContentResult> GetLocationPredictions(string value)
     {
         try
         {
@@ -29,11 +30,22 @@ public class GoogleMapsClient : IMapsClient
 
             var client = _httpClientFactory.CreateClient("GoogleMaps");
             var response = await client.GetAsync(QueryBuilder("https://maps.googleapis.com/maps/api/place/autocomplete/json", queryParams));
-            return await PrepareResponse(response);
+            var content = await response.Content.ReadAsStringAsync();
+
+            return new ContentResult
+            {
+                Content = content,
+                ContentType = response.Content.Headers.ContentType?.ToString(),
+                StatusCode = (int)response.StatusCode
+            };
         }
         catch (Exception ex)
         {
-            return new BadRequestObjectResult(ex.Message);
+            return new ContentResult
+            {
+                Content = "UnexpectedError",
+                StatusCode = (int)HttpStatusCode.BadRequest
+            };
         }
     }
 

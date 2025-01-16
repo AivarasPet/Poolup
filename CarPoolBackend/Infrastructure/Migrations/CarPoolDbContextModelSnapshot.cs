@@ -22,6 +22,34 @@ namespace Carpool.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Carpool.Domain.DomainObjects.LocationPrediction", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("key");
+
+                    b.Property<DateTime>("LastUpdate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_update");
+
+                    b.Property<string>("Prediction")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("prediction");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("location_prediction");
+                });
+
             modelBuilder.Entity("Carpool.Infrastructure.Entities.CarEntity", b =>
                 {
                     b.Property<int>("Id")

@@ -1,9 +1,12 @@
+using Carpool.Application.Handlers;
 using Carpool.Application.Interfaces;
+using Carpool.Application.Interfaces.Handlers;
 using Carpool.Application.Interfaces.Repositories;
 using Carpool.Application.Services;
 using Carpool.Infrastructure.Options;
 using Carpool.Infrastructure.Repositories;
 using Carpool.Infrastructure.Services;
+using CarPool.Api.HostedServices;
 using CarPool.Api.Middleware;
 using CarPool.Api.Options;
 using IdGen.DependencyInjection;
@@ -76,7 +79,11 @@ namespace CarPool
 
             // Registering Services and Repositories
             #region Services and Repositories
+            builder.Services.AddSingleton<LocationPredictionQueue>();
             builder.Services.AddScoped<IMapsClient, GoogleMapsClient>();
+            builder.Services.AddScoped<GoogleMapsResponseCacheService>();
+            builder.Services.AddScoped<ILocationPredictionInsertHandler, LocationPredictionInsertHandler>();
+            builder.Services.AddScoped<ILocationPredictionRepository, LocationPredictionRepository>();
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
             builder.Services.AddScoped<IUserRepository, UserRepository>();
             builder.Services.AddScoped<IUserService, UserService>();
@@ -97,6 +104,9 @@ namespace CarPool
             builder.Services.AddScoped<IUserAuthCacheService, UserAuthCacheService>();
             builder.Services.AddScoped<IAuthService, AuthService>();
             #endregion
+
+            builder.Services.AddHostedService<CacheLoader>();
+            builder.Services.AddHostedService<BatchInserter>();
 
             var app = builder.Build();
 

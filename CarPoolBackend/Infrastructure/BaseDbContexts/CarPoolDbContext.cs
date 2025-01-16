@@ -1,4 +1,5 @@
-﻿using Carpool.Infrastructure.Entities;
+﻿using Carpool.Domain.DomainObjects;
+using Carpool.Infrastructure.Entities;
 using Carpool.Infrastructure.EntityConfigurations;
 using Carpool.Infrastructure.Utils;
 using Infrastructure.Entities;
@@ -19,6 +20,7 @@ namespace Infrastructure.BaseDbContexts
         public DbSet<ConversationParticipantEntity> ConversationParticipant { get; set; }
         public DbSet<MessageEntity> Message { get; set; }
         public DbSet<UserReviewEntity> UserReview { get; set; }
+        public DbSet<LocationPrediction> LocationPrediction { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
