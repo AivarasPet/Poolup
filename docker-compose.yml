@@ -1,9 +1,11 @@
+name: poolup
+
 version: '3.8'
 
 services:
   postgres:
     image: postgres:latest
-    environment:
+    environment: 
       POSTGRES_DB: carpool
       POSTGRES_USER: test_user
       POSTGRES_PASSWORD: test_password
@@ -12,5 +14,36 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
+  # Kafka
+  kafka-broker:
+    image: confluentinc/confluent-local:latest
+    ports:
+      - "8082:8082"
+      - "9092:9092"
+      - "9101:9101"
+    environment:
+      KAFKA_ADVERTISED_LISTENERS: 'PLAINTEXT://poolup-kafka-broker-1:29092,PLAINTEXT_HOST://localhost:9092'
+      KAFKA_CONTROLLER_QUORUM_VOTERS: '1@poolup-kafka-broker-1:29093'
+      KAFKA_LISTENERS: 'PLAINTEXT://poolup-kafka-broker-1:29092,CONTROLLER://poolup-kafka-broker-1:29093,PLAINTEXT_HOST://0.0.0.0:9092'
+    networks:
+      - kafka-network
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    ports:
+      - 8080:8080
+    environment:
+      DYNAMIC_CONFIG_ENABLED: true
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSRAPSERVERS: poolup-kafka-broker-1:29092
+    networks:
+      - kafka-network
+
+networks:
+  kafka-network:
+    driver: bridge
+
 volumes:
+  kafka_data:
+  kafka_secrets:
   postgres_data:

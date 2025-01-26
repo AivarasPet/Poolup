@@ -39,38 +39,21 @@ namespace Carpool.Infrastructure.Repositories
             return await messages.ToListAsync();
         }
 
-        public async Task<bool> SendMessageAsync(Message message)
+        public async Task<bool> InsertMessagesAsync(IEnumerable<Message> messages)
         {
-            var query =
-                @"
-                INSERT INTO public.message (id, conversation_id, timestamp, sender_id, message_type, content)
-                SELECT @Id, @ConversationId, @Timestamp, @SenderId, @MessageType, @Content
-                FROM public.conversation_participant
-                WHERE conversation_id = @ConversationId AND user_id = @SenderId;
-            ";
-
-            // Open the connection using the existing DbContext's connection
-            using (var connection = _context.Database.GetDbConnection())
+            await _context.Message.AddRangeAsync(messages.Select(q => new MessageEntity()
             {
-                if (connection.State == System.Data.ConnectionState.Closed)
-                {
-                    connection.Open();
-                }
+                Id = q.Id,
+                Content = q.Content,
+                ConversationId = q.ConversationId,
+                SenderId = q.SenderId,
+                MessageType = q.MessageType,
+                Timestamp = q.Timestamp,
+            }));
 
-                var parameters = new
-                {
-                    Id = message.Id,
-                    ConversationId = message.ConversationId,
-                    Timestamp = message.Timestamp,
-                    SenderId = message.SenderId,
-                    MessageType = (byte)message.MessageType,
-                    Content = message.Content ?? (object)DBNull.Value,
-                };
+            await _context.SaveChangesAsync();
 
-                var rowsAffected = await connection.ExecuteAsync(query, parameters);
-
-                return rowsAffected > 0;
-            }
+            return true;
         }
     }
 }

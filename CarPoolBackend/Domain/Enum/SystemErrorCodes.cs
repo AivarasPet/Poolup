@@ -18,5 +18,6 @@
         FailedToInsertAutoReviewAndRevoke = 13,
         CannotUpdateTheSameStatusCode = 14,
         PhoneNumberWrongFormat = 15,
+        FailedToAddTripReservation = 16,
     }
 }

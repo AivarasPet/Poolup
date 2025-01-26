@@ -10,5 +10,6 @@ namespace Carpool.Application.Interfaces.Repositories
         );
 
         public Task<int> GetOrCreateTripReservationConversationAsync(int userId, int driverId);
+        public Task<Dictionary<int, HashSet<int>>> GetConversationParticipants();
     }
 }

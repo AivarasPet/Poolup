@@ -18,7 +18,7 @@ namespace Carpool.Application.Services
         public async Task<List<MessageDto>> List(MessageFilter messageFilter, int userId) =>
             await _messageRepository.List(messageFilter, userId);
 
-        public async Task<bool> SendMessageAsync(Message message) =>
-            await _messageRepository.SendMessageAsync(message);
+        public async Task<bool> InsertMessagesAsync(IEnumerable<Message> messages)
+            => await _messageRepository.InsertMessagesAsync(messages);
     }
 }

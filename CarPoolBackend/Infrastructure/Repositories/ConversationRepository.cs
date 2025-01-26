@@ -122,5 +122,17 @@ namespace Carpool.Infrastructure.Repositories
             // Return the new conversation details
             return newConversation.Id;
         }
+
+        public async Task<Dictionary<int, HashSet<int>>> GetConversationParticipants()
+        {
+            var conversationParticipants = await _context.ConversationParticipant
+                .GroupBy(cp => cp.ConversationId)
+                .ToDictionaryAsync(
+                    group => group.Key,
+                    group => group.Select(cp => cp.UserId).ToHashSet()
+                );
+
+            return conversationParticipants;
+        }
     }
 }

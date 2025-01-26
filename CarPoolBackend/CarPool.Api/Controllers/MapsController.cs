@@ -1,4 +1,5 @@
 ﻿using Carpool.Application.Interfaces;
+using Carpool.Application.Objects;
 using Carpool.Application.Services;
 using Carpool.Domain.DomainObjects;
 using Carpool.Domain.Dto;
@@ -30,7 +31,7 @@ namespace CarPool.Api.Controllers
         [HttpGet("location-predictions")]
         public async Task<ActionResult> GetLocationPredictions(string input)
         {
-            var cacheKey = $"{GoogleMapsOptions.LocationPredictionsCacheKey}{input}";
+            var cacheKey = $"{LocationPredictionPredictionSettings.LocationPredictionsCachePrefix}{input}";
             if (_cacheService.GetResponse<string>(cacheKey) is string cachedResponse)
             {
                 return new ContentResult

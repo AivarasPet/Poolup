@@ -1,11 +1,13 @@
 ﻿using Carpool.Application.Factories;
 using Carpool.Application.Interfaces;
 using Carpool.Application.Interfaces.Repositories;
+using Carpool.Application.Interfaces.Services;
 using Carpool.Application.Objects;
 using Carpool.Domain.DomainObjects;
 using Carpool.Domain.Enum;
 using Carpool.Domain.SearchPredicates;
 using IdGen;
+using Microsoft.Extensions.Logging;
 
 namespace Carpool.Application.Services
 {
@@ -14,11 +16,12 @@ namespace Carpool.Application.Services
         private readonly ITripReservationRepository _tripReservationRepository;
         private readonly ITripRepository _tripRepository;
         private readonly IConversationRepository _conversationRepository;
-        private readonly IMessageService _messageService;
         private readonly IUserTokenService _userTokenService;
         private readonly IUserReviewRepository _userReviewRepository;
         private readonly IUnitOfWork _unitOfWork;
-        private readonly IdGenerator _idGenerator;
+        private readonly IExternalEventProducer<Message> _externalEventProducer;
+        private readonly ILogger<TripReservationService> _logger;
+        private readonly IdGenerator _idGenerator; // TODO: Probably should be in Infrastructure for clean architecture
         private const int _minutesBeforeRevokeIsDisallowed = 10;
 
         public TripReservationService(
@@ -26,19 +29,21 @@ namespace Carpool.Application.Services
             ITripRepository tripRepository,
             IUserTokenService userTokenService,
             IConversationRepository conversationRepository,
-            IMessageService messageService,
+            IExternalEventProducer<Message> externalEventProducer,
             IdGenerator idGenerator,
             IUnitOfWork unitOfWork,
-            IUserReviewRepository userReviewRepository)
+            IUserReviewRepository userReviewRepository,
+            ILogger<TripReservationService> logger)
         {
             _tripReservationRepository = tripReservationRepository;
             _tripRepository = tripRepository;
             _userTokenService = userTokenService;
             _conversationRepository = conversationRepository;
-            _messageService = messageService;
+            _externalEventProducer = externalEventProducer;
             _idGenerator = idGenerator;
             _unitOfWork = unitOfWork;
             _userReviewRepository = userReviewRepository;
+            _logger = logger;
         }
 
         public async Task<TripReservation?> GetByIdAsync(int id)
@@ -46,7 +51,7 @@ namespace Carpool.Application.Services
             return null;
         }
 
-        public async Task<ServiceResult<TripReservation>> SaveAsync(TripReservation domainObject)
+        public async Task<ServiceResult<TripReservation>> AddTripReservation(TripReservation domainObject)
         {
             List<TripReservation> reservations = (
                 await _tripReservationRepository.SearchAsync(
@@ -87,24 +92,35 @@ namespace Carpool.Application.Services
             Trip trip = await _tripRepository.GetByIdAsync(domainObject.TripId);
             domainObject.TripId = trip.Id;
             domainObject.DriverId = trip.DriverId;
-            var savedReservation = await _tripReservationRepository.SaveAsync(domainObject);
 
-            int conversationId = await _conversationRepository.GetOrCreateTripReservationConversationAsync(_userTokenService.UserId, domainObject.DriverId);
-            Message message = new(_idGenerator.CreateId())
+            await _unitOfWork.BeginTransactionAsync();
+            try
             {
-                ConversationId = conversationId,
-                Content = "",
-                MessageType = Carpool.Domain.Enum.MessageType.TripReservation,
-                SenderId = _userTokenService.UserId,
-                Timestamp = DateTime.UtcNow,
-            };
+                domainObject = await _tripReservationRepository.SaveAsync(domainObject);
 
-            await _messageService.SendMessageAsync(message);
+                int conversationId = await _conversationRepository.GetOrCreateTripReservationConversationAsync(_userTokenService.UserId, domainObject.DriverId);
 
-            return new ServiceResult<TripReservation>
+                Message message = new(_idGenerator.CreateId())
+                {
+                    ConversationId = conversationId,
+                    Content = "",
+                    MessageType = MessageType.TripReservation,
+                    SenderId = _userTokenService.UserId,
+                    Timestamp = DateTime.UtcNow,
+                };
+
+                await _externalEventProducer.ProduceEventAsync(ExternalEvent.TripReservationNotification, message);
+
+                await _unitOfWork.CommitTransactionAsync();
+            }
+            catch (Exception ex)
             {
-                Result = savedReservation
-            };
+                await _unitOfWork.RollbackTransactionAsync();
+                _logger.LogError(ex, "Failed to save trip reservation");
+                return ServiceResult<TripReservation>.Error(SystemErrorCodes.FailedToAddTripReservation);
+            }
+
+            return ServiceResult<TripReservation>.Success(domainObject);
         }
 
         public async Task<IEnumerable<TripReservation>> SearchAsync(

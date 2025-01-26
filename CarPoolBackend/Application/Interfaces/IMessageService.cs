@@ -7,6 +7,6 @@ namespace Carpool.Application.Interfaces
     public interface IMessageService
     {
         public Task<List<MessageDto>> List(MessageFilter messageFilter, int userId);
-        public Task<bool> SendMessageAsync(Message message);
+        public Task<bool> InsertMessagesAsync(IEnumerable<Message> messages);
     }
 }

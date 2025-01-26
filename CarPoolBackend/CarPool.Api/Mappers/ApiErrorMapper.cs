@@ -24,7 +24,9 @@ namespace CarPool.Api.Mappers
                 SystemErrorCodes.TooManyVerificationRequests =>
                     CarpoolApiErrorCodes.TooManyVerificationRequests,
                 SystemErrorCodes.PhoneNumberWrongFormat =>
-                    CarpoolApiErrorCodes.PhoneNumberWrongFormat,
+                    CarpoolApiErrorCodes.PhoneNumberWrongFormat,                
+                SystemErrorCodes.FailedToAddTripReservation =>
+                    CarpoolApiErrorCodes.FailedToAddTripReservation,
                 _ => CarpoolApiErrorCodes.UnknownError,
             };
 

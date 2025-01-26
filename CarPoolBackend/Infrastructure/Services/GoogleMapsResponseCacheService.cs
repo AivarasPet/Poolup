@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Carpool.Infrastructure.Services
 {
-    public class GoogleMapsResponseCacheService
+    public class GoogleMapsResponseCacheService : IMapsApiResponseCacheService
     {
         private readonly IMemoryCache _cache;
         private readonly ILogger<GoogleMapsResponseCacheService> _logger;

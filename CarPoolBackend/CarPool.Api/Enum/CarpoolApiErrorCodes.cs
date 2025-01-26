@@ -11,5 +11,6 @@
         PhoneVerificationFailedToSend = 7,
         TooManyVerificationRequests = 8,
         PhoneNumberWrongFormat = 9,
+        FailedToAddTripReservation = 10,
     }
 }

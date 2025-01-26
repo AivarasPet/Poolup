@@ -64,7 +64,7 @@ namespace CarPool.Api.Controllers
                 .LatLng
                 .Longitude;
 
-            var result = await _tripReservationService.SaveAsync(tripReservation);
+            var result = await _tripReservationService.AddTripReservation(tripReservation);
 
             if (result.ErrorCode != null)
             {

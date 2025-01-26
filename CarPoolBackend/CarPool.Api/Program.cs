@@ -2,19 +2,24 @@ using Carpool.Application.Handlers;
 using Carpool.Application.Interfaces;
 using Carpool.Application.Interfaces.Handlers;
 using Carpool.Application.Interfaces.Repositories;
+using Carpool.Application.Interfaces.Services;
 using Carpool.Application.Services;
+using Carpool.Domain.DomainObjects;
 using Carpool.Infrastructure.Options;
 using Carpool.Infrastructure.Repositories;
 using Carpool.Infrastructure.Services;
+using CarPool.Api.BackgroundServices.CarPool.Api.BackgroundServices;
 using CarPool.Api.HostedServices;
 using CarPool.Api.Middleware;
 using CarPool.Api.Options;
+using Confluent.Kafka;
 using IdGen.DependencyInjection;
 using Infrastructure.BaseDbContexts;
 using Infrastructure.Repositories;
 using InquiryAPI.Middleware;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using Vonage.Extensions;
@@ -35,6 +40,7 @@ namespace CarPool
             builder.Services.Configure<VonageOptions>(builder.Configuration.GetSection("Vonage"));
             builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
             builder.Services.Configure<GoogleMapsOptions>(builder.Configuration.GetSection("GoogleMaps"));
+            builder.Services.Configure<KafkaOptions>(builder.Configuration.GetSection("Kafka"));
 
             // Adding IdGen (you can also add it to appsettings if needed)
             builder.Services.AddIdGen(1);
@@ -77,11 +83,26 @@ namespace CarPool
 
             builder.Services.AddHttpClient("GoogleMaps");
 
+            var kafkaOptions = builder.Configuration.GetSection("Kafka").Get<KafkaOptions>()!;
+            var config = new ProducerConfig
+            {
+                BootstrapServers = kafkaOptions.BootstrapServers,
+            };
+
+            builder.Services.AddScoped<IExternalEventProducer<Message>>(provider =>
+            {        
+                var logger = provider.GetRequiredService<ILogger<KafkaEventProducer<Message>>>();
+                return new KafkaEventProducer<Message>(config, logger);
+            });
+
             // Registering Services and Repositories
             #region Services and Repositories
             builder.Services.AddSingleton<LocationPredictionQueue>();
+            builder.Services.AddSingleton<ConversationParticipantCache>();
             builder.Services.AddScoped<IMapsClient, GoogleMapsClient>();
-            builder.Services.AddScoped<GoogleMapsResponseCacheService>();
+            builder.Services.AddScoped<IMapsApiResponseCacheService, GoogleMapsResponseCacheService>();
+            builder.Services.AddScoped<MapsApiPredictionCacheLoadHandler>();
+            builder.Services.AddScoped<ConversationParticipantCacheLoadHandler>();
             builder.Services.AddScoped<ILocationPredictionInsertHandler, LocationPredictionInsertHandler>();
             builder.Services.AddScoped<ILocationPredictionRepository, LocationPredictionRepository>();
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
@@ -107,6 +128,7 @@ namespace CarPool
 
             builder.Services.AddHostedService<CacheLoader>();
             builder.Services.AddHostedService<BatchInserter>();
+            builder.Services.AddHostedService<MessageInserter>();
 
             var app = builder.Build();
 

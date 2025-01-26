@@ -10,7 +10,6 @@ namespace CarPool.Api.HostedServices
         private Timer _timer;
         private ILogger<CacheLoader> _logger;
         private const int _updateIntervalInSeconds = 20;
-  
 
         public BatchInserter(IServiceScopeFactory serviceScopeFactory, ILogger<CacheLoader> logger)
         {
