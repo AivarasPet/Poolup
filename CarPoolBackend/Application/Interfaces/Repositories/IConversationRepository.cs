@@ -5,7 +5,7 @@ namespace Carpool.Application.Interfaces.Repositories
 {
     public interface IConversationRepository
     {
-        public Task<List<ConversationListItemBaseDto>> GetConversationsAsync(
+        public Task<List<ConversationListItemDto>> GetConversationsAsync(
             ConversationFilter conversationSearchPredicate
         );
 

@@ -22,30 +22,27 @@ namespace Carpool.Infrastructure.Repositories
             _logger = logger;
         }
 
-        public async Task<List<ConversationListItemBaseDto>> GetConversationsAsync(
+        public async Task<List<ConversationListItemDto>> GetConversationsAsync(
             ConversationFilter conversationSearchPredicate
         )
         {
-            // Step 1: Get the latest message for each conversation
-            var latestMessages =
-                from msg in _context.Message
-                group msg by msg.ConversationId into msgGroup
-                select new
+            // Step 1: Get the latest message for each conversation using a subquery
+            var latestMessagesQuery = _context.Message
+                .Where(m => m.Timestamp == _context.Message
+                    .Where(m2 => m2.ConversationId == m.ConversationId)
+                    .Max(m2 => m2.Timestamp))
+                .Select(m => new
                 {
-                    ConversationId = msgGroup.Key,
-                    LastMessage = msgGroup.OrderByDescending(m => m.Timestamp).FirstOrDefault(),
-                };
-
-            // Log the SQL for the latest messages query
-            var latestMessagesSql = latestMessages.ToQueryString();
-            _logger.LogInformation($"Latest Messages SQL: {latestMessagesSql}");
+                    m.ConversationId,
+                    LastMessage = m
+                });
 
             // Step 2: Join with ConversationParticipant and calculate IsSeen
-            var conversations =
+            var conversationsQuery =
                 from cp in _context.ConversationParticipant
-                join lm in latestMessages on cp.ConversationId equals lm.ConversationId
+                join lm in latestMessagesQuery on cp.ConversationId equals lm.ConversationId
                 where cp.UserId == conversationSearchPredicate.UserId
-                select new ConversationListItemBaseDto
+                select new ConversationListItemDto
                 {
                     LastMessage = new MessageDto
                     {
@@ -59,16 +56,9 @@ namespace Carpool.Infrastructure.Repositories
                     IsSeen = cp.LastReadMessageId >= lm.LastMessage.Id,
                 };
 
-            // Log the SQL for the conversations query
-            var conversationsSql = conversations.ToQueryString();
-            _logger.LogInformation($"Conversations SQL: {conversationsSql}");
-
             // Pagination
-            var paginatedConversations = await conversations
-                .Skip(
-                    (conversationSearchPredicate.CurrentPage - 1)
-                        * conversationSearchPredicate.PageSize
-                )
+            var paginatedConversations = await conversationsQuery
+                .Skip((conversationSearchPredicate.CurrentPage - 1) * conversationSearchPredicate.PageSize)
                 .Take(conversationSearchPredicate.PageSize)
                 .ToListAsync();
 

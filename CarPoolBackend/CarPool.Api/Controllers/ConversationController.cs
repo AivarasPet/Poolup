@@ -3,6 +3,7 @@ using Carpool.Application.Interfaces.Services;
 using Carpool.Domain.DomainObjects;
 using Carpool.Domain.Dto;
 using Carpool.Domain.Enum;
+using Carpool.Domain.SearchPredicates;
 using IdGen;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -32,15 +33,11 @@ namespace CarPool.Api.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<List<ConversationListItemDto>>> GetConversations()
+        public async Task<ActionResult<List<ConversationListItemDto>>> GetConversations([FromQuery] ConversationFilter filter)
         {
-            var results = await _conversationService.GetConversations(
-                new Carpool.Domain.SearchPredicates.ConversationFilter()
-                {
-                    CurrentPage = 1,
-                    UserId = _userTokenService.UserId,
-                }
-            );
+            filter.UserId = _userTokenService.UserId;
+
+            var results = await _conversationService.GetConversations(filter);
 
             return Ok(results);
         }
