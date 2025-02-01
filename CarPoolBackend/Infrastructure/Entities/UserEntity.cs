@@ -1,4 +1,6 @@
-﻿namespace Infrastructure.Entities
+﻿using Carpool.Infrastructure.Entities;
+
+namespace Infrastructure.Entities
 {
     public class UserEntity
     {
@@ -6,5 +8,7 @@
         public required string Username { get; set; }
         public required string Password { get; set; }
         public required string PhoneNumber { get; set; }
+
+        public UserPhotoEntity? UserPhoto { get; set; }
     }
 }

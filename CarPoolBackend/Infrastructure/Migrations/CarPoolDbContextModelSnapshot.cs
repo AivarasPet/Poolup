@@ -265,6 +265,28 @@ namespace Carpool.Infrastructure.Migrations
                     b.ToTable("trip_reservation");
                 });
 
+            modelBuilder.Entity("Carpool.Infrastructure.Entities.UserPhotoEntity", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("user_id");
+
+                    b.Property<byte[]>("Photo")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("photo");
+
+                    b.Property<DateTime>("UploadDate")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("upload_date")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("user_photo");
+                });
+
             modelBuilder.Entity("Carpool.Infrastructure.Entities.UserReviewEntity", b =>
                 {
                     b.Property<int>("Id")
@@ -479,6 +501,18 @@ namespace Carpool.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Carpool.Infrastructure.Entities.UserPhotoEntity", b =>
+                {
+                    b.HasOne("Infrastructure.Entities.UserEntity", "User")
+                        .WithOne("UserPhoto")
+                        .HasForeignKey("Carpool.Infrastructure.Entities.UserPhotoEntity", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_photo__user_user_id");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Infrastructure.Entities.TripEntity", b =>
                 {
                     b.HasOne("Carpool.Infrastructure.Entities.CarEntity", null)
@@ -491,6 +525,11 @@ namespace Carpool.Infrastructure.Migrations
                         .HasForeignKey("DriverId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Infrastructure.Entities.UserEntity", b =>
+                {
+                    b.Navigation("UserPhoto");
                 });
 #pragma warning restore 612, 618
         }

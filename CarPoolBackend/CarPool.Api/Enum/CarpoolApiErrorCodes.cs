@@ -12,5 +12,9 @@
         TooManyVerificationRequests = 8,
         PhoneNumberWrongFormat = 9,
         FailedToAddTripReservation = 10,
+        PhotoUploadCannotBeEmpty = 11,
+        PhotoUploadSizeLimitReached = 12,
+        PhotoFetchLimitExceeded = 13,
+        PhotoFetchRequiresUserIds = 14,
     }
 }

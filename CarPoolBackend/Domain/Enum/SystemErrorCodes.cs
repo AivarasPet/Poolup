@@ -19,5 +19,6 @@
         CannotUpdateTheSameStatusCode = 14,
         PhoneNumberWrongFormat = 15,
         FailedToAddTripReservation = 16,
+        UnexpectedError = 17,
     }
 }

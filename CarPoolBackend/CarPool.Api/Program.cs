@@ -108,6 +108,8 @@ namespace CarPool
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
             builder.Services.AddScoped<IUserRepository, UserRepository>();
             builder.Services.AddScoped<IUserService, UserService>();
+            builder.Services.AddScoped<IUserPhotoRepository, UserPhotoRepository>();
+            builder.Services.AddScoped<IUserPhotoService, UserPhotoService>();
             builder.Services.AddScoped<IUserReviewRepository, UserReviewRepository>();
             builder.Services.AddScoped<IUserReviewService, UserReviewService>();
             builder.Services.AddScoped<IUserTokenService, UserTokenService>();
