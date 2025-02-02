@@ -51,14 +51,14 @@ namespace CarPool.Api.Controllers
             {
                 ConversationId = conversationId,
                 Content = conversationStartDto.Message.Content,
-                MessageType = Carpool.Domain.Enum.MessageType.Basic,
+                MessageType = MessageType.Basic,
                 SenderId = _userTokenService.UserId,
                 Timestamp = DateTime.UtcNow,
             };
 
             await _externalEventProducer.ProduceEventAsync(ExternalEvent.TripReservationNotification, message);
 
-            return Ok();
+            return Ok(MessageDto.FromDomain(message));
         }
 
     }

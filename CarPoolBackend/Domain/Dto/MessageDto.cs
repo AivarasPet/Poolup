@@ -1,4 +1,5 @@
-﻿using Carpool.Domain.Enum;
+﻿using Carpool.Domain.DomainObjects;
+using Carpool.Domain.Enum;
 
 namespace Carpool.Domain.Dto
 {
@@ -9,5 +10,17 @@ namespace Carpool.Domain.Dto
         public int SenderId { get; set; }
         public MessageType MessageType { get; set; }
         public DateTime Timestamp { get; set; }
+
+        public static MessageDto FromDomain(Message message)
+        {
+            return new MessageDto()
+            {
+                Id = message.Id,
+                Content = message.Content,
+                MessageType = message.MessageType,
+                SenderId = message.SenderId,
+                Timestamp = message.Timestamp,
+            };
+        }
     }
 }

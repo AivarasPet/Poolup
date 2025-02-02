@@ -11,7 +11,6 @@ namespace CarPool.Api.Controllers
 {
     [Route("api/user-photos")]
     [ApiController]
-    [Authorize]
     public class UserPhotoController(IUserPhotoService userPhotoService, IUserTokenService userTokenService) : ControllerBase
     {
         private readonly IUserPhotoService _userPhotoService = userPhotoService;
@@ -52,6 +51,7 @@ namespace CarPool.Api.Controllers
         }
 
         [HttpGet]
+        [AllowAnonymous]
         public async Task<ActionResult<List<UserPhotoDto>>> GetPhotos([FromQuery] List<int> userIds)
         {
             int photoFetchLimit = 5;
@@ -68,6 +68,21 @@ namespace CarPool.Api.Controllers
 
             var result = await _userPhotoService.GetUserPhotos(userIds);
             return Ok(result.Select(q => new UserPhoto() { Photo = q.Photo, UserId = q.UserId }).ToList());
+        }
+
+        [HttpGet("photo/{id}")]
+        public async Task<IActionResult> GetImage(int id)
+        {
+            var result = await _userPhotoService.GetUserPhotos(new List<int> { id });
+
+            if(result.Count == 0)
+            {
+                return NotFound();
+            }
+
+            var contentType = "image/jpeg"; // Change based on image type (e.g., "image/png")
+
+            return File(result[0].Photo, contentType);
         }
     }
 }

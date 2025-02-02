@@ -25,8 +25,7 @@ namespace CarPool.Api.Controllers
         public MessageController(
             IMessageService messageService,
             IUserTokenService userTokenService,
-            IdGenerator idGenerator
-,
+            IdGenerator idGenerator,
             IExternalEventProducer<Message> externalEventProducer,
             ConversationParticipantCache conversationParticipantCache)
         {
@@ -56,13 +55,14 @@ namespace CarPool.Api.Controllers
             {
                 ConversationId = sendMessageDto.ConversationId,
                 Content = sendMessageDto.Content,
-                MessageType = Carpool.Domain.Enum.MessageType.Basic,
+                MessageType = MessageType.Basic,
                 SenderId = _userTokenService.UserId,
                 Timestamp = DateTime.UtcNow,
             };
 
             await _externalEventProducer.ProduceEventAsync(ExternalEvent.UserMessage, message);
-            return Ok();
+
+            return Ok(MessageDto.FromDomain(message));
         }
 
         [HttpGet]
