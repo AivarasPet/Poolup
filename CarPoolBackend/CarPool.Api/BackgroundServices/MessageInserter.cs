@@ -15,121 +15,128 @@
     using System.Threading;
     using System.Threading.Tasks;
 
-    namespace CarPool.Api.BackgroundServices
+    public class MessageInserter : BackgroundService
     {
-        public class MessageInserter : BackgroundService
+        private readonly ILogger<MessageInserter> _logger;
+        private readonly IServiceScopeFactory _serviceScopeFactory;
+        private readonly KafkaOptions _kafkaOptions;
+
+        private const string GroupId = "messageInserter";
+        private const int BatchSize = 100;
+
+        private ConsumerConfig _config = new ConsumerConfig
         {
-            private readonly ILogger<MessageInserter> _logger;
-            private readonly IServiceScopeFactory _serviceScopeFactory;
-            private readonly KafkaOptions _kafkaOptions;
+            GroupId = GroupId,
+            AutoOffsetReset = AutoOffsetReset.Latest,
+            EnableAutoCommit = false
+        };
 
-            private const string GroupId = "messageInserter";
+        private static readonly TimeSpan BatchTimeout = TimeSpan.FromSeconds(5);
+        private static readonly TimeSpan ConsumeTimeout = TimeSpan.FromMilliseconds(100);
 
-            // Configurable batch size and timeout
-            private const int BatchSize = 100; // Number of messages in a batch
-            private static readonly TimeSpan BatchTimeout = TimeSpan.FromSeconds(5);
-            private static readonly TimeSpan ConsumeTimeout = TimeSpan.FromMilliseconds(100);
+        public MessageInserter(IServiceScopeFactory serviceScopeFactory, IOptions<KafkaOptions> kafkaOptions, ILogger<MessageInserter> logger)
+        {
+            _serviceScopeFactory = serviceScopeFactory;
+            _kafkaOptions = kafkaOptions.Value;
+            _logger = logger;
+            _config.BootstrapServers = _kafkaOptions.BootstrapServers;
+        }
 
-            public MessageInserter(IServiceScopeFactory serviceScopeFactory, IOptions<KafkaOptions> kafkaOptions, ILogger<MessageInserter> logger)
-            { 
-                _serviceScopeFactory = serviceScopeFactory;
-                _kafkaOptions = kafkaOptions.Value;
-                _logger = logger;
-            }
+        protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+        {
+            await Task.Delay(100, stoppingToken);
 
-            protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+
+            using var consumer = new ConsumerBuilder<Ignore, string>(_config).Build();
+            consumer.Subscribe(ExternalEventDestinations.MessagesToInsert);
+
+            var messageQueue = new List<ConsumeResult<Ignore, string>>();
+            var lastFlushTime = DateTime.UtcNow;
+
+            try
             {
-                try
+                while (!stoppingToken.IsCancellationRequested)
                 {
-                    await Task.Delay(100);
-
-                    var config = new ConsumerConfig
+                    var result = consumer.Consume(ConsumeTimeout);
+                    if (result != null)
                     {
-                        BootstrapServers = _kafkaOptions.BootstrapServers,
-                        GroupId = GroupId,
-                        AutoOffsetReset = AutoOffsetReset.Latest
-                    };
-
-                    using var consumer = new ConsumerBuilder<Ignore, string>(config).Build();
-                    consumer.Subscribe(ExternalEventDestinations.MessagesToInsert);
-
-                    var messageQueue = new List<ConsumeResult<Ignore, string>>();
-                    var lastFlushTime = DateTime.UtcNow;
-
-                    try
-                    {
-                        while (!stoppingToken.IsCancellationRequested)
-                        {
-
-                            var result = consumer.Consume(ConsumeTimeout);
-                            if (result != null)
-                            {
-                                messageQueue.Add(result);
-                            }
-
-                            // Check if batch conditions are met
-                            if (messageQueue.Count >= BatchSize ||
-                                (messageQueue.Count > 0 && DateTime.UtcNow - lastFlushTime > BatchTimeout))
-                            {
-                                await ProcessBatchAsync(messageQueue, consumer, stoppingToken);
-                                lastFlushTime = DateTime.UtcNow;
-                            }
-
-                        }
+                        messageQueue.Add(result);
                     }
-                    catch (OperationCanceledException)
+
+                    if (ShouldProcessBatch(messageQueue, lastFlushTime))
                     {
-                        _logger.LogInformation("Kafka consumer was canceled.");
+                        await ProcessBatchAsync(messageQueue, consumer, stoppingToken);
+                        lastFlushTime = DateTime.UtcNow;
                     }
-                    finally
-                    {
-                        // Process remaining messages on shutdown
-                        if (messageQueue.Count > 0)
-                        {
-                            await ProcessBatchAsync(messageQueue, consumer, stoppingToken);
-                        }
-                        consumer.Close();
-                    }
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogError(ex, "Error running MessageInserter.");
                 }
             }
-
-            private async Task ProcessBatchAsync(
-                List<ConsumeResult<Ignore, string>> messageQueue,
-                IConsumer<Ignore, string> consumer,
-                CancellationToken stoppingToken)
+            catch (Exception ex)
             {
-                _logger.LogTrace($"Processing batch of {messageQueue.Count} messages...");
+                _logger.LogError(ex, "Error in MessageInserter.");
+            }
+            finally
+            {
+                await ProcessBatchAsync(messageQueue, consumer, stoppingToken);
+                consumer.Close();
+            }
+        }
 
-                using var scope = _serviceScopeFactory.CreateScope();
+        private bool ShouldProcessBatch(List<ConsumeResult<Ignore, string>> messageQueue, DateTime lastFlushTime) =>
+            messageQueue.Count >= BatchSize || (messageQueue.Count > 0 && DateTime.UtcNow - lastFlushTime > BatchTimeout);
 
-                var messageRepository = scope.ServiceProvider.GetRequiredService<IMessageRepository>();
+        private async Task ProcessBatchAsync(List<ConsumeResult<Ignore, string>> messageQueue, IConsumer<Ignore, string> consumer, CancellationToken stoppingToken)
+        {
+            if (messageQueue.Count == 0) return;
 
+            _logger.LogTrace($"Processing batch of {messageQueue.Count} messages...");
 
-                // Extract messages to be inserted
-                var messages = new List<Message>();
-                foreach (var message in messageQueue)
-                {
-                    var parsed = JsonSerializer.Deserialize<Message>(message.Message.Value);
-                    if (parsed != null)
-                    {
-                        messages.Add(parsed);
-                    }
-                }
+            using var scope = _serviceScopeFactory.CreateScope();
+            var messageRepository = scope.ServiceProvider.GetRequiredService<IMessageRepository>();
 
+            var messages = DeserializeMessages(messageQueue);
+
+            try
+            {
                 await messageRepository.InsertMessagesAsync(messages);
-
+                messageQueue.ForEach(consumer.Commit);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error inserting messages into repository.");
+            }
+            finally
+            {
                 messageQueue.Clear();
+            }
+        }
 
-                foreach (var message in messageQueue)
+        private List<Message> DeserializeMessages(List<ConsumeResult<Ignore, string>> messageQueue)
+        {
+            var messages = new List<Message>();
+
+            foreach (var message in messageQueue)
+            {
+                var parsed = TryDeserializeMessage(message.Message.Value);
+                if (parsed != null)
                 {
-                    consumer.Commit(message);
+                    messages.Add(parsed);
                 }
+            }
+
+            return messages;
+        }
+
+        private Message? TryDeserializeMessage(string json)
+        {
+            try
+            {
+                return JsonSerializer.Deserialize<Message>(json);
+            }
+            catch (JsonException ex)
+            {
+                _logger.LogError(ex, $"Error deserializing message. Message: {json}");
+                return null;
             }
         }
     }
 }
-
