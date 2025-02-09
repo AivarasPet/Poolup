@@ -10,6 +10,7 @@ namespace Carpool.Domain.Dto
         public int SenderId { get; set; }
         public MessageType MessageType { get; set; }
         public DateTime Timestamp { get; set; }
+        public int ConversationId { get; set; }
 
         public static MessageDto FromDomain(Message message)
         {
@@ -20,6 +21,7 @@ namespace Carpool.Domain.Dto
                 MessageType = message.MessageType,
                 SenderId = message.SenderId,
                 Timestamp = message.Timestamp,
+                ConversationId = message.ConversationId
             };
         }
     }

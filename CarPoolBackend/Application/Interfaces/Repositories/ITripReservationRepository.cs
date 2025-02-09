@@ -1,5 +1,6 @@
 ﻿using Carpool.Domain.DomainObjects;
-using Carpool.Domain.SearchPredicates;
+using Carpool.Domain.Dto;
+using Carpool.Domain.Filters;
 
 namespace Carpool.Application.Interfaces.Repositories
 {
@@ -10,5 +11,6 @@ namespace Carpool.Application.Interfaces.Repositories
         );
         public Task<TripReservation> SaveAsync(TripReservation domainObject);
         public Task<TripReservation> GetByIdAsync(int id);
+        public Task<TripReservationViewDto?> GetViewByIdAsync(int id);
     }
 }

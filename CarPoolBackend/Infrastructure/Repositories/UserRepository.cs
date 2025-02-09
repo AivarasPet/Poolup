@@ -1,6 +1,6 @@
 ﻿using Carpool.Application.Interfaces.Repositories;
 using Carpool.Domain.DomainObjects;
-using Carpool.Domain.SearchPredicates;
+using Carpool.Domain.Filters;
 using Infrastructure.BaseDbContexts;
 using Infrastructure.Entities;
 using Microsoft.EntityFrameworkCore;

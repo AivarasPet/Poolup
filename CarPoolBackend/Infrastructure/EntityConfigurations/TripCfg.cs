@@ -26,7 +26,7 @@ namespace Carpool.Infrastructure.EntityConfigurations
 
                 // Relationships
                 builder
-                    .HasOne<UserEntity>()
+                    .HasOne<UserEntity>(t => t.Driver) // Specify the navigation property
                     .WithMany()
                     .HasForeignKey(t => t.DriverId)
                     .IsRequired()

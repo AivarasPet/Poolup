@@ -1,7 +1,7 @@
 ﻿using CarPool.Api.DTOs.Trip;
 using Carpool.Application.Interfaces;
 using Carpool.Domain.DomainObjects;
-using Carpool.Domain.SearchPredicates;
+using Carpool.Domain.Filters;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using CarPool.Api.Mappers;

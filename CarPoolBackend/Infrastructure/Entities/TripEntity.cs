@@ -31,5 +31,7 @@ namespace Infrastructure.Entities
         public bool BaggageAllowed { get; set; }
         public bool SmokingAllowed { get; set; }
         public bool ConversationsAllowed { get; set; }
+
+        public UserEntity? Driver { get; set; }
     }
 }

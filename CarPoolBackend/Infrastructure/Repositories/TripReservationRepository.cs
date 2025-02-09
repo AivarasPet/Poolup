@@ -1,7 +1,7 @@
 ﻿using Carpool.Application.Interfaces.Repositories;
-using Carpool.Application.Objects;
 using Carpool.Domain.DomainObjects;
-using Carpool.Domain.SearchPredicates;
+using Carpool.Domain.Dto;
+using Carpool.Domain.Filters;
 using Carpool.Infrastructure.Entities;
 using Carpool.Infrastructure.Factories;
 using Infrastructure.BaseDbContexts;
@@ -30,24 +30,29 @@ namespace Carpool.Infrastructure.Repositories
             return TripReservationFactory.Create(entity);
         }
 
+        public async Task<TripReservationViewDto?> GetViewByIdAsync(int id)
+        {
+            return await _dbContext.TripReservation
+                .Include(tr => tr.Trip)
+                .ThenInclude(t => t!.Driver)
+                .Where(tr => tr.Id == id)
+                .Select(q => new TripReservationViewDto
+                {
+                    Id = q.Id,
+                    DriverName = q.Trip!.Driver!.Username,
+                    Seats = q.Seats,
+                    TripId = q.TripId,
+                })
+                .FirstOrDefaultAsync();
+        }
+
         public async Task<TripReservation> SaveAsync(TripReservation domainObject)
         {
             TripReservationEntity entity = new TripReservationEntity
             {
                 Id = domainObject.Id,
                 ReservationDate = domainObject.ReservationDate,
-                DestinationCity = domainObject.DestinationCity,
-                OriginCity = domainObject.OriginCity,
                 Status = domainObject.Status,
-                DriverId = domainObject.DriverId,
-                UserDestinationAddress = domainObject.UserDestinationAddress,
-                UserDestinationLatitude = domainObject.UserDestinationLatitude,
-                UserDestinationLongitude = domainObject.UserDestinationLongitude,
-                UserOriginAddress = domainObject.UserOriginAddress,
-                UserOriginLatitude = domainObject.UserOriginLatitude,
-                UserOriginLongitude = domainObject.UserOriginLongitude,
-                WillDropOffUser = domainObject.WillDropOffUser,
-                WillPickUpUser = domainObject.WillPickUpUser,
                 Seats = domainObject.Seats,
                 UserId = domainObject.UserId,
                 TripId = domainObject.TripId,

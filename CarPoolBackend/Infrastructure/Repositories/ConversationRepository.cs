@@ -1,6 +1,6 @@
 ﻿using Carpool.Application.Interfaces.Repositories;
 using Carpool.Domain.Dto;
-using Carpool.Domain.SearchPredicates;
+using Carpool.Domain.Filters;
 using Carpool.Infrastructure.Entities;
 using Infrastructure.BaseDbContexts;
 using Microsoft.EntityFrameworkCore;
@@ -65,8 +65,13 @@ namespace Carpool.Infrastructure.Repositories
             return paginatedConversations;
         }
 
-        public async Task<int> GetOrCreateTripReservationConversationAsync(int userId, int driverId)
+        public async Task<int> GetOrCreateTripReservationConversationAsync(int userId, int tripId)
         {
+            int driverId = await _context.Trip
+                .Where(t => t.Id == tripId)
+                .Select(t => t.DriverId)
+                .FirstOrDefaultAsync();
+
             // Check if a conversation already exists involving both the user and driver
             int existingConversation = await _context.ConversationParticipant
                 .Where(cp => cp.UserId == userId)

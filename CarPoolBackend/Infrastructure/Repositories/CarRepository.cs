@@ -1,7 +1,7 @@
 ﻿using Carpool.Application.Interfaces.Repositories;
 using Carpool.Application.Objects;
 using Carpool.Domain.DomainObjects;
-using Carpool.Domain.SearchPredicates;
+using Carpool.Domain.Filters;
 using Carpool.Infrastructure.Entities;
 using Carpool.Infrastructure.Factories;
 using Infrastructure.BaseDbContexts;

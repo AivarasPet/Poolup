@@ -1,10 +1,9 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace Carpool.Domain.SearchPredicates
+namespace Carpool.Domain.Filters
 {
     public class ConversationFilter
     {
-        // TODO: Hide user id from swagger
         public int UserId { get; set; }
 
         [Range(1, 100, ErrorMessage = "CurrentPage must be at least 1.")]

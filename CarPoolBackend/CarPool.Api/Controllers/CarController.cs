@@ -4,7 +4,7 @@ using CarPool.Api.Mappers;
 using Carpool.Application.Interfaces;
 using Carpool.Domain.DomainObjects;
 using Carpool.Domain.Enum;
-using Carpool.Domain.SearchPredicates;
+using Carpool.Domain.Filters;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

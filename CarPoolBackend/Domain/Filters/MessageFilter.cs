@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace Carpool.Domain.SearchPredicates
+namespace Carpool.Domain.Filters
 {
     public class MessageFilter
     {

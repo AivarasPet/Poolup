@@ -39,7 +39,7 @@ public class GoogleMapsClient : IMapsClient
                 StatusCode = (int)response.StatusCode
             };
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             return new ContentResult
             {

@@ -8,7 +8,7 @@ using Carpool.Domain.DomainObjects;
 using Carpool.Infrastructure.Options;
 using Carpool.Infrastructure.Repositories;
 using Carpool.Infrastructure.Services;
-using CarPool.Api.BackgroundServices.CarPool.Api.BackgroundServices;
+using CarPool.Api.BackgroundServices;
 using CarPool.Api.HostedServices;
 using CarPool.Api.Middleware;
 using CarPool.Api.Options;
@@ -19,8 +19,8 @@ using Infrastructure.Repositories;
 using InquiryAPI.Middleware;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
 using System.Text;
 using Vonage.Extensions;
 using Vonage.Request;
@@ -36,7 +36,37 @@ namespace CarPool
             // Registering services
             builder.Services.AddControllers();
             builder.Services.AddEndpointsApiExplorer();
-            builder.Services.AddSwaggerGen();
+            builder.Services.AddSwaggerGen(options =>
+            {
+                options.SwaggerDoc("v1", new OpenApiInfo { Title = "My API", Version = "v1" });
+
+                // Add JWT Bearer authentication definition
+                options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+                {
+                    Description = "JWT Authorization header using the Bearer scheme. Example: \"Authorization: Bearer {token}\"",
+                    Name = "Authorization",
+                    In = ParameterLocation.Header,
+                    Type = SecuritySchemeType.ApiKey,
+                    BearerFormat = "JWT"
+                });
+
+                // Add security requirement to apply to all endpoints
+                options.AddSecurityRequirement(new OpenApiSecurityRequirement
+                {
+                    {
+                        new OpenApiSecurityScheme
+                        {
+                            Reference = new OpenApiReference
+                            {
+                                Type = ReferenceType.SecurityScheme,
+                                Id = "Bearer"
+                            }
+                        },
+                        new string[] { }
+                    }
+                });
+            });
+
             builder.Services.Configure<VonageOptions>(builder.Configuration.GetSection("Vonage"));
             builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
             builder.Services.Configure<GoogleMapsOptions>(builder.Configuration.GetSection("GoogleMaps"));
@@ -90,7 +120,7 @@ namespace CarPool
             };
 
             builder.Services.AddScoped<IExternalEventProducer<Message>>(provider =>
-            {        
+            {
                 var logger = provider.GetRequiredService<ILogger<KafkaEventProducer<Message>>>();
                 return new KafkaEventProducer<Message>(config, logger);
             });

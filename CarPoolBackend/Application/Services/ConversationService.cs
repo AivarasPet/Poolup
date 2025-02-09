@@ -1,7 +1,7 @@
 ﻿using Carpool.Application.Interfaces;
 using Carpool.Application.Interfaces.Repositories;
 using Carpool.Domain.Dto;
-using Carpool.Domain.SearchPredicates;
+using Carpool.Domain.Filters;
 
 namespace Carpool.Application.Services
 {

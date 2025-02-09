@@ -4,8 +4,9 @@ using Carpool.Application.Interfaces.Repositories;
 using Carpool.Application.Interfaces.Services;
 using Carpool.Application.Objects;
 using Carpool.Domain.DomainObjects;
+using Carpool.Domain.Dto;
 using Carpool.Domain.Enum;
-using Carpool.Domain.SearchPredicates;
+using Carpool.Domain.Filters;
 using IdGen;
 using Microsoft.Extensions.Logging;
 
@@ -44,11 +45,6 @@ namespace Carpool.Application.Services
             _unitOfWork = unitOfWork;
             _userReviewRepository = userReviewRepository;
             _logger = logger;
-        }
-
-        public async Task<TripReservation?> GetByIdAsync(int id)
-        {
-            return null;
         }
 
         public async Task<ServiceResult<TripReservation>> AddTripReservation(TripReservation domainObject)
@@ -91,14 +87,13 @@ namespace Carpool.Application.Services
 
             Trip trip = await _tripRepository.GetByIdAsync(domainObject.TripId);
             domainObject.TripId = trip.Id;
-            domainObject.DriverId = trip.DriverId;
 
             await _unitOfWork.BeginTransactionAsync();
             try
             {
                 domainObject = await _tripReservationRepository.SaveAsync(domainObject);
 
-                int conversationId = await _conversationRepository.GetOrCreateTripReservationConversationAsync(_userTokenService.UserId, domainObject.DriverId);
+                int conversationId = await _conversationRepository.GetOrCreateTripReservationConversationAsync(_userTokenService.UserId, domainObject.TripId);
 
                 Message message = new(_idGenerator.CreateId())
                 {
@@ -130,7 +125,7 @@ namespace Carpool.Application.Services
             return await _tripReservationRepository.SearchAsync(predicate);
         }
 
-        public async Task<ServiceResult<bool>> UpdateStatus(TripReservationStatueUpdate tripStatusUpdate, int userId)
+        public async Task<ServiceResult<TripReservation>> UpdateStatus(TripReservationStatueUpdate tripStatusUpdate, int userId)
         {
             if (tripStatusUpdate.ReservationStatus == ReservationStatus.Revoked)
             {
@@ -146,15 +141,10 @@ namespace Carpool.Application.Services
                 ServiceResult<bool>.Error(SystemErrorCodes.CannotUpdateTheSameStatusCode);
             }
 
-            if (tripReservation.DriverId != _userTokenService.UserId)
-            {
-                return ServiceResult<bool>.Error(SystemErrorCodes.TripReservationUnauthorized);
-            }
-
             // TODO: Status verification
             tripReservation.Status = tripStatusUpdate.ReservationStatus;
             await _tripReservationRepository.SaveAsync(tripReservation);
-            return ServiceResult<bool>.Success(true);
+            return ServiceResult<bool>.Success(tripReservation);
         }
 
         private async Task<ServiceResult<bool>> Revoke(int tripReservationId, int userId)
@@ -199,5 +189,8 @@ namespace Carpool.Application.Services
 
             return ServiceResult<bool>.Success(true);
         }
+
+        public async Task<TripReservationViewDto?> GetViewByIdAsync(int id)
+            => await _tripReservationRepository.GetViewByIdAsync(id);
     }
 }

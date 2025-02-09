@@ -4,7 +4,7 @@ using Carpool.Application.Objects;
 using Carpool.Domain.DomainObjects;
 using Carpool.Domain.Dto;
 using Carpool.Domain.Enum;
-using Carpool.Domain.SearchPredicates;
+using Carpool.Domain.Filters;
 using Microsoft.AspNetCore.Mvc;
 using System.Text.RegularExpressions;
 

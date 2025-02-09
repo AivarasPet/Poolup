@@ -1,6 +1,6 @@
 ﻿using Carpool.Application.Objects;
 using Carpool.Domain.DomainObjects;
-using Carpool.Domain.SearchPredicates;
+using Carpool.Domain.Filters;
 
 namespace Carpool.Application.Interfaces
 {

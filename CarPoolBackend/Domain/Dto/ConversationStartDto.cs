@@ -3,6 +3,6 @@
     public class ConversationStartDto
     {
         public int UserId { get; set; }
-        public required SendMessageDto Message { get; set; }
+        public required string Content { get; set; }
     }
 }

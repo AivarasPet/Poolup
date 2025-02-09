@@ -1,6 +1,7 @@
 ﻿using Carpool.Application.Objects;
 using Carpool.Domain.DomainObjects;
-using Carpool.Domain.SearchPredicates;
+using Carpool.Domain.Dto;
+using Carpool.Domain.Filters;
 
 namespace Carpool.Application.Interfaces
 {
@@ -10,7 +11,7 @@ namespace Carpool.Application.Interfaces
             TripReservationFilter predicate
         );
         public Task<ServiceResult<TripReservation>> AddTripReservation(TripReservation domainObject);
-        public Task<ServiceResult<bool>> UpdateStatus(TripReservationStatueUpdate tripStatusUpdate, int userId);
-        public Task<TripReservation?> GetByIdAsync(int id);
+        public Task<ServiceResult<TripReservation>> UpdateStatus(TripReservationStatueUpdate tripStatusUpdate, int userId);
+        public Task<TripReservationViewDto?> GetViewByIdAsync(int id);
     }
 }

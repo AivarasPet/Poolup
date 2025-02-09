@@ -46,7 +46,6 @@
         {
             await Task.Delay(100, stoppingToken);
 
-
             using var consumer = new ConsumerBuilder<Ignore, string>(_config).Build();
             consumer.Subscribe(ExternalEventDestinations.MessagesToInsert);
 
@@ -97,8 +96,11 @@
 
             try
             {
-                await messageRepository.InsertMessagesAsync(messages);
-                messageQueue.ForEach(consumer.Commit);
+                if (messageQueue.Count > 0)
+                {
+                    await messageRepository.InsertMessagesAsync(messages);
+                }
+                consumer.Commit(messageQueue[^1]); // Commit only the last offset in the batch
             }
             catch (Exception ex)
             {
@@ -106,6 +108,7 @@
             }
             finally
             {
+                // TODO: Some retry mechanism is defenitely needed
                 messageQueue.Clear();
             }
         }

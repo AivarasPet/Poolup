@@ -3,7 +3,7 @@ using Carpool.Application.Interfaces.Repositories;
 using Carpool.Application.Objects;
 using Carpool.Domain.DomainObjects;
 using Carpool.Domain.Enum;
-using Carpool.Domain.SearchPredicates;
+using Carpool.Domain.Filters;
 
 namespace Carpool.Application.Services
 {

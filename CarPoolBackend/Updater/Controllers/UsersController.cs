@@ -1,6 +1,6 @@
 ﻿using Carpool.Application.Interfaces;
 using Carpool.Domain.DomainObjects;
-using Carpool.Domain.SearchPredicates;
+using Carpool.Domain.Filters;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Updater.Controllers

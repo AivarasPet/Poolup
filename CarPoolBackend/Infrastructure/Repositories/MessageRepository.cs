@@ -2,7 +2,7 @@
 using Carpool.Application.Interfaces.Repositories;
 using Carpool.Domain.DomainObjects;
 using Carpool.Domain.Dto;
-using Carpool.Domain.SearchPredicates;
+using Carpool.Domain.Filters;
 using Carpool.Infrastructure.Entities;
 using Dapper;
 using Infrastructure.BaseDbContexts;

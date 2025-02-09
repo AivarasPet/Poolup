@@ -1,7 +1,8 @@
 ﻿using Carpool.Application.Interfaces;
 using Carpool.Application.Objects;
 using Carpool.Domain.DomainObjects;
-using Carpool.Domain.SearchPredicates;
+using Carpool.Domain.Dto;
+using Carpool.Domain.Filters;
 using CarPool.Api.DTOs.Trip;
 using CarPool.Api.DTOs.TripReservation;
 using CarPool.Api.Mappers;
@@ -33,8 +34,6 @@ namespace CarPool.Api.Controllers
                 tripReservationSaveDto.Id != null
                     ? new TripReservation(tripReservationSaveDto.Id.Value)
                     {
-                        DestinationCity = tripReservationSaveDto.DestinationCity,
-                        OriginCity = tripReservationSaveDto.OriginCity,
                         Seats = tripReservationSaveDto.Seats,
                     }
                     : new TripReservation(
@@ -42,27 +41,8 @@ namespace CarPool.Api.Controllers
                         tripReservationSaveDto.Seats
                     )
                     {
-                        DestinationCity = tripReservationSaveDto.DestinationCity,
-                        OriginCity = tripReservationSaveDto.OriginCity,
                     };
 
-            tripReservation.WillPickUpUser = tripReservationSaveDto.WillPickUpUser;
-            tripReservation.WillDropOffUser = tripReservationSaveDto.WillDropOffUser;
-            tripReservation.UserOriginAddress = tripReservationSaveDto.UserOrigin.Address;
-            tripReservation.UserOriginLatitude = tripReservationSaveDto.UserOrigin.LatLng.Latitude;
-            tripReservation.UserOriginLongitude = tripReservationSaveDto
-                .UserOrigin
-                .LatLng
-                .Longitude;
-            tripReservation.UserDestinationAddress = tripReservationSaveDto.UserDestination.Address;
-            tripReservation.UserDestinationLatitude = tripReservationSaveDto
-                .UserDestination
-                .LatLng
-                .Latitude;
-            tripReservation.UserDestinationLongitude = tripReservationSaveDto
-                .UserDestination
-                .LatLng
-                .Longitude;
 
             var result = await _tripReservationService.AddTripReservation(tripReservation);
 
@@ -94,18 +74,26 @@ namespace CarPool.Api.Controllers
                 .Select(q => new TripReservationListItemDto()
                 {
                     Id = q.Id,
-                    OriginCity = q.OriginCity,
-                    DestinationCity = q.DestinationCity,
                 })
                 .ToList();
 
             return Ok(list);
         }
 
+        [HttpGet("view/{id}")]
+        public async Task<ActionResult<TripReservationViewDto>> GetViewById(int id)
+        {
+            TripReservationViewDto? tripReservation = await _tripReservationService.GetViewByIdAsync(id);
+            if (tripReservation == null)
+            {
+                return NotFound();
+            }
+
+            return Ok(tripReservation);
+        }
+
         [HttpPost("status-update")]
-        public async Task<IActionResult> UpdateReservationStatus(
-            [FromBody] ReservationStatusUpdateDto reservationStatusUpdateDto
-        )
+        public async Task<IActionResult> UpdateReservationStatus([FromBody] ReservationStatusUpdateDto reservationStatusUpdateDto)
         {
             TripReservationStatueUpdate statusUpdate = new()
             {
@@ -113,9 +101,14 @@ namespace CarPool.Api.Controllers
                 TripReservationId = reservationStatusUpdateDto.Id,
             };
 
-            await _tripReservationService.UpdateStatus(statusUpdate, _userTokenService.UserId);
+            var result = await _tripReservationService.UpdateStatus(statusUpdate, _userTokenService.UserId);
 
-            return Ok();
+            if(!result.IsSuccess)
+            {
+                return BadRequest(ErrorResponseFactory.Get(result.ErrorCode!.Value));
+            }
+
+            return Ok(result.Result);
         }
     }
 }
