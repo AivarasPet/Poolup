@@ -12,12 +12,14 @@ using CarPool.Api.BackgroundServices;
 using CarPool.Api.HostedServices;
 using CarPool.Api.Middleware;
 using CarPool.Api.Options;
+using CarPool.Api.SignalR;
 using Confluent.Kafka;
 using IdGen.DependencyInjection;
 using Infrastructure.BaseDbContexts;
 using Infrastructure.Repositories;
 using InquiryAPI.Middleware;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
@@ -109,6 +111,20 @@ namespace CarPool
                         ValidateIssuer = false,
                         ValidateAudience = false,
                     };
+
+                    options.Events = new JwtBearerEvents
+                    {
+                        OnMessageReceived = context =>
+                        {
+                            // TODO: fix for only websocket requests
+                            var accessToken = context.Request.Query["access_token"];
+                            var path = context.HttpContext.Request.Path;
+
+                            context.Token = accessToken;
+                            
+                            return Task.CompletedTask;
+                        }
+                    };
                 });
 
             builder.Services.AddHttpClient("GoogleMaps");
@@ -127,6 +143,7 @@ namespace CarPool
 
             // Registering Services and Repositories
             #region Services and Repositories
+            builder.Services.AddSingleton<IUserIdProvider, SignalRUserIdProvider>();
             builder.Services.AddSingleton<LocationPredictionQueue>();
             builder.Services.AddSingleton<ConversationParticipantCache>();
             builder.Services.AddScoped<IMapsClient, GoogleMapsClient>();
@@ -162,6 +179,8 @@ namespace CarPool
             builder.Services.AddHostedService<BatchInserter>();
             builder.Services.AddHostedService<MessageInserter>();
 
+            builder.Services.AddSignalR();
+
             var app = builder.Build();
 
             // Development environment setup
@@ -183,6 +202,9 @@ namespace CarPool
             app.UseAuthorization();
             app.UseWebSockets();
             app.UseUserIdMiddleware();
+
+            // Register signal R hub
+            app.MapHub<NotifyHub>("/notify");
 
             // Mapping Controllers
             app.MapControllers();

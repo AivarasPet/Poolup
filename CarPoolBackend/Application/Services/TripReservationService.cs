@@ -144,27 +144,27 @@ namespace Carpool.Application.Services
             // TODO: Status verification
             tripReservation.Status = tripStatusUpdate.ReservationStatus;
             await _tripReservationRepository.SaveAsync(tripReservation);
-            return ServiceResult<bool>.Success(tripReservation);
+            return ServiceResult<TripReservation>.Success(tripReservation);
         }
 
-        private async Task<ServiceResult<bool>> Revoke(int tripReservationId, int userId)
+        private async Task<ServiceResult<TripReservation>> Revoke(int tripReservationId, int userId)
         {
             var tripReservation = await _tripReservationRepository.GetByIdAsync(tripReservationId);
             if (tripReservation == null || tripReservation.UserId != userId)
             {
-                return ServiceResult<bool>.Error(SystemErrorCodes.TripReservationUnauthorized);
+                return ServiceResult<TripReservation>.Error(SystemErrorCodes.TripReservationUnauthorized);
             }
 
 
             if (tripReservation.Status == ReservationStatus.Revoked)
             {
-                ServiceResult<bool>.Error(SystemErrorCodes.CannotUpdateTheSameStatusCode);
+                ServiceResult<TripReservation>.Error(SystemErrorCodes.CannotUpdateTheSameStatusCode);
             }
 
             var trip = await _tripRepository.GetByIdAsync(tripReservation.TripId);
             if(trip == null)
             {
-                return ServiceResult<bool>.Error(SystemErrorCodes.TripNotFound);
+                return ServiceResult<TripReservation>.Error(SystemErrorCodes.TripNotFound);
             }
 
             tripReservation.Status = ReservationStatus.Revoked;
@@ -184,10 +184,10 @@ namespace Carpool.Application.Services
             {
                 // TODO: add logging
                 await _unitOfWork.RollbackTransactionAsync();
-                return ServiceResult<bool>.Error(SystemErrorCodes.FailedToInsertAutoReviewAndRevoke);
+                return ServiceResult<TripReservation>.Error(SystemErrorCodes.FailedToInsertAutoReviewAndRevoke);
             }
 
-            return ServiceResult<bool>.Success(true);
+            return ServiceResult<TripReservation>.Success(tripReservation);
         }
 
         public async Task<TripReservationViewDto?> GetViewByIdAsync(int id)
