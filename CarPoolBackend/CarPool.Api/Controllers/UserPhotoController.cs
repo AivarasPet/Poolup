@@ -5,6 +5,8 @@ using CarPool.Api.Enum;
 using CarPool.Api.Mappers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Swashbuckle.AspNetCore.Annotations;
+using System.Net.Mime;
 using Vonage.Common.Monads;
 
 namespace CarPool.Api.Controllers
@@ -17,6 +19,7 @@ namespace CarPool.Api.Controllers
         private readonly IUserTokenService _userTokenService = userTokenService;
 
         [HttpPost]
+        [ApiExplorerSettings(IgnoreApi = true)]
         public async Task<ActionResult> UploadPhoto([FromForm] IFormFile file)
         {
             const int maxPhotoSize = 512_000; // 500 KB in bytes

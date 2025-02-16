@@ -17,7 +17,7 @@ namespace Carpool.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.2")
+                .HasAnnotation("ProductVersion", "9.0.2")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -342,9 +342,6 @@ namespace Carpool.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("driver_id");
 
-                    b.Property<int?>("DriverId1")
-                        .HasColumnType("integer");
-
                     b.Property<int>("GenderAmenity")
                         .HasColumnType("integer")
                         .HasColumnName("gender_amenity");
@@ -406,8 +403,6 @@ namespace Carpool.Infrastructure.Migrations
 
                     b.HasIndex("DriverId")
                         .HasDatabaseName("ix_trip_driver_id");
-
-                    b.HasIndex("DriverId1");
 
                     b.ToTable("trip");
                 });
@@ -485,16 +480,12 @@ namespace Carpool.Infrastructure.Migrations
                         .HasForeignKey("CarId")
                         .OnDelete(DeleteBehavior.SetNull);
 
-                    b.HasOne("Infrastructure.Entities.UserEntity", null)
+                    b.HasOne("Infrastructure.Entities.UserEntity", "Driver")
                         .WithMany()
                         .HasForeignKey("DriverId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_trip__user_driver_id");
-
-                    b.HasOne("Infrastructure.Entities.UserEntity", "Driver")
-                        .WithMany()
-                        .HasForeignKey("DriverId1");
 
                     b.Navigation("Driver");
                 });

@@ -1,11 +1,10 @@
-﻿using CarPool.Api.DTOs.Trip;
-using Carpool.Application.Interfaces;
+﻿using Carpool.Application.Interfaces;
 using Carpool.Domain.DomainObjects;
+using Carpool.Domain.Dto;
 using Carpool.Domain.Filters;
+using CarPool.Api.DTOs.Trip;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using CarPool.Api.Mappers;
-using Carpool.Domain.Dto;
 
 namespace CarPool.Api.Controllers
 {

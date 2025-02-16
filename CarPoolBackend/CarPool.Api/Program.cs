@@ -23,6 +23,7 @@ using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using Serilog;
 using System.Text;
 using Vonage.Extensions;
 using Vonage.Request;
@@ -68,6 +69,10 @@ namespace CarPool
                     }
                 });
             });
+
+            // Read Serilog settings from configuration
+            builder.Host.UseSerilog((context, config) =>
+                config.ReadFrom.Configuration(context.Configuration));
 
             builder.Services.Configure<VonageOptions>(builder.Configuration.GetSection("Vonage"));
             builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
@@ -189,9 +194,6 @@ namespace CarPool
                 app.UseSwagger();
                 app.UseSwaggerUI();
             }
-
-            // Use Cors if configured
-            app.UseCors(policy => policy.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader());
 
             // Enabling HTTPS Redirection
             app.UseHttpsRedirection();
