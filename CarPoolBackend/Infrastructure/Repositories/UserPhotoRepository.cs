@@ -12,7 +12,7 @@ namespace Carpool.Infrastructure.Repositories
     public class UserPhotoRepository(CarPoolDbContext dbContext, ILogger<UserPhotoRepository> logger) : IUserPhotoRepository
     {
         private readonly CarPoolDbContext _dbContext = dbContext;
-        private readonly ILogger<UserPhotoRepository> _logger;
+        private readonly ILogger<UserPhotoRepository> _logger = logger;
 
         public async Task<List<UserPhoto>> GetUserPhotos(List<int> userIds)
         {

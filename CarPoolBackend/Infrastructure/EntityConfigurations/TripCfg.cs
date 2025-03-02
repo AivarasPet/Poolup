@@ -14,13 +14,6 @@ namespace Carpool.Infrastructure.EntityConfigurations
                 builder.HasKey(t => t.Id);
 
                 // Properties
-                builder.Property(t => t.OriginCity).IsRequired().HasMaxLength(100);
-
-                builder.Property(t => t.DestinationCity).IsRequired().HasMaxLength(100);
-
-                builder.Property(t => t.OriginAddress).HasMaxLength(255);
-
-                builder.Property(t => t.DestinationAddress).HasMaxLength(255);
 
                 builder.Property(t => t.Description).HasMaxLength(500);
 

@@ -29,32 +29,23 @@ namespace CarPool.Api.Controllers
                 tripSaveDto.Id != null
                     ? new Trip(tripSaveDto.Id.Value)
                     {
-                        DestinationCity = tripSaveDto.DestinationCity,
-                        OriginCity = tripSaveDto.OriginCity,
+                        DestinationLocationId = tripSaveDto.DestinationLocationId,
+                        DepartureLocationId = tripSaveDto.DepartureLocationId,
                     }
                     : new Trip(tripSaveDto.CarId, tripSaveDto.DriverId)
                     {
-                        DestinationCity = tripSaveDto.DestinationCity,
-                        OriginCity = tripSaveDto.OriginCity,
+                        DestinationLocationId = tripSaveDto.DestinationLocationId,
+                        DepartureLocationId = tripSaveDto.DepartureLocationId,
                     };
 
             trip.DepartureDate = tripSaveDto.DepartureDate;
-            trip.DestinationCity = tripSaveDto.DestinationCity;
-            trip.DestinationAddress = tripSaveDto.DestinationLocation.Address;
-            trip.DestinationLatitude = tripSaveDto.DestinationLocation.LatLng.Latitude;
-            trip.DestinationLongitude = tripSaveDto.DestinationLocation.LatLng.Longitude;
             trip.CreationDate = tripSaveDto.CreationDate;
             trip.BaggageAllowed = tripSaveDto.BaggageAllowed;
             trip.CarId = tripSaveDto.CarId;
             trip.ConversationsAllowed = tripSaveDto.ConversationsAllowed;
             trip.GenderAmenity = tripSaveDto.GenderAmenity;
             trip.IsMusicPlayed = tripSaveDto.IsMusicPlayed;
-            trip.OriginAddress = tripSaveDto.OriginLocation.Address;
-            trip.OriginCity = tripSaveDto.OriginCity;
-            trip.OriginLatitude = tripSaveDto.OriginLocation.LatLng.Latitude;
-            trip.OriginLongitude = tripSaveDto.DestinationLocation.LatLng.Longitude;
             trip.PetsAllowed = tripSaveDto.PetsAllowed;
-            trip.PickupRadiusInMeters = tripSaveDto.PickupRadiusInMeters;
             trip.Price = tripSaveDto.Price;
             trip.SmokingAllowed = tripSaveDto.SmokingAllowed;
             trip.Status = tripSaveDto.Status;
@@ -93,32 +84,13 @@ namespace CarPool.Api.Controllers
                 Id = tripDomainObject.Id,
                 CreationDate = tripDomainObject.CreationDate,
                 DriverId = tripDomainObject.DriverId,
-                OriginCity = tripDomainObject.OriginCity,
-                DestinationCity = tripDomainObject.DestinationCity,
-                OriginLocation = new DTOs.AppLocationDataDto()
-                {
-                    Address = tripDomainObject.OriginAddress,
-                    LatLng = new LatLngDto()
-                    {
-                        Latitude = tripDomainObject.OriginLatitude,
-                        Longitude = tripDomainObject.OriginLongitude
-                    }
-                },
-                DestinationLocation = new DTOs.AppLocationDataDto()
-                {
-                    Address = tripDomainObject.DestinationAddress,
-                    LatLng = new LatLngDto()
-                    {
-                        Latitude = tripDomainObject.DestinationLatitude,
-                        Longitude = tripDomainObject.DestinationLongitude
-                    }
-                },
+                DepartureLocationId = tripDomainObject.DepartureLocationId,
+                DestinationLocationId = tripDomainObject.DestinationLocationId,
                 DepartureDate = tripDomainObject.DepartureDate,
                 Price = tripDomainObject.Price,
                 CarId = tripDomainObject.CarId!.Value,
                 TotalSeats = tripDomainObject.TotalSeats,
                 TakenSeats = tripDomainObject.TakenSeats,
-                PickupRadiusInMeters = tripDomainObject.PickupRadiusInMeters,
                 Description = tripDomainObject.Description,
                 Status = tripDomainObject.Status,
                 GenderAmenity = tripDomainObject.GenderAmenity,

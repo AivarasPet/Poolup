@@ -138,6 +138,36 @@ namespace Carpool.Infrastructure.Migrations
                     b.ToTable("conversation_participant");
                 });
 
+            modelBuilder.Entity("Carpool.Infrastructure.Entities.LocationEntity", b =>
+                {
+                    b.Property<short>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("smallint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<short>("Id"));
+
+                    b.Property<string>("FriendlyName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .IsUnicode(false)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("friendly_name");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .IsUnicode(true)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FriendlyName");
+
+                    b.ToTable("location");
+                });
+
             modelBuilder.Entity("Carpool.Infrastructure.Entities.MessageEntity", b =>
                 {
                     b.Property<long>("Id")
@@ -314,29 +344,18 @@ namespace Carpool.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("departure_date");
 
+                    b.Property<short>("DepartureLocationId")
+                        .HasColumnType("smallint")
+                        .HasColumnName("departure_location_id");
+
                     b.Property<string>("Description")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)")
                         .HasColumnName("description");
 
-                    b.Property<string>("DestinationAddress")
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
-                        .HasColumnName("destination_address");
-
-                    b.Property<string>("DestinationCity")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
-                        .HasColumnName("destination_city");
-
-                    b.Property<double>("DestinationLatitude")
-                        .HasColumnType("double precision")
-                        .HasColumnName("destination_latitude");
-
-                    b.Property<double>("DestinationLongitude")
-                        .HasColumnType("double precision")
-                        .HasColumnName("destination_longitude");
+                    b.Property<short>("DestinationLocationId")
+                        .HasColumnType("smallint")
+                        .HasColumnName("destination_location_id");
 
                     b.Property<int>("DriverId")
                         .HasColumnType("integer")
@@ -350,32 +369,9 @@ namespace Carpool.Infrastructure.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_music_played");
 
-                    b.Property<string>("OriginAddress")
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
-                        .HasColumnName("origin_address");
-
-                    b.Property<string>("OriginCity")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
-                        .HasColumnName("origin_city");
-
-                    b.Property<double>("OriginLatitude")
-                        .HasColumnType("double precision")
-                        .HasColumnName("origin_latitude");
-
-                    b.Property<double>("OriginLongitude")
-                        .HasColumnType("double precision")
-                        .HasColumnName("origin_longitude");
-
                     b.Property<bool>("PetsAllowed")
                         .HasColumnType("boolean")
                         .HasColumnName("pets_allowed");
-
-                    b.Property<int>("PickupRadiusInMeters")
-                        .HasColumnType("integer")
-                        .HasColumnName("pickup_radius_in_meters");
 
                     b.Property<double>("Price")
                         .HasColumnType("double precision")
@@ -400,6 +396,12 @@ namespace Carpool.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CarId");
+
+                    b.HasIndex("DepartureLocationId")
+                        .HasDatabaseName("ix_trip_departure_location_id");
+
+                    b.HasIndex("DestinationLocationId")
+                        .HasDatabaseName("ix_trip_destination_location_id");
 
                     b.HasIndex("DriverId")
                         .HasDatabaseName("ix_trip_driver_id");
@@ -480,12 +482,30 @@ namespace Carpool.Infrastructure.Migrations
                         .HasForeignKey("CarId")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("Carpool.Infrastructure.Entities.LocationEntity", "DepartureLocation")
+                        .WithMany()
+                        .HasForeignKey("DepartureLocationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_trip_location_departure_location_id");
+
+                    b.HasOne("Carpool.Infrastructure.Entities.LocationEntity", "DestinationLocation")
+                        .WithMany()
+                        .HasForeignKey("DestinationLocationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_trip_location_destination_location_id");
+
                     b.HasOne("Infrastructure.Entities.UserEntity", "Driver")
                         .WithMany()
                         .HasForeignKey("DriverId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_trip__user_driver_id");
+
+                    b.Navigation("DepartureLocation");
+
+                    b.Navigation("DestinationLocation");
 
                     b.Navigation("Driver");
                 });

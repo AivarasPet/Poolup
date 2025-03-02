@@ -1,4 +1,6 @@
 ﻿using Carpool.Domain.Enum;
+using Carpool.Infrastructure.Entities;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Infrastructure.Entities
 {
@@ -7,20 +9,17 @@ namespace Infrastructure.Entities
         public int Id { get; set; }
         public int DriverId { get; set; }
         public DateTime CreationDate { get; set; }
-        public required string OriginCity { get; set; }
-        public required string DestinationCity { get; set; }
-        public string? OriginAddress { get; set; }
-        public double OriginLatitude { get; set; }
-        public double OriginLongitude { get; set; }
-        public string? DestinationAddress { get; set; }
-        public double DestinationLatitude { get; set; }
-        public double DestinationLongitude { get; set; }
+        public short DepartureLocationId { get; set; }
+        [ForeignKey("DepartureLocationId")]
+        public LocationEntity? DepartureLocation { get; set; }
+        public short DestinationLocationId { get; set; }
+        [ForeignKey("DestinationLocationId")]
+        public LocationEntity? DestinationLocation { get; set; }
         public DateTime DepartureDate { get; set; }
         public double Price { get; set; }
         public int? CarId { get; set; }
         public int TotalSeats { get; set; }
         public int TakenSeats { get; set; }
-        public int PickupRadiusInMeters { get; set; }
         public string? Description { get; set; }
         public TripStatus Status { get; set; }
 

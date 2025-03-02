@@ -6,6 +6,7 @@ using Infrastructure.BaseDbContexts;
 using Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Updater.Configuration;
+using Updater.Seed;
 
 namespace Updater
 {
@@ -28,6 +29,7 @@ namespace Updater
 
             builder.Services.AddScoped<IUserRepository, UserRepository>();
             builder.Services.AddScoped<IUserService, UserService>();
+            builder.Services.AddScoped<Seeder>();
 
             var key = Encoding.ASCII.GetBytes(config.JwtSecretKey);
 
@@ -40,8 +42,6 @@ namespace Updater
             }
 
             app.UseHttpsRedirection();
-
-            app.UseAuthorization();
 
             app.MapControllers();
 

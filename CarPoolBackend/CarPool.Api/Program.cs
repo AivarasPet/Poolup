@@ -142,6 +142,8 @@ namespace CarPool
             builder.Services.AddScoped<IMapsApiResponseCacheService, GoogleMapsResponseCacheService>();
             builder.Services.AddScoped<MapsApiPredictionCacheLoadHandler>();
             builder.Services.AddScoped<ConversationParticipantCacheLoadHandler>();
+            builder.Services.AddScoped<ILocationRepository, LocationRepository>();
+            builder.Services.AddScoped<ILocationService, LocationService>();
             builder.Services.AddScoped<ILocationPredictionInsertHandler, LocationPredictionInsertHandler>();
             builder.Services.AddScoped<ILocationPredictionRepository, LocationPredictionRepository>();
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();

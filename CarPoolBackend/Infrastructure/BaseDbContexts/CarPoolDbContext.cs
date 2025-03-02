@@ -22,6 +22,7 @@ namespace Infrastructure.BaseDbContexts
         public DbSet<MessageEntity> Message { get; set; }
         public DbSet<UserReviewEntity> UserReview { get; set; }
         public DbSet<LocationPrediction> LocationPrediction { get; set; }
+        public DbSet<LocationEntity> Location { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -39,6 +40,7 @@ namespace Infrastructure.BaseDbContexts
             modelBuilder.ApplyConfiguration(new ConversationParticipantCfg());
             modelBuilder.ApplyConfiguration(new MessageCfg());
             modelBuilder.ApplyConfiguration(new UserReviewCfg());
+            modelBuilder.ApplyConfiguration(new LocationCfg());
         }
     }
 }

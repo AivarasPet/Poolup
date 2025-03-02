@@ -9,13 +9,10 @@ namespace Carpool.Infrastructure.Factories
         {
             return new Trip(entity.Id, entity.CreationDate)
             {
-                DestinationCity = entity.DestinationCity,
-                OriginCity = entity.OriginCity,
+                DestinationLocationId = entity.DestinationLocationId,
+                DepartureLocationId = entity.DepartureLocationId,
                 DepartureDate = entity.DepartureDate,
                 Description = entity.Description,
-                DestinationAddress = entity.DestinationAddress,
-                DestinationLatitude = entity.DestinationLatitude,
-                DestinationLongitude = entity.DestinationLongitude,
                 DriverId = entity.DriverId,
                 CreationDate = entity.CreationDate,
                 CarId = entity.CarId,
@@ -23,11 +20,7 @@ namespace Carpool.Infrastructure.Factories
                 ConversationsAllowed = entity.ConversationsAllowed,
                 GenderAmenity = entity.GenderAmenity,
                 IsMusicPlayed = entity.IsMusicPlayed,
-                OriginAddress = entity.OriginAddress,
-                OriginLatitude = entity.OriginLatitude,
-                OriginLongitude = entity.OriginLongitude,
                 PetsAllowed = entity.PetsAllowed,
-                PickupRadiusInMeters = entity.PickupRadiusInMeters,
                 Price = entity.Price,
                 SmokingAllowed = entity.SmokingAllowed,
                 Status = entity.Status,

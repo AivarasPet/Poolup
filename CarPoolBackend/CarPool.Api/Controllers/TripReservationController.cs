@@ -39,9 +39,7 @@ namespace CarPool.Api.Controllers
                     : new TripReservation(
                         tripReservationSaveDto.TripId,
                         tripReservationSaveDto.Seats
-                    )
-                    {
-                    };
+                    );
 
 
             var result = await _tripReservationService.AddTripReservation(tripReservation);
