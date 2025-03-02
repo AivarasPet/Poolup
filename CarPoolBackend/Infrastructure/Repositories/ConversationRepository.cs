@@ -65,7 +65,55 @@ namespace Carpool.Infrastructure.Repositories
             return paginatedConversations;
         }
 
-        public async Task<int> GetOrCreateTripReservationConversationAsync(int userId, int tripId)
+        public async Task<int> GetOrCreateConversationAsync(int userId, int recipientId)
+        {
+            // Check if a conversation already exists involving both the user and driver
+            int existingConversation = await _context.ConversationParticipant
+                .Where(cp => cp.UserId == userId)
+                .Join(_context.ConversationParticipant,
+                      userParticipant => userParticipant.ConversationId,
+                      driverParticipant => driverParticipant.ConversationId,
+                      (userParticipant, driverParticipant) => new { userParticipant, driverParticipant })
+                .Where(joined => joined.driverParticipant.UserId == recipientId)
+                .Select(joined => joined.userParticipant.ConversationId)
+                .FirstOrDefaultAsync();
+
+            // If a conversation exists, return its details
+            if (existingConversation != default)
+            {
+                return existingConversation;
+            }
+
+            // If no conversation exists, create a new one
+            var newConversation = new ConversationEntity();
+            _context.Conversation.Add(newConversation);
+            await _context.SaveChangesAsync();
+
+            // Add participants to the new conversation
+            var participants = new List<ConversationParticipantEntity>
+            {
+                new ConversationParticipantEntity
+                {
+                    ConversationId = newConversation.Id,
+                    UserId = userId,
+                    LastReadMessageId = 0
+                },
+                new ConversationParticipantEntity
+                {
+                    ConversationId = newConversation.Id,
+                    UserId = recipientId,
+                    LastReadMessageId = 0
+                }
+            };
+
+            _context.ConversationParticipant.AddRange(participants);
+            await _context.SaveChangesAsync();
+
+            // Return the new conversation details
+            return newConversation.Id;
+        }
+        
+        public async Task<int> GetOrCreateConversationForTripReservationAsync(int userId, int tripId)
         {
             int driverId = await _context.Trip
                 .Where(t => t.Id == tripId)

@@ -1,8 +1,10 @@
 ﻿namespace CarPool.Api.BackgroundServices
 {
     using Carpool.Application.Interfaces.Repositories;
+    using Carpool.Application.Interfaces.Services;
     using Carpool.Application.Objects;
     using Carpool.Domain.DomainObjects;
+    using Carpool.Domain.Enum;
     using Confluent.Kafka;
     using global::CarPool.Api.Options;
     using Microsoft.Extensions.DependencyInjection;
@@ -100,6 +102,12 @@
                 {
                     await messageRepository.InsertMessagesAsync(messages);
                 }
+
+                var externalEventProducer = scope.ServiceProvider.GetRequiredService<IExternalEventProducer<Message>>();
+
+                foreach(var message in messages)
+                    await externalEventProducer.ProduceEventAsync(ExternalEvent.MessageNotification, message);
+
                 consumer.Commit(messageQueue[^1]); // Commit only the last offset in the batch
             }
             catch (Exception ex)

@@ -5,12 +5,14 @@ using Carpool.Domain.Enum;
 using Carpool.Infrastructure.Entities;
 using Infrastructure.BaseDbContexts;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace Carpool.Infrastructure.Repositories
 {
-    public class UserPhotoRepository(CarPoolDbContext dbContext) : IUserPhotoRepository
+    public class UserPhotoRepository(CarPoolDbContext dbContext, ILogger<UserPhotoRepository> logger) : IUserPhotoRepository
     {
         private readonly CarPoolDbContext _dbContext = dbContext;
+        private readonly ILogger<UserPhotoRepository> _logger;
 
         public async Task<List<UserPhoto>> GetUserPhotos(List<int> userIds)
         {
@@ -54,9 +56,9 @@ namespace Carpool.Infrastructure.Repositories
 
                 return ServiceResult<bool>.Success(true);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                // TODO: logging
+                _logger.LogError(ex, "Error occured when uploading photo");
                 return ServiceResult<bool>.Error(SystemErrorCodes.UnexpectedError);
             }
         }

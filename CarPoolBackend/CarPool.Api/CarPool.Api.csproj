@@ -32,4 +32,8 @@
     <ProjectReference Include="..\Application\Carpool.Application.csproj" />
     <ProjectReference Include="..\Infrastructure\Carpool.Infrastructure.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="DTOs\Message\" />
+  </ItemGroup>
 </Project>

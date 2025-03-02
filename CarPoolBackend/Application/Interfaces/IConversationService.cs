@@ -9,6 +9,6 @@ namespace Carpool.Application.Interfaces
             ConversationFilter conversationSearchPredicate
         );
 
-        public Task<int> GetOrCreateTripReservationConversationAsync(int userId, int driverId);
+        public Task<int> GetOrCreateConversationAsync(int userId, int driverId);
     }
 }

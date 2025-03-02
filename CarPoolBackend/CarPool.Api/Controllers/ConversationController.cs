@@ -48,7 +48,7 @@ namespace CarPool.Api.Controllers
         [HttpPost]
         public async Task<ActionResult> StartConversation(ConversationStartDto conversationStartDto)
         {
-            int conversationId = await _conversationService.GetOrCreateTripReservationConversationAsync(conversationStartDto.UserId, _userTokenService.UserId);
+            int conversationId = await _conversationService.GetOrCreateConversationAsync(conversationStartDto.UserId, _userTokenService.UserId);
 
             Message message = new(_idGenerator.CreateId())
             {
@@ -59,7 +59,7 @@ namespace CarPool.Api.Controllers
                 Timestamp = DateTime.UtcNow,
             };
 
-            await _externalEventProducer.ProduceEventAsync(ExternalEvent.TripReservationNotification, message);
+            await _externalEventProducer.ProduceEventAsync(ExternalEvent.UserMessage, message);
 
             return Ok(MessageDto.FromDomain(message));
         }

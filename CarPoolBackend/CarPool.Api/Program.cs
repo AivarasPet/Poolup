@@ -116,20 +116,6 @@ namespace CarPool
                         ValidateIssuer = false,
                         ValidateAudience = false,
                     };
-
-                    options.Events = new JwtBearerEvents
-                    {
-                        OnMessageReceived = context =>
-                        {
-                            // TODO: fix for only websocket requests
-                            var accessToken = context.Request.Query["access_token"];
-                            var path = context.HttpContext.Request.Path;
-
-                            context.Token = accessToken;
-                            
-                            return Task.CompletedTask;
-                        }
-                    };
                 });
 
             builder.Services.AddHttpClient("GoogleMaps");
@@ -151,6 +137,7 @@ namespace CarPool
             builder.Services.AddSingleton<IUserIdProvider, SignalRUserIdProvider>();
             builder.Services.AddSingleton<LocationPredictionQueue>();
             builder.Services.AddSingleton<ConversationParticipantCache>();
+            builder.Services.AddScoped<IBigIntIdGenerator, BigIntIdGenerator>();
             builder.Services.AddScoped<IMapsClient, GoogleMapsClient>();
             builder.Services.AddScoped<IMapsApiResponseCacheService, GoogleMapsResponseCacheService>();
             builder.Services.AddScoped<MapsApiPredictionCacheLoadHandler>();
@@ -183,6 +170,7 @@ namespace CarPool
             builder.Services.AddHostedService<CacheLoader>();
             builder.Services.AddHostedService<BatchInserter>();
             builder.Services.AddHostedService<MessageInserter>();
+            builder.Services.AddHostedService<MessageNotificationSender>();
 
             builder.Services.AddSignalR();
 

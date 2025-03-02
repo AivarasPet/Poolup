@@ -5,5 +5,6 @@
         None = 0,
         TripReservationNotification = 1,
         UserMessage = 2,
+        MessageNotification = 3,
     }
 }

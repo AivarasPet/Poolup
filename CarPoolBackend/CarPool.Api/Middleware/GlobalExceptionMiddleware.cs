@@ -3,10 +3,12 @@
     public class GlobalExceptionMiddleware
     {
         private readonly RequestDelegate _next;
+        private readonly ILogger<GlobalExceptionMiddleware> _logger;
 
-        public GlobalExceptionMiddleware(RequestDelegate next)
+        public GlobalExceptionMiddleware(RequestDelegate next, ILogger<GlobalExceptionMiddleware> logger)
         {
             _next = next;
+            _logger = logger;
         }
 
         public async Task InvokeAsync(HttpContext context)
@@ -15,14 +17,13 @@
             {
                 await _next(context);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                // TODO: do logging
+                _logger.LogError(ex, "An unhandled exception occurred.");
 
                 context.Response.StatusCode = 500;
                 context.Response.ContentType = "application/json";
 
-                // Return a generic error message in the response body
                 var errorResponse = new
                 {
                     Message = "An unexpected error occurred. Please try again later."

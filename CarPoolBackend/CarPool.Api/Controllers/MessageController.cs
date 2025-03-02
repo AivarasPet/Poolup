@@ -20,20 +20,20 @@ namespace CarPool.Api.Controllers
         private readonly ConversationParticipantCache _conversationParticipantCache;
         private readonly IUserTokenService _userTokenService;
         private readonly IExternalEventProducer<Message> _externalEventProducer;
-        private readonly IdGenerator _idGenerator; // TODO: Move to infrastructure
+        private readonly IBigIntIdGenerator _bigintIdGenerator;
 
         public MessageController(
             IMessageService messageService,
             IUserTokenService userTokenService,
-            IdGenerator idGenerator,
             IExternalEventProducer<Message> externalEventProducer,
-            ConversationParticipantCache conversationParticipantCache)
+            ConversationParticipantCache conversationParticipantCache,
+            IBigIntIdGenerator bigintIdGenerator)
         {
             _messageService = messageService;
             _userTokenService = userTokenService;
-            _idGenerator = idGenerator;
             _externalEventProducer = externalEventProducer;
             _conversationParticipantCache = conversationParticipantCache;
+            _bigintIdGenerator = bigintIdGenerator;
         }
 
         [HttpPost]
@@ -51,7 +51,7 @@ namespace CarPool.Api.Controllers
                 return Unauthorized();
             }
 
-            Message message = new(_idGenerator.CreateId())
+            Message message = new(_bigintIdGenerator.CreateId())
             {
                 ConversationId = sendMessageDto.ConversationId,
                 Content = sendMessageDto.Content,

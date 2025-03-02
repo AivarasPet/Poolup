@@ -22,7 +22,7 @@ namespace Carpool.Application.Services
         private readonly IUnitOfWork _unitOfWork;
         private readonly IExternalEventProducer<Message> _externalEventProducer;
         private readonly ILogger<TripReservationService> _logger;
-        private readonly IdGenerator _idGenerator; // TODO: Probably should be in Infrastructure for clean architecture
+        private readonly IBigIntIdGenerator _bigIntIdGenerator;
         private const int _minutesBeforeRevokeIsDisallowed = 10;
 
         public TripReservationService(
@@ -31,20 +31,20 @@ namespace Carpool.Application.Services
             IUserTokenService userTokenService,
             IConversationRepository conversationRepository,
             IExternalEventProducer<Message> externalEventProducer,
-            IdGenerator idGenerator,
             IUnitOfWork unitOfWork,
             IUserReviewRepository userReviewRepository,
-            ILogger<TripReservationService> logger)
+            ILogger<TripReservationService> logger,
+            IBigIntIdGenerator bigIntIdGenerator)
         {
             _tripReservationRepository = tripReservationRepository;
             _tripRepository = tripRepository;
             _userTokenService = userTokenService;
             _conversationRepository = conversationRepository;
             _externalEventProducer = externalEventProducer;
-            _idGenerator = idGenerator;
             _unitOfWork = unitOfWork;
             _userReviewRepository = userReviewRepository;
             _logger = logger;
+            _bigIntIdGenerator = bigIntIdGenerator;
         }
 
         public async Task<ServiceResult<TripReservation>> AddTripReservation(TripReservation domainObject)
@@ -93,9 +93,9 @@ namespace Carpool.Application.Services
             {
                 domainObject = await _tripReservationRepository.SaveAsync(domainObject);
 
-                int conversationId = await _conversationRepository.GetOrCreateTripReservationConversationAsync(_userTokenService.UserId, domainObject.TripId);
+                int conversationId = await _conversationRepository.GetOrCreateConversationForTripReservationAsync(_userTokenService.UserId, domainObject.TripId);
 
-                Message message = new(_idGenerator.CreateId())
+                Message message = new(_bigIntIdGenerator.CreateId())
                 {
                     ConversationId = conversationId,
                     Content = "",
@@ -180,9 +180,9 @@ namespace Carpool.Application.Services
                 await _tripReservationRepository.SaveAsync(tripReservation);
                 await _unitOfWork.CommitTransactionAsync();
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                // TODO: add logging
+                _logger.LogError(ex, "Error occured when revoking reservation");
                 await _unitOfWork.RollbackTransactionAsync();
                 return ServiceResult<TripReservation>.Error(SystemErrorCodes.FailedToInsertAutoReviewAndRevoke);
             }

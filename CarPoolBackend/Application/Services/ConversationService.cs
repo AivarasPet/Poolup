@@ -17,7 +17,7 @@ namespace Carpool.Application.Services
         public async Task<List<ConversationListItemDto>> GetConversations(ConversationFilter conversationSearchPredicate)
             => await _conversationRepository.GetConversationsAsync(conversationSearchPredicate);
 
-        public async Task<int> GetOrCreateTripReservationConversationAsync(int userId, int driverId)
-            => await _conversationRepository.GetOrCreateTripReservationConversationAsync(userId, driverId);
+        public async Task<int> GetOrCreateConversationAsync(int userId, int driverId)
+            => await _conversationRepository.GetOrCreateConversationAsync(userId, driverId);
     }
 }
