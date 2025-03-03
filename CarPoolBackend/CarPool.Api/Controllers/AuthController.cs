@@ -65,7 +65,14 @@ namespace CarPool.Api.Controllers
                     isUserValid.Item2!.Id.ToString(),
                     _jwtOptions.JwtSecretKey
                 );
-                return Ok(token);
+                return Ok(
+                    new
+                    {
+                        userId = isUserValid.Item2.Id,
+                        fullName = isUserValid.Item2.Username,
+                        token,
+                    }
+                );
             }
 
             return Unauthorized();
