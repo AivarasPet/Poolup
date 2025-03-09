@@ -44,7 +44,7 @@ namespace Carpool.Infrastructure.Repositories
             return result;
         }
 
-        public async Task<UserReviewDto> GetUserReview(int userId)
+        public async Task<UserRatingDto> GetUserRating(int userId)
         {
             var averageRating =
                 await _dbContext
@@ -53,11 +53,7 @@ namespace Carpool.Infrastructure.Repositories
 
             var totalRatingCount = await _dbContext.UserReview.CountAsync(q => q.UserId == userId);
 
-            return new UserReviewDto
-            {
-                AverageRating = averageRating,
-                TotalRatingCount = totalRatingCount,
-            };
+            return new UserRatingDto { Average = averageRating, Count = totalRatingCount };
         }
 
         public async Task<ServiceResult<UserReview>> SaveAsync(UserReview domainObject)

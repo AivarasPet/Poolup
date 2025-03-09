@@ -7,7 +7,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Carpool.Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialCreate : Migration
+    public partial class UserEntityMigration4 : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -40,6 +40,35 @@ namespace Carpool.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "location",
+                columns: table => new
+                {
+                    id = table.Column<short>(type: "smallint", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    name = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    friendly_name = table.Column<string>(type: "character varying(50)", unicode: false, maxLength: 50, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_location", x => x.id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "location_prediction",
+                columns: table => new
+                {
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    key = table.Column<string>(type: "text", nullable: false),
+                    prediction = table.Column<string>(type: "text", nullable: false),
+                    last_update = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_location_prediction", x => x.id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "message",
                 columns: table => new
                 {
@@ -56,42 +85,13 @@ namespace Carpool.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "trip_reservation",
-                columns: table => new
-                {
-                    id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    trip_id = table.Column<int>(type: "integer", nullable: false),
-                    driver_id = table.Column<int>(type: "integer", nullable: false),
-                    user_id = table.Column<int>(type: "integer", nullable: false),
-                    seats = table.Column<int>(type: "integer", nullable: false),
-                    reservation_date = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    status = table.Column<byte>(type: "smallint", nullable: false),
-                    origin_city = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
-                    destination_city = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
-                    will_pick_up_user = table.Column<bool>(type: "boolean", nullable: false, defaultValue: false),
-                    will_drop_off_user = table.Column<bool>(type: "boolean", nullable: false, defaultValue: false),
-                    user_origin_address = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
-                    user_origin_latitude = table.Column<double>(type: "double precision", nullable: false),
-                    user_origin_longitude = table.Column<double>(type: "double precision", nullable: false),
-                    user_destination_address = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
-                    user_destination_latitude = table.Column<double>(type: "double precision", nullable: false),
-                    user_destination_longitude = table.Column<double>(type: "double precision", nullable: false),
-                    message_id = table.Column<long>(type: "bigint", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_trip_reservation", x => x.id);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "user",
                 columns: table => new
                 {
                     id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    username = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
-                    password = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false)
+                    phone_number = table.Column<string>(type: "character varying(20)", unicode: false, maxLength: 20, nullable: true),
+                    email = table.Column<string>(type: "character varying(320)", unicode: false, maxLength: 320, nullable: true)
                 },
                 constraints: table =>
                 {
@@ -143,6 +143,27 @@ namespace Carpool.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "user_info",
+                columns: table => new
+                {
+                    user_id = table.Column<int>(type: "integer", nullable: false),
+                    first_name = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    last_name = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    profile_url = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: true),
+                    birth_date = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_user_info", x => x.user_id);
+                    table.ForeignKey(
+                        name: "fk_user_info_user_user_id",
+                        column: x => x.user_id,
+                        principalTable: "user",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "trip",
                 columns: table => new
                 {
@@ -150,20 +171,13 @@ namespace Carpool.Infrastructure.Migrations
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     driver_id = table.Column<int>(type: "integer", nullable: false),
                     creation_date = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    origin_city = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
-                    destination_city = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
-                    origin_address = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: true),
-                    origin_latitude = table.Column<double>(type: "double precision", nullable: false),
-                    origin_longitude = table.Column<double>(type: "double precision", nullable: false),
-                    destination_address = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: true),
-                    destination_latitude = table.Column<double>(type: "double precision", nullable: false),
-                    destination_longitude = table.Column<double>(type: "double precision", nullable: false),
+                    departure_location_id = table.Column<short>(type: "smallint", nullable: false),
+                    destination_location_id = table.Column<short>(type: "smallint", nullable: false),
                     departure_date = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     price = table.Column<double>(type: "double precision", nullable: false),
                     car_id = table.Column<int>(type: "integer", nullable: true),
                     total_seats = table.Column<int>(type: "integer", nullable: false),
                     taken_seats = table.Column<int>(type: "integer", nullable: false),
-                    pickup_radius_in_meters = table.Column<int>(type: "integer", nullable: false),
                     description = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
                     status = table.Column<byte>(type: "smallint", nullable: false),
                     gender_amenity = table.Column<int>(type: "integer", nullable: false),
@@ -183,11 +197,66 @@ namespace Carpool.Infrastructure.Migrations
                         principalColumn: "id",
                         onDelete: ReferentialAction.SetNull);
                     table.ForeignKey(
-                        name: "FK_trip_user_driver_id",
+                        name: "fk_trip__user_driver_id",
                         column: x => x.driver_id,
                         principalTable: "user",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "fk_trip_location_departure_location_id",
+                        column: x => x.departure_location_id,
+                        principalTable: "location",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_trip_location_destination_location_id",
+                        column: x => x.destination_location_id,
+                        principalTable: "location",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "user_photo",
+                columns: table => new
+                {
+                    user_id = table.Column<int>(type: "integer", nullable: false),
+                    photo = table.Column<byte[]>(type: "bytea", nullable: false),
+                    upload_date = table.Column<DateTime>(type: "timestamp with time zone", nullable: false, defaultValueSql: "NOW()")
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_user_photo", x => x.user_id);
+                    table.ForeignKey(
+                        name: "fk_user_info_user_photo_user_photo_temp_id",
+                        column: x => x.user_id,
+                        principalTable: "user_info",
+                        principalColumn: "user_id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "trip_reservation",
+                columns: table => new
+                {
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    trip_id = table.Column<int>(type: "integer", nullable: false),
+                    user_id = table.Column<int>(type: "integer", nullable: false),
+                    seats = table.Column<int>(type: "integer", nullable: false),
+                    reservation_date = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    status = table.Column<byte>(type: "smallint", nullable: false),
+                    message_id = table.Column<long>(type: "bigint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_trip_reservation", x => x.id);
+                    table.ForeignKey(
+                        name: "fk_trip_reservation__trip_trip_id",
+                        column: x => x.trip_id,
+                        principalTable: "trip",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateIndex(
@@ -196,14 +265,34 @@ namespace Carpool.Infrastructure.Migrations
                 column: "user_id");
 
             migrationBuilder.CreateIndex(
+                name: "IX_location_friendly_name",
+                table: "location",
+                column: "friendly_name");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_trip_car_id",
                 table: "trip",
                 column: "car_id");
 
             migrationBuilder.CreateIndex(
-                name: "IX_trip_driver_id",
+                name: "ix_trip_departure_location_id",
+                table: "trip",
+                column: "departure_location_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_trip_destination_location_id",
+                table: "trip",
+                column: "destination_location_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_trip_driver_id",
                 table: "trip",
                 column: "driver_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_trip_reservation_trip_id",
+                table: "trip_reservation",
+                column: "trip_id");
 
             migrationBuilder.CreateIndex(
                 name: "ix_user_reviews_user_id",
@@ -221,19 +310,31 @@ namespace Carpool.Infrastructure.Migrations
                 name: "conversation_participant");
 
             migrationBuilder.DropTable(
-                name: "message");
+                name: "location_prediction");
 
             migrationBuilder.DropTable(
-                name: "trip");
+                name: "message");
 
             migrationBuilder.DropTable(
                 name: "trip_reservation");
 
             migrationBuilder.DropTable(
+                name: "user_photo");
+
+            migrationBuilder.DropTable(
                 name: "user_review");
 
             migrationBuilder.DropTable(
+                name: "trip");
+
+            migrationBuilder.DropTable(
+                name: "user_info");
+
+            migrationBuilder.DropTable(
                 name: "car");
+
+            migrationBuilder.DropTable(
+                name: "location");
 
             migrationBuilder.DropTable(
                 name: "user");

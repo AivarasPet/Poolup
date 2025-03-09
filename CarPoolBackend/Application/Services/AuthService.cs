@@ -105,11 +105,7 @@ namespace Carpool.Application.Services
             var user = users.FirstOrDefault();
 
             user ??= await _userService.SaveAsync(
-                new User()
-                {
-                    IsPhoneVerified = true,
-                    Info = new UserInfo() { PhoneNumber = phoneLoginDto.PhoneNumber },
-                }
+                new User() { PhoneNumber = phoneLoginDto.PhoneNumber }
             );
 
             var jwtToken = JwtUtils.GenerateJwtToken(user.Id.ToString(), jwtSecret);

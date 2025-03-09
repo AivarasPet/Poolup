@@ -1,4 +1,5 @@
 ﻿using CarPool.Api.DTOs.User;
+using CarPool.Api.Mappers;
 using Carpool.Application.Interfaces;
 using Carpool.Domain.DomainObjects;
 using Microsoft.AspNetCore.Authorization;
@@ -27,7 +28,7 @@ namespace CarPool.Api.Controllers
         }
 
         [HttpGet()]
-        public async Task<ActionResult<UserViewDto>> GetUserView()
+        public async Task<ActionResult<UserDto>> GetUserView()
         {
             var userId = _userTokenService.UserId;
 
@@ -37,31 +38,40 @@ namespace CarPool.Api.Controllers
                 return NotFound();
             }
 
-            var userReviewAverage = await _userReviewService.GetUserReview(userId);
+            var userReviewAverage = await _userReviewService.GetUserRating(userId);
 
-            UserViewDto userViewDto = new(
+            UserDto userViewDto = new(
                 Id: user.Id,
+                Email: user.Email,
+                PhoneNumber: user.PhoneNumber,
                 Info: user.Info != null
-                    ? new UserInfoDto(
-                        FirstName: user.Info.FirstName,
-                        LastName: user.Info.LastName,
-                        PhoneNumber: user.Info.PhoneNumber,
-                        Email: user.Info.Email,
-                        ProfileUrl: user.Info.ProfileUrl,
-                        BirthDate: user.Info.BirthDate
-                    )
+                    ? new UserInfoDto
+                    {
+                        FirstName = user.Info.FirstName,
+                        LastName = user.Info.LastName,
+                        ProfileUrl = user.Info.ProfileUrl,
+                        BirthDate = user.Info.BirthDate,
+                    }
                     : null,
-                IsEmailVerified: user.IsEmailVerified,
-                IsPhoneVerified: user.IsPhoneVerified,
-                UserReviewAverage: userReviewAverage
+                Rating: userReviewAverage
             );
 
             return Ok(userViewDto);
         }
 
         [HttpPost("user-info")]
-        public async Task<ActionResult<UserViewDto>> SetUserInfo([FromBody] UserInfoDto userInfo)
+        public async Task<ActionResult<UserDto>> SetUserInfo([FromBody] UserInfoDto userInfo)
         {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(
+                    ErrorResponseFactory.Get(
+                        Enum.CarpoolApiErrorCodes.InvalidModel,
+                        ModelState?.ToString() ?? ""
+                    )
+                );
+            }
+
             var userId = _userTokenService.UserId;
 
             var user = await _userService.GetByIdAsync(userId);
@@ -70,29 +80,27 @@ namespace CarPool.Api.Controllers
                 return NotFound();
             }
 
-            var userReviewAverage = await _userReviewService.GetUserReview(userId);
-
             user.Info = new UserInfo()
             {
                 FirstName = userInfo.FirstName,
                 LastName = userInfo.LastName,
-                PhoneNumber = userInfo.PhoneNumber,
-                Email = userInfo.Email,
                 ProfileUrl = userInfo.ProfileUrl,
                 BirthDate = userInfo.BirthDate,
             };
 
             user = await _userService.SaveAsync(user);
 
-            UserViewDto userViewDto = new(
+            var rating = await _userReviewService.GetUserRating(userId);
+
+            UserDto userDto = new(
                 Id: user.Id,
                 Info: userInfo,
-                IsEmailVerified: user.IsEmailVerified,
-                IsPhoneVerified: user.IsPhoneVerified,
-                UserReviewAverage: userReviewAverage
+                PhoneNumber: user.PhoneNumber,
+                Email: user.Email,
+                Rating: rating
             );
 
-            return Ok(userViewDto);
+            return Ok(userDto);
         }
     }
 }

@@ -10,8 +10,8 @@ namespace Carpool.Infrastructure.EntityConfigurations
         public void Configure(EntityTypeBuilder<UserEntity> builder)
         {
             builder.HasKey(t => t.Id);
-            builder.Property(i => i.IsEmailVerified).IsRequired().HasDefaultValue(false);
-            builder.Property(i => i.IsPhoneVerified).IsRequired().HasDefaultValue(false);
+            builder.Property(i => i.Email).HasMaxLength(320).IsUnicode(false);
+            builder.Property(i => i.PhoneNumber).HasMaxLength(20).IsUnicode(false);
 
             builder
                 .HasOne(u => u.Info)

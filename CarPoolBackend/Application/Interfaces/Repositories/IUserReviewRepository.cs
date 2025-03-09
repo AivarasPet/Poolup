@@ -7,7 +7,7 @@ namespace Carpool.Application.Interfaces.Repositories
     public interface IUserReviewRepository
     {
         public Task<List<UserReviewListItemDto>> GetListAsync(int userId);
-        public Task<UserReviewDto> GetUserReview(int userId);
+        public Task<UserRatingDto> GetUserRating(int userId);
         public Task<ServiceResult<UserReview>> SaveAsync(UserReview domainObject);
     }
 }

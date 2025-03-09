@@ -12,7 +12,7 @@ namespace Carpool.Domain.DomainObjects
             : base(id) { }
 
         public UserInfo? Info { get; set; }
-        public bool IsEmailVerified { get; set; }
-        public bool IsPhoneVerified { get; set; }
+        public string? PhoneNumber { get; set; }
+        public string? Email { get; set; }
     }
 }

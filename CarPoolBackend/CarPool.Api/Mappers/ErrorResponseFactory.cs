@@ -1,6 +1,6 @@
 ﻿using CarPool.Api.DTOs;
-using Carpool.Domain.Enum;
 using CarPool.Api.Enum;
+using Carpool.Domain.Enum;
 
 namespace CarPool.Api.Mappers
 {
@@ -16,7 +16,5 @@ namespace CarPool.Api.Mappers
         {
             return new ErrorResponse(errorCode, message ?? errorCode.ToString());
         }
-
-
     }
 }

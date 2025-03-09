@@ -39,19 +39,20 @@ namespace Infrastructure.Repositories
             UserEntity entity = new()
             {
                 Id = domainObject.Id,
-                IsEmailVerified = domainObject.IsEmailVerified,
-                IsPhoneVerified = domainObject.IsPhoneVerified,
-                Info = new UserInfoEntity
-                {
-                    UserId = domainObject.Id,
-                    FirstName = domainObject.Info?.FirstName ?? string.Empty,
-                    LastName = domainObject.Info?.LastName ?? string.Empty,
-                    PhoneNumber = domainObject.Info?.PhoneNumber,
-                    Email = domainObject.Info?.Email ?? string.Empty,
-                    ProfileUrl = domainObject.Info?.ProfileUrl,
-                    BirthDate = domainObject.Info?.BirthDate ?? DateTime.MinValue,
-                },
+                PhoneNumber = domainObject.PhoneNumber,
+                Email = domainObject.Email,
             };
+
+            if (domainObject.Info != null)
+            {
+                entity.Info = new UserInfoEntity
+                {
+                    FirstName = domainObject.Info.FirstName,
+                    LastName = domainObject.Info.LastName,
+                    ProfileUrl = domainObject.Info.ProfileUrl,
+                    BirthDate = domainObject.Info.BirthDate,
+                };
+            }
 
             if (domainObject.IsNew)
             {
@@ -62,7 +63,7 @@ namespace Infrastructure.Repositories
                 _dbContext.User.Attach(entity);
                 _dbContext.Entry(entity).State = EntityState.Modified;
 
-                if (domainObject.Info != null)
+                if (entity.Info != null)
                 {
                     _dbContext.UserInfo.Attach(entity.Info);
                     _dbContext.Entry(entity.Info).State = EntityState.Modified;
@@ -81,31 +82,25 @@ namespace Infrastructure.Repositories
                 .User.Include(u => u.Info)
                 .Where(q =>
                     (predicate.Id == null || predicate.Id == q.Id)
-                    && (
-                        predicate.PhoneNumber == null || predicate.PhoneNumber == q.Info.PhoneNumber
-                    )
-                    && (
-                        predicate.FirstName == null
-                        || q.Info.FirstName.Contains(predicate.FirstName)
-                    ) // Added FirstName filter
-                    && (predicate.LastName == null || q.Info.LastName.Contains(predicate.LastName)) // Added LastName filter
+                    && (predicate.PhoneNumber == null || predicate.PhoneNumber == q.PhoneNumber)
+                    && (predicate.Email == null || predicate.Email == q.Email)
                 );
 
             return await queryable
                 .Select(entity => new User(entity.Id)
                 {
-                    IsEmailVerified = entity.IsEmailVerified,
-                    IsPhoneVerified = entity.IsPhoneVerified,
-
-                    Info = new UserInfo
-                    {
-                        FirstName = entity.Info.FirstName,
-                        LastName = entity.Info.LastName,
-                        PhoneNumber = entity.Info.PhoneNumber,
-                        Email = entity.Info.Email,
-                        ProfileUrl = entity.Info.ProfileUrl,
-                        BirthDate = entity.Info.BirthDate,
-                    },
+                    PhoneNumber = entity.PhoneNumber,
+                    Email = entity.Email,
+                    Info =
+                        entity.Info != null
+                            ? new UserInfo
+                            {
+                                FirstName = entity.Info.FirstName,
+                                LastName = entity.Info.LastName,
+                                ProfileUrl = entity.Info.ProfileUrl,
+                                BirthDate = entity.Info.BirthDate,
+                            }
+                            : null,
                 })
                 .ToListAsync();
         }
