@@ -1,10 +1,8 @@
-﻿using System.Data.SqlClient;
-using Carpool.Application.Interfaces.Repositories;
+﻿using Carpool.Application.Interfaces.Repositories;
 using Carpool.Domain.DomainObjects;
 using Carpool.Domain.Dto;
 using Carpool.Domain.Filters;
 using Carpool.Infrastructure.Entities;
-using Dapper;
 using Infrastructure.BaseDbContexts;
 using Microsoft.EntityFrameworkCore;
 
@@ -19,9 +17,9 @@ namespace Carpool.Infrastructure.Repositories
             _context = context;
         }
 
-        public async Task<List<MessageDto>> List(MessageFilter messageFilter, int userId)
+        public async Task<PagedListDto<MessageDto>> List(MessageFilter messageFilter, int userId)
         {
-            var messages = (
+            var messagesQuery = (
                 from cp in _context.ConversationParticipant
                 join msg in _context.Message on cp.ConversationId equals msg.ConversationId
                 where cp.ConversationId == messageFilter.ConversationId && cp.UserId == userId
@@ -34,9 +32,21 @@ namespace Carpool.Infrastructure.Repositories
                     MessageType = msg.MessageType,
                     Timestamp = msg.Timestamp,
                 }
-            ).Skip((messageFilter.CurrentPage - 1) * messageFilter.PageSize).Take(messageFilter.PageSize);
+            ).AsQueryable();
 
-            return await messages.ToListAsync();
+            var totalCount = await messagesQuery.CountAsync();
+            var data = await messagesQuery.Skip((messageFilter.CurrentPage - 1) * messageFilter.PageSize).Take(messageFilter.PageSize).ToListAsync();
+            
+            PagedListDto<MessageDto> toReturn =  new()
+            {
+                CurrentPage = messageFilter.CurrentPage,
+                PageSize = data.Count,
+                TotalCount = totalCount,
+                TotalPages = (int)Math.Ceiling(totalCount / (double)messageFilter.PageSize),
+                Data = data
+            };
+
+            return toReturn;
         }
 
         public async Task<bool> InsertMessagesAsync(IEnumerable<Message> messages)

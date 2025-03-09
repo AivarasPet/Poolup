@@ -66,7 +66,7 @@ namespace CarPool.Api.Controllers
         }
 
         [HttpGet]
-        public async Task<List<MessageDto>> GetMessages([FromQuery] MessageFilter filter) =>
+        public async Task<PagedListDto<MessageDto>> GetMessages([FromQuery] MessageFilter filter) =>
             await _messageService.List(filter, _userTokenService.UserId);
     }
 }

@@ -22,11 +22,16 @@ namespace Carpool.Infrastructure.Repositories
             _logger = logger;
         }
 
-        public async Task<List<ConversationListItemDto>> GetConversationsAsync(
-            ConversationFilter conversationSearchPredicate
+        public async Task<PagedListDto<ConversationListItemDto>> GetConversationsAsync(
+          ConversationFilter conversationFilter
         )
         {
-            // Step 1: Get the latest message for each conversation using a subquery
+            // Step 1: Get total count first, without latest message join
+            var totalCount = await _context.ConversationParticipant
+                .Where(cp => cp.UserId == conversationFilter.UserId)
+                .CountAsync();
+
+            // Step 2: Get latest messages separately
             var latestMessagesQuery = _context.Message
                 .Where(m => m.Timestamp == _context.Message
                     .Where(m2 => m2.ConversationId == m.ConversationId)
@@ -37,32 +42,39 @@ namespace Carpool.Infrastructure.Repositories
                     LastMessage = m
                 });
 
-            // Step 2: Join with ConversationParticipant and calculate IsSeen
+            // Step 3: Fetch paginated conversation data with latest messages
             var conversationsQuery =
                 from cp in _context.ConversationParticipant
-                join lm in latestMessagesQuery on cp.ConversationId equals lm.ConversationId
-                where cp.UserId == conversationSearchPredicate.UserId
+                join lm in latestMessagesQuery on cp.ConversationId equals lm.ConversationId into lmGroup
+                from lm in lmGroup.DefaultIfEmpty() // Use LEFT JOIN
+                where cp.UserId == conversationFilter.UserId
                 select new ConversationListItemDto
                 {
-                    LastMessage = new MessageDto
+                    LastMessage = lm != null ? new MessageDto
                     {
                         Id = lm.LastMessage.Id,
                         Content = lm.LastMessage.Content,
                         SenderId = lm.LastMessage.SenderId,
                         MessageType = lm.LastMessage.MessageType,
                         Timestamp = lm.LastMessage.Timestamp,
-                    },
+                    } : null,
                     ConversationId = cp.ConversationId,
-                    IsSeen = cp.LastReadMessageId >= lm.LastMessage.Id,
+                    IsSeen = lm != null && cp.LastReadMessageId >= lm.LastMessage.Id,
                 };
 
-            // Pagination
-            var paginatedConversations = await conversationsQuery
-                .Skip((conversationSearchPredicate.CurrentPage - 1) * conversationSearchPredicate.PageSize)
-                .Take(conversationSearchPredicate.PageSize)
-                .ToListAsync();
+            var data = await conversationsQuery
+                    .Skip((conversationFilter.CurrentPage - 1) * conversationFilter.PageSize)
+                    .Take(conversationFilter.PageSize)
+                    .ToListAsync();
 
-            return paginatedConversations;
+            return new PagedListDto<ConversationListItemDto>
+            {
+                CurrentPage = conversationFilter.CurrentPage,
+                PageSize = data.Count,
+                TotalCount = totalCount,
+                TotalPages = (int)Math.Ceiling(totalCount / (double)conversationFilter.PageSize),
+                Data = data
+            };
         }
 
         public async Task<int> GetOrCreateConversationAsync(int userId, int recipientId)
