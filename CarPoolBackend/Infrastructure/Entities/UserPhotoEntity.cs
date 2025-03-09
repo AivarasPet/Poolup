@@ -4,12 +4,12 @@ namespace Carpool.Infrastructure.Entities
 {
     public class UserPhotoEntity
     {
-        public int UserId { get; set; } 
+        public int UserId { get; set; }
 
         public required byte[] Photo { get; set; }
 
         public DateTime UploadDate { get; set; } = DateTime.UtcNow;
 
-        public UserEntity? User { get; set; }
+        public UserInfoEntity? UserInfo { get; set; }
     }
 }

@@ -1,10 +1,11 @@
 ﻿using Application.Utils;
+using CarPool.Api.DTOs;
+using CarPool.Api.DTOs.User;
+using CarPool.Api.Mappers;
+using CarPool.Api.Options;
 using Carpool.Application.Interfaces;
 using Carpool.Domain.DomainObjects;
 using Carpool.Domain.Dto;
-using CarPool.Api.DTOs;
-using CarPool.Api.Mappers;
-using CarPool.Api.Options;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 
@@ -18,7 +19,11 @@ namespace CarPool.Api.Controllers
         private readonly IAuthService _authService;
         private readonly JwtOptions _jwtOptions;
 
-        public AuthController(IUserService userService, IOptions<JwtOptions> jwtOptions, IAuthService authService)
+        public AuthController(
+            IUserService userService,
+            IOptions<JwtOptions> jwtOptions,
+            IAuthService authService
+        )
         {
             _userService = userService;
             _jwtOptions = jwtOptions.Value;
@@ -39,7 +44,9 @@ namespace CarPool.Api.Controllers
         }
 
         [HttpPost("verify-otp")]
-        public async Task<IActionResult> VerifyOTP([FromBody] PhoneLoginVerificationDto phoneLoginDto)
+        public async Task<IActionResult> VerifyOTP(
+            [FromBody] PhoneLoginVerificationDto phoneLoginDto
+        )
         {
             var result = await _authService.VerifyOTP(phoneLoginDto, _jwtOptions.JwtSecretKey);
 
@@ -48,34 +55,7 @@ namespace CarPool.Api.Controllers
                 return BadRequest(ErrorResponseFactory.Get(result.ErrorCode.Value));
             }
 
-            return Ok(new { result.Result });
-        }
-
-
-        [HttpPost]
-        public async Task<IActionResult> Login([FromBody] LoginDTO loginDTO)
-        {
-            (bool, User?) isUserValid = await _userService.ValidateCredentialsAsync(
-                loginDTO.Username,
-                loginDTO.Password
-            );
-            if (isUserValid.Item1)
-            {
-                var token = JwtUtils.GenerateJwtToken(
-                    isUserValid.Item2!.Id.ToString(),
-                    _jwtOptions.JwtSecretKey
-                );
-                return Ok(
-                    new
-                    {
-                        userId = isUserValid.Item2.Id,
-                        fullName = isUserValid.Item2.Username,
-                        token,
-                    }
-                );
-            }
-
-            return Unauthorized();
+            return Ok(result.Result);
         }
     }
 }

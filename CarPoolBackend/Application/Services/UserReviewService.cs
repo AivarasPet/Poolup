@@ -15,13 +15,13 @@ namespace Carpool.Application.Services
             _userReviewRepository = userReviewRepository;
         }
 
-        public async Task<List<UserReviewListItemDto>> GetList(int userId)
-            => await _userReviewRepository.GetListAsync(userId);
+        public async Task<List<UserReviewListItemDto>> GetList(int userId) =>
+            await _userReviewRepository.GetListAsync(userId);
 
-        public async Task<ServiceResult<UserReview>> SaveAsync(UserReview domainObject)
-            => await _userReviewRepository.SaveAsync(domainObject);
+        public async Task<ServiceResult<UserReview>> SaveAsync(UserReview domainObject) =>
+            await _userReviewRepository.SaveAsync(domainObject);
 
-        public async Task<UserReviewAverageDto> GetUserReviewAverage(int userId)
-            => await _userReviewRepository.GetUserReviewAverage(userId);
+        public async Task<UserReviewDto> GetUserReview(int userId) =>
+            await _userReviewRepository.GetUserReview(userId);
     }
 }

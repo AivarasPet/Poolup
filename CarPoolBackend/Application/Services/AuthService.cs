@@ -1,4 +1,6 @@
-﻿using Application.Utils;
+﻿using System.Text.RegularExpressions;
+using Application.Utils;
+using CarPool.Api.DTOs.User;
 using Carpool.Application.Interfaces;
 using Carpool.Application.Objects;
 using Carpool.Domain.DomainObjects;
@@ -6,7 +8,6 @@ using Carpool.Domain.Dto;
 using Carpool.Domain.Enum;
 using Carpool.Domain.Filters;
 using Microsoft.AspNetCore.Mvc;
-using System.Text.RegularExpressions;
 
 namespace Carpool.Application.Services
 {
@@ -18,32 +19,41 @@ namespace Carpool.Application.Services
         private static TimeSpan _phoneVerificationTimeout = TimeSpan.FromMinutes(10);
         private const int _verificationRequestLimitPerNumber = 3;
         private const int _verificationRequestLimit = 20;
-        private static readonly Regex LithuanianPhoneNumberRegex = new Regex(
-            @"^\+?370\d{7}$",
-            RegexOptions.Compiled
-        );
 
-        public AuthService(IUserService userService, IUserVerifier userVerifier, IUserAuthCacheService userAuthCacheService)
+        public AuthService(
+            IUserService userService,
+            IUserVerifier userVerifier,
+            IUserAuthCacheService userAuthCacheService
+        )
         {
             _userService = userService;
             _userVerifier = userVerifier;
             _userAuthCacheService = userAuthCacheService;
         }
+
         public async Task<ServiceResult<bool>> RequestOTP([FromBody] PhoneLoginDto phoneLoginDto)
         {
-            if(!LithuanianPhoneNumberRegex.IsMatch(phoneLoginDto.PhoneNumber))
-            {
-                return ServiceResult<bool>.Error(SystemErrorCodes.PhoneNumberWrongFormat);
-            }
-
-            if (_userAuthCacheService.HasExceededRequestLimit(_verificationRequestLimit, _phoneVerificationTimeout))
+            if (
+                _userAuthCacheService.HasExceededRequestLimit(
+                    _verificationRequestLimit,
+                    _phoneVerificationTimeout
+                )
+            )
             {
                 return ServiceResult<bool>.Error(SystemErrorCodes.TooManyVerificationRequests);
             }
 
-            if (_userAuthCacheService.HasExceededRequestLimit(phoneLoginDto.PhoneNumber, _verificationRequestLimitPerNumber, _phoneVerificationTimeout))
+            if (
+                _userAuthCacheService.HasExceededRequestLimit(
+                    phoneLoginDto.PhoneNumber,
+                    _verificationRequestLimitPerNumber,
+                    _phoneVerificationTimeout
+                )
+            )
             {
-                return ServiceResult<bool>.Error(SystemErrorCodes.TooManyVerificationRequestsPerNumber);
+                return ServiceResult<bool>.Error(
+                    SystemErrorCodes.TooManyVerificationRequestsPerNumber
+                );
             }
 
             var request = await _userVerifier.SendVerificationCodeAsync(phoneLoginDto.PhoneNumber);
@@ -52,48 +62,61 @@ namespace Carpool.Application.Services
                 return ServiceResult<bool>.Error(SystemErrorCodes.PhoneVerificationFailedToSend);
             }
 
-            _userAuthCacheService.SetVerificationRequestId(phoneLoginDto.PhoneNumber, request, _phoneVerificationTimeout);
+            _userAuthCacheService.SetVerificationRequestId(
+                phoneLoginDto.PhoneNumber,
+                request,
+                _phoneVerificationTimeout
+            );
             _userAuthCacheService.TrackRequest(phoneLoginDto.PhoneNumber);
 
             return ServiceResult<bool>.Success(true);
         }
 
-        public async Task<ServiceResult<string>> VerifyOTP(PhoneLoginVerificationDto phoneLoginDto, string jwtSecret)
+        public async Task<ServiceResult<JwtToken>> VerifyOTP(
+            PhoneLoginVerificationDto phoneLoginDto,
+            string jwtSecret
+        )
         {
-            var verificationRequestId = _userAuthCacheService.GetVerificationRequestId(phoneLoginDto.PhoneNumber);
+            var verificationRequestId = _userAuthCacheService.GetVerificationRequestId(
+                phoneLoginDto.PhoneNumber
+            );
             if (verificationRequestId == null)
             {
-                return ServiceResult<string>.Error(SystemErrorCodes.PhoneVerificationRequestHasNotBeenMade);
+                return ServiceResult<JwtToken>.Error(
+                    SystemErrorCodes.PhoneVerificationRequestHasNotBeenMade
+                );
             }
 
-            bool isSuccess = await _userVerifier.VerifyCodeAsync(phoneLoginDto.Code, verificationRequestId);
+            bool isSuccess = await _userVerifier.VerifyCodeAsync(
+                phoneLoginDto.Code,
+                verificationRequestId
+            );
 
             if (!isSuccess)
             {
-                return ServiceResult<string>.Error(SystemErrorCodes.PhoneVerificationIncorrectCode);
+                return ServiceResult<JwtToken>.Error(
+                    SystemErrorCodes.PhoneVerificationIncorrectCode
+                );
             }
 
-            var users = await _userService.SearchAsync(new UserFilter() { PhoneNumber = phoneLoginDto.PhoneNumber });
+            var users = await _userService.SearchAsync(
+                new UserFilter() { PhoneNumber = phoneLoginDto.PhoneNumber }
+            );
             var user = users.FirstOrDefault();
 
-            if (user == null)
-            {
-                user = await _userService.SaveAsync(new User()
+            user ??= await _userService.SaveAsync(
+                new User()
                 {
-                    Password = Guid.NewGuid().ToString(), // TODO: Remove password
-                    PhoneNumber = phoneLoginDto.PhoneNumber,
-                    Username = phoneLoginDto.PhoneNumber // TODO: Resolve username 
-                });
-            }
-
-            string token = JwtUtils.GenerateJwtToken(
-                user.Id.ToString(),
-                jwtSecret
+                    IsPhoneVerified = true,
+                    Info = new UserInfo() { PhoneNumber = phoneLoginDto.PhoneNumber },
+                }
             );
 
-            // TODO: remove number from cache
+            var jwtToken = JwtUtils.GenerateJwtToken(user.Id.ToString(), jwtSecret);
 
-            return ServiceResult<string>.Success(token);
+            // todo Remove the phone number from the cache after verification
+
+            return ServiceResult<JwtToken>.Success(jwtToken);
         }
     }
 }

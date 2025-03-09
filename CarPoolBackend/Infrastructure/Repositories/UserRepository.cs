@@ -34,16 +34,23 @@ namespace Infrastructure.Repositories
             return users.First();
         }
 
-
-
         public async Task<User> SaveAsync(User domainObject)
         {
-            UserEntity entity = new UserEntity
+            UserEntity entity = new()
             {
                 Id = domainObject.Id,
-                Username = domainObject.Username,
-                Password = domainObject.Password,
-                PhoneNumber = domainObject.PhoneNumber,
+                IsEmailVerified = domainObject.IsEmailVerified,
+                IsPhoneVerified = domainObject.IsPhoneVerified,
+                Info = new UserInfoEntity
+                {
+                    UserId = domainObject.Id,
+                    FirstName = domainObject.Info?.FirstName ?? string.Empty,
+                    LastName = domainObject.Info?.LastName ?? string.Empty,
+                    PhoneNumber = domainObject.Info?.PhoneNumber,
+                    Email = domainObject.Info?.Email ?? string.Empty,
+                    ProfileUrl = domainObject.Info?.ProfileUrl,
+                    BirthDate = domainObject.Info?.BirthDate ?? DateTime.MinValue,
+                },
             };
 
             if (domainObject.IsNew)
@@ -54,6 +61,12 @@ namespace Infrastructure.Repositories
             {
                 _dbContext.User.Attach(entity);
                 _dbContext.Entry(entity).State = EntityState.Modified;
+
+                if (domainObject.Info != null)
+                {
+                    _dbContext.UserInfo.Attach(entity.Info);
+                    _dbContext.Entry(entity.Info).State = EntityState.Modified;
+                }
             }
 
             await _dbContext.SaveChangesAsync();
@@ -64,19 +77,35 @@ namespace Infrastructure.Repositories
 
         public async Task<IEnumerable<User>> SearchAsync(UserFilter predicate)
         {
-            IQueryable<UserEntity> queryable = _dbContext.User.Where(q =>
-                (predicate.Id == null || predicate.Id == q.Id)
-                && (predicate.Username == null || predicate.Username == q.Username)
-                && (predicate.Password == null || predicate.Password == q.Password)
-                && (predicate.PhoneNumber == null || predicate.PhoneNumber == q.PhoneNumber)
-            );
+            IQueryable<UserEntity> queryable = _dbContext
+                .User.Include(u => u.Info)
+                .Where(q =>
+                    (predicate.Id == null || predicate.Id == q.Id)
+                    && (
+                        predicate.PhoneNumber == null || predicate.PhoneNumber == q.Info.PhoneNumber
+                    )
+                    && (
+                        predicate.FirstName == null
+                        || q.Info.FirstName.Contains(predicate.FirstName)
+                    ) // Added FirstName filter
+                    && (predicate.LastName == null || q.Info.LastName.Contains(predicate.LastName)) // Added LastName filter
+                );
 
             return await queryable
                 .Select(entity => new User(entity.Id)
                 {
-                    Username = entity.Username,
-                    Password = entity.Password,
-                    PhoneNumber = entity.PhoneNumber,
+                    IsEmailVerified = entity.IsEmailVerified,
+                    IsPhoneVerified = entity.IsPhoneVerified,
+
+                    Info = new UserInfo
+                    {
+                        FirstName = entity.Info.FirstName,
+                        LastName = entity.Info.LastName,
+                        PhoneNumber = entity.Info.PhoneNumber,
+                        Email = entity.Info.Email,
+                        ProfileUrl = entity.Info.ProfileUrl,
+                        BirthDate = entity.Info.BirthDate,
+                    },
                 })
                 .ToListAsync();
         }

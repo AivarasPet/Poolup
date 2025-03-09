@@ -20,7 +20,9 @@ namespace Carpool.Infrastructure.Repositories
 
         public async Task<TripReservation> GetByIdAsync(int id)
         {
-            var entity = await _dbContext.TripReservation.AsNoTracking().FirstOrDefaultAsync(q => q.Id == id);
+            var entity = await _dbContext
+                .TripReservation.AsNoTracking()
+                .FirstOrDefaultAsync(q => q.Id == id);
 
             if (entity == null)
             {
@@ -32,14 +34,16 @@ namespace Carpool.Infrastructure.Repositories
 
         public async Task<TripReservationViewDto?> GetViewByIdAsync(int id)
         {
-            return await _dbContext.TripReservation
-                .Include(tr => tr.Trip)
+            return await _dbContext
+                .TripReservation.Include(tr => tr.Trip)
                 .ThenInclude(t => t!.Driver)
+                .ThenInclude(t => t!.Info)
                 .Where(tr => tr.Id == id)
                 .Select(q => new TripReservationViewDto
                 {
                     Id = q.Id,
-                    DriverName = q.Trip!.Driver!.Username,
+                    DriverName =
+                        $"{q.Trip!.Driver!.Info.FirstName} {q.Trip!.Driver!.Info.LastName}",
                     Seats = q.Seats,
                     TripId = q.TripId,
                 })
@@ -74,9 +78,7 @@ namespace Carpool.Infrastructure.Repositories
             return domainObject;
         }
 
-        public async Task<IEnumerable<TripReservation>> SearchAsync(
-            TripReservationFilter predicate
-        )
+        public async Task<IEnumerable<TripReservation>> SearchAsync(TripReservationFilter predicate)
         {
             IQueryable<TripReservationEntity> queryable = _dbContext.TripReservation.Where(q =>
                 (predicate.TripId == null || (predicate.TripId == q.TripId))

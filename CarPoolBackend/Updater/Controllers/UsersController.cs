@@ -23,23 +23,34 @@ namespace Updater.Controllers
             public required string PhoneNumber { get; set; }
         }
 
-        [HttpPost]
-        public async Task<IActionResult> AddNewUser([FromBody] UserDto userDTO)
-        {
-            IEnumerable<User> searchResult = await _userService.SearchAsync(
-                new UserFilter() { Username = userDTO.Username }
-            );
+        // [HttpPost]
+        // public async Task<IActionResult> AddNewUser([FromBody] UserDto userDTO)
+        // {
+        //     IEnumerable<User> searchResult = await _userService.SearchAsync(
+        //         new UserFilter() { Username = userDTO.Username }
+        //     );
 
-            if (searchResult.Any())
-            {
-                throw new NotSupportedException();
-            }
+        //     if (searchResult.Any())
+        //     {
+        //         throw new NotSupportedException();
+        //     }
 
-            User user = new User() { Username = userDTO.Username, Password = userDTO.Password, PhoneNumber = userDTO.PhoneNumber };
+        //     User user = new User()
+        //     {
+        //         Password = userDTO.Password,
+        //         PhoneNumber = userDTO.PhoneNumber,
+        //         FirstName = "John",
+        //         LastName = "Doe",
+        //         Email = "john.doe@example.com",
+        //         IsEmailVerified = false,
+        //         IsPhoneVerified = false,
+        //         ProfileUrl = "https://picsum.photos/200/300",
+        //         BirthDate = new DateTime(1990, 1, 1),
+        //     };
 
-            await _userService.SaveAsync(user);
+        //     await _userService.SaveAsync(user);
 
-            return Ok();
-        }
+        //     return Ok();
+        // }
     }
 }

@@ -11,18 +11,12 @@ namespace Carpool.Application.Objects
 
         public static ServiceResult<T> Error(SystemErrorCodes systemErrorCode)
         {
-            return new ServiceResult<T>
-            {
-                ErrorCode = systemErrorCode,
-            };
+            return new ServiceResult<T> { ErrorCode = systemErrorCode };
         }
 
         public static ServiceResult<T> Success(T result)
         {
-            return new ServiceResult<T>
-            {
-                Result = result,
-            };
+            return new ServiceResult<T> { Result = result };
         }
     }
 }

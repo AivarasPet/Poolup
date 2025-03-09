@@ -1,4 +1,5 @@
-﻿using Domain.DomainObjects;
+﻿using System.Runtime.ConstrainedExecution;
+using Domain.DomainObjects;
 
 namespace Carpool.Domain.DomainObjects
 {
@@ -10,8 +11,8 @@ namespace Carpool.Domain.DomainObjects
         public User(int id)
             : base(id) { }
 
-        public required string Username { get; set; }
-        public required string Password { get; set; }   
-        public required string PhoneNumber { get; set; }
+        public UserInfo? Info { get; set; }
+        public bool IsEmailVerified { get; set; }
+        public bool IsPhoneVerified { get; set; }
     }
 }

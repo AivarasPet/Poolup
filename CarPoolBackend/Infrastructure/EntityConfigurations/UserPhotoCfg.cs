@@ -12,8 +12,7 @@ namespace Carpool.Infrastructure.EntityConfigurations
             builder.HasKey(up => up.UserId);
 
             // Default value for UploadDate (PostgreSQL uses NOW() for UTC timestamp)
-            builder.Property(up => up.UploadDate)
-                   .HasDefaultValueSql("NOW()");
+            builder.Property(up => up.UploadDate).HasDefaultValueSql("NOW()");
         }
     }
 }
