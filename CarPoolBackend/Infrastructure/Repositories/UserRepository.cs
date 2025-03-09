@@ -4,8 +4,6 @@ using Carpool.Domain.Filters;
 using Infrastructure.BaseDbContexts;
 using Infrastructure.Entities;
 using Microsoft.EntityFrameworkCore;
-using Vonage;
-using Vonage.Verify;
 
 namespace Infrastructure.Repositories
 {
@@ -43,17 +41,6 @@ namespace Infrastructure.Repositories
                 Email = domainObject.Email,
             };
 
-            if (domainObject.Info != null)
-            {
-                entity.Info = new UserInfoEntity
-                {
-                    FirstName = domainObject.Info.FirstName,
-                    LastName = domainObject.Info.LastName,
-                    ProfileUrl = domainObject.Info.ProfileUrl,
-                    BirthDate = domainObject.Info.BirthDate,
-                };
-            }
-
             if (domainObject.IsNew)
             {
                 _dbContext.User.Add(entity);
@@ -62,18 +49,44 @@ namespace Infrastructure.Repositories
             {
                 _dbContext.User.Attach(entity);
                 _dbContext.Entry(entity).State = EntityState.Modified;
-
-                if (entity.Info != null)
-                {
-                    _dbContext.UserInfo.Attach(entity.Info);
-                    _dbContext.Entry(entity.Info).State = EntityState.Modified;
-                }
             }
 
             await _dbContext.SaveChangesAsync();
 
             domainObject.UpdateIdAfterDbInsert(entity.Id);
             return domainObject;
+        }
+
+        public async Task<UserInfo> SaveInfoAsync(UserInfo userInfo)
+        {
+            var existingEntity = await _dbContext.UserInfo.FindAsync(userInfo.UserId);
+
+            if (existingEntity == null)
+            {
+                existingEntity = new UserInfoEntity
+                {
+                    UserId = userInfo.UserId,
+                    FirstName = userInfo.FirstName,
+                    LastName = userInfo.LastName,
+                    ProfileUrl = userInfo.ProfileUrl,
+                    BirthDate = userInfo.BirthDate
+                };
+
+                _dbContext.UserInfo.Add(existingEntity);
+            }
+            else
+            {
+                existingEntity.FirstName = userInfo.FirstName;
+                existingEntity.LastName = userInfo.LastName;
+                existingEntity.ProfileUrl = userInfo.ProfileUrl;
+                existingEntity.BirthDate = userInfo.BirthDate;
+
+                _dbContext.Entry(existingEntity).State = EntityState.Modified;
+            }
+
+            await _dbContext.SaveChangesAsync();
+
+            return userInfo;
         }
 
         public async Task<IEnumerable<User>> SearchAsync(UserFilter predicate)

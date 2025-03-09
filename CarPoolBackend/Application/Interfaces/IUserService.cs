@@ -5,8 +5,9 @@ namespace Carpool.Application.Interfaces
 {
     public interface IUserService
     {
-        public Task<IEnumerable<User>> SearchAsync(UserFilter predicate);
-        public Task<User> SaveAsync(User domainObject);
-        public Task<User> GetByIdAsync(int id);
+        Task<IEnumerable<User>> SearchAsync(UserFilter predicate);
+        Task<User> SaveAsync(User domainObject);
+        Task<User> GetByIdAsync(int id);
+        Task<UserInfo> SaveInfoAsync(UserInfo userInfo);
     }
 }

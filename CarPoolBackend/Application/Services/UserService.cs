@@ -25,5 +25,8 @@ namespace Carpool.Application.Services
         }
 
         public async Task<User> GetByIdAsync(int id) => await _userRepository.GetByIdAsync(id);
+
+        public async Task<UserInfo> SaveInfoAsync(UserInfo userInfo)
+            => await _userRepository.SaveInfoAsync(userInfo);
     }
 }

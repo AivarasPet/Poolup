@@ -60,7 +60,7 @@ namespace CarPool.Api.Controllers
         }
 
         [HttpPost("user-info")]
-        public async Task<ActionResult<UserDto>> SetUserInfo([FromBody] UserInfoDto userInfo)
+        public async Task<ActionResult<UserInfoDto>> SetUserInfo([FromBody] UserInfoDto userInfo)
         {
             if (!ModelState.IsValid)
             {
@@ -72,35 +72,16 @@ namespace CarPool.Api.Controllers
                 );
             }
 
-            var userId = _userTokenService.UserId;
-
-            var user = await _userService.GetByIdAsync(userId);
-            if (user == null)
+            var userInfoDomain = await _userService.SaveInfoAsync(new UserInfo()
             {
-                return NotFound();
-            }
-
-            user.Info = new UserInfo()
-            {
+                UserId = _userTokenService.UserId,
                 FirstName = userInfo.FirstName,
                 LastName = userInfo.LastName,
                 ProfileUrl = userInfo.ProfileUrl,
                 BirthDate = userInfo.BirthDate,
-            };
+            });
 
-            user = await _userService.SaveAsync(user);
-
-            var rating = await _userReviewService.GetUserRating(userId);
-
-            UserDto userDto = new(
-                Id: user.Id,
-                Info: userInfo,
-                PhoneNumber: user.PhoneNumber,
-                Email: user.Email,
-                Rating: rating
-            );
-
-            return Ok(userDto);
+            return Ok(userInfo);
         }
     }
 }

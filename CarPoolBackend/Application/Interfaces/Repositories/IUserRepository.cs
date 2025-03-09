@@ -5,12 +5,14 @@ namespace Carpool.Application.Interfaces.Repositories
 {
     public interface IUserRepository
     {
-        public Task DeleteAsync(Guid id);
+        Task DeleteAsync(Guid id);
 
-        public Task<User> GetByIdAsync(int id);
+        Task<User> GetByIdAsync(int id);
 
-        public Task<User> SaveAsync(User domainObject);
+        Task<User> SaveAsync(User domainObject);
 
-        public Task<IEnumerable<User>> SearchAsync(UserFilter predicate);
+        Task<UserInfo> SaveInfoAsync(UserInfo userInfo);
+
+        Task<IEnumerable<User>> SearchAsync(UserFilter predicate);
     }
 }
