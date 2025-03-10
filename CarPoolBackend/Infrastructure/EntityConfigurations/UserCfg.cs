@@ -1,5 +1,4 @@
-﻿using Carpool.Infrastructure.Entities;
-using Infrastructure.Entities;
+﻿using Infrastructure.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
