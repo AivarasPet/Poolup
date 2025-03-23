@@ -25,13 +25,25 @@ namespace CarPool.Api.Controllers
         [HttpPost]
         public async Task<IActionResult> Save([FromBody] TripDto tripSaveDto)
         {
-            Trip trip =
-                tripSaveDto.Id != null
-                    ? new Trip(tripSaveDto.Id.Value)
-                    {
+            List<TripLocation> tripLocations = tripSaveDto.Locations.Select(q => new TripLocation() {
+                Id = q.Id,
+                Priority = q.Priority,
+            }).ToList();
 
+            List<TripAmenity> tripAmenities = tripSaveDto.Amenities.Select(q => new TripAmenity()
+            {
+                AmenityId = q.Id,
+                IsBoolean = q.IsBoolean,
+                Value = q.Value,
+            }).ToList();
+
+            Trip trip =
+                tripSaveDto.Id > 0
+                    ? new Trip(tripSaveDto.Id, tripAmenities, tripLocations)
+                    {
+                        
                     }
-                    : new Trip(tripSaveDto.CarId, tripSaveDto.DriverId)
+                    : new Trip(tripSaveDto.CarId, tripSaveDto.DriverId, tripAmenities, tripLocations)
                     {
 
                     };
@@ -60,7 +72,24 @@ namespace CarPool.Api.Controllers
 
             List<TripListItemDto> list = fetchedItems
                 .OrderByDescending(q => q.CreationDate)
-                .Select(q => new TripListItemDto() { Id = q.Id, CreationDate = q.CreationDate })
+                .Select(q => new TripListItemDto() {
+                    Id = q.Id,
+                    CreationDate = q.CreationDate,
+                    DriverName = q.DriverName,
+                    Locations = q.TripLocations.Select(l => new TripLocationDto()
+                    {
+                        Id = l.Id,
+                        Name = l.Name,
+                        Priority = l.Priority,
+                    }).ToList(),
+                    Amenities = q.TripAmenities.Select(a => new AmenityDto()
+                    {
+                        Id = a.AmenityId,
+                        Name = a.Name,
+                        IsBoolean = a.IsBoolean,
+                        Value = a.Value,
+                    }).ToList(),
+                })
                 .ToList();
 
             return Ok(list);
@@ -83,6 +112,20 @@ namespace CarPool.Api.Controllers
                 TakenSeats = tripDomainObject.TakenSeats,
                 Description = tripDomainObject.Description,
                 Status = tripDomainObject.Status,
+
+                Locations = tripDomainObject.TripLocations.Select(q => new TripLocationDto()
+                {
+                    Id = q.Id,
+                    Name = q.Name,
+                    Priority = q.Priority,
+                }).ToList(),
+                Amenities = tripDomainObject.TripAmenities.Select(q => new AmenityDto()
+                {
+                    Id = q.AmenityId,
+                    Name = q.Name,
+                    IsBoolean = q.IsBoolean,
+                    Value = q.Value,
+                }).ToList(),
             };
 
             return Ok(trip);

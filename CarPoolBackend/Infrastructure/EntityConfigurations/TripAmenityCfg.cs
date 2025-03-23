@@ -8,7 +8,7 @@ namespace Carpool.Infrastructure.EntityConfigurations
     {
         public void Configure(EntityTypeBuilder<TripAmenityEntity> builder)
         {
-            builder.HasKey(ta => new { ta.TripId, ta.AmenityId });
+            builder.HasKey(ta => new { ta.TripId, ta.AmenityValueId });
 
             builder
                 .HasOne(ta => ta.Trip)
@@ -16,9 +16,9 @@ namespace Carpool.Infrastructure.EntityConfigurations
                 .HasForeignKey(ta => ta.TripId);
 
             builder
-                .HasOne(ta => ta.Amenity)
+                .HasOne(ta => ta.AmenityValue)
                 .WithMany()
-                .HasForeignKey(ta => ta.AmenityId);
+                .HasForeignKey(ta => ta.AmenityValueId);
         }
     }
 

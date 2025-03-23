@@ -264,18 +264,14 @@ namespace Carpool.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("trip_id");
 
-                    b.Property<int>("AmenityId")
+                    b.Property<int>("AmenityValueId")
                         .HasColumnType("integer")
-                        .HasColumnName("amenity_id");
+                        .HasColumnName("amenity_value_id");
 
-                    b.Property<byte>("Value")
-                        .HasColumnType("smallint")
-                        .HasColumnName("value");
+                    b.HasKey("TripId", "AmenityValueId");
 
-                    b.HasKey("TripId", "AmenityId");
-
-                    b.HasIndex("AmenityId")
-                        .HasDatabaseName("ix_trip_amenity_amenity_id");
+                    b.HasIndex("AmenityValueId")
+                        .HasDatabaseName("ix_trip_amenity_amenity_value_id");
 
                     b.ToTable("trip_amenity");
                 });
@@ -289,6 +285,10 @@ namespace Carpool.Infrastructure.Migrations
                     b.Property<int>("LocationId")
                         .HasColumnType("integer")
                         .HasColumnName("location_id");
+
+                    b.Property<int>("Priority")
+                        .HasColumnType("integer")
+                        .HasColumnName("priority");
 
                     b.HasKey("TripId", "LocationId");
 
@@ -573,12 +573,12 @@ namespace Carpool.Infrastructure.Migrations
 
             modelBuilder.Entity("Carpool.Infrastructure.Entities.TripAmenityEntity", b =>
                 {
-                    b.HasOne("Carpool.Infrastructure.Entities.AmenityEntity", "Amenity")
+                    b.HasOne("Carpool.Infrastructure.Entities.AmenityValueEntity", "AmenityValue")
                         .WithMany()
-                        .HasForeignKey("AmenityId")
+                        .HasForeignKey("AmenityValueId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_trip_amenity_amenity_amenity_id");
+                        .HasConstraintName("fk_trip_amenity_amenity_value_amenity_value_id");
 
                     b.HasOne("Infrastructure.Entities.TripEntity", "Trip")
                         .WithMany("TripAmenities")
@@ -587,7 +587,7 @@ namespace Carpool.Infrastructure.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_trip_amenity__trip_trip_id");
 
-                    b.Navigation("Amenity");
+                    b.Navigation("AmenityValue");
 
                     b.Navigation("Trip");
                 });
