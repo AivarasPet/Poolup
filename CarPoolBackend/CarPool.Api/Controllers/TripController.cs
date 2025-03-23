@@ -29,25 +29,17 @@ namespace CarPool.Api.Controllers
                 tripSaveDto.Id != null
                     ? new Trip(tripSaveDto.Id.Value)
                     {
-                        DestinationLocationId = tripSaveDto.DestinationLocationId,
-                        DepartureLocationId = tripSaveDto.DepartureLocationId,
+
                     }
                     : new Trip(tripSaveDto.CarId, tripSaveDto.DriverId)
                     {
-                        DestinationLocationId = tripSaveDto.DestinationLocationId,
-                        DepartureLocationId = tripSaveDto.DepartureLocationId,
+
                     };
 
             trip.DepartureDate = tripSaveDto.DepartureDate;
             trip.CreationDate = tripSaveDto.CreationDate;
-            trip.BaggageAllowed = tripSaveDto.BaggageAllowed;
             trip.CarId = tripSaveDto.CarId;
-            trip.ConversationsAllowed = tripSaveDto.ConversationsAllowed;
-            trip.GenderAmenity = tripSaveDto.GenderAmenity;
-            trip.IsMusicPlayed = tripSaveDto.IsMusicPlayed;
-            trip.PetsAllowed = tripSaveDto.PetsAllowed;
             trip.Price = tripSaveDto.Price;
-            trip.SmokingAllowed = tripSaveDto.SmokingAllowed;
             trip.Status = tripSaveDto.Status;
             trip.TakenSeats = tripSaveDto.TakenSeats;
             trip.TotalSeats = tripSaveDto.TotalSeats;
@@ -84,8 +76,6 @@ namespace CarPool.Api.Controllers
                 Id = tripDomainObject.Id,
                 CreationDate = tripDomainObject.CreationDate,
                 DriverId = tripDomainObject.DriverId,
-                DepartureLocationId = tripDomainObject.DepartureLocationId,
-                DestinationLocationId = tripDomainObject.DestinationLocationId,
                 DepartureDate = tripDomainObject.DepartureDate,
                 Price = tripDomainObject.Price,
                 CarId = tripDomainObject.CarId!.Value,
@@ -93,12 +83,6 @@ namespace CarPool.Api.Controllers
                 TakenSeats = tripDomainObject.TakenSeats,
                 Description = tripDomainObject.Description,
                 Status = tripDomainObject.Status,
-                GenderAmenity = tripDomainObject.GenderAmenity,
-                PetsAllowed = tripDomainObject.PetsAllowed,
-                IsMusicPlayed = tripDomainObject.IsMusicPlayed,
-                BaggageAllowed = tripDomainObject.BaggageAllowed,
-                SmokingAllowed = tripDomainObject.SmokingAllowed,
-                ConversationsAllowed = tripDomainObject.ConversationsAllowed
             };
 
             return Ok(trip);

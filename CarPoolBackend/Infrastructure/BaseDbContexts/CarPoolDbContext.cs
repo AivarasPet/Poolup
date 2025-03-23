@@ -14,6 +14,10 @@ namespace Infrastructure.BaseDbContexts
 
         public DbSet<TripEntity> Trip { get; set; }
         public DbSet<TripReservationEntity> TripReservation { get; set; }
+        public DbSet<TripAmenityEntity> TripAmenity { get; set; }
+        public DbSet<AmenityEntity> Amenity { get; set; }    
+        public DbSet<AmenityValueEntity> AmenityValue { get; set; }    
+        public DbSet<TripLocationEntity> TripLocation { get; set; }    
         public DbSet<UserEntity> User { get; set; }
         public DbSet<UserInfoEntity> UserInfo { get; set; }
         public DbSet<UserPhotoEntity> UserPhoto { get; set; }
@@ -34,6 +38,10 @@ namespace Infrastructure.BaseDbContexts
             // Apply entity configurations
             modelBuilder.ApplyConfiguration(new TripCfg());
             modelBuilder.ApplyConfiguration(new TripReservationCfg());
+            modelBuilder.ApplyConfiguration(new TripLocationCfg());
+            modelBuilder.ApplyConfiguration(new AmenityCfg());
+            modelBuilder.ApplyConfiguration(new AmenityValueCfg());
+            modelBuilder.ApplyConfiguration(new TripAmenityCfg());
             modelBuilder.ApplyConfiguration(new UserCfg());
             modelBuilder.ApplyConfiguration(new UserInfoCfg());
             modelBuilder.ApplyConfiguration(new UserPhotoCfg());

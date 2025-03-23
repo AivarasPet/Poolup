@@ -9,12 +9,11 @@ namespace Infrastructure.Entities
         public int Id { get; set; }
         public int DriverId { get; set; }
         public DateTime CreationDate { get; set; }
-        public short DepartureLocationId { get; set; }
-        [ForeignKey("DepartureLocationId")]
-        public LocationEntity? DepartureLocation { get; set; }
-        public short DestinationLocationId { get; set; }
-        [ForeignKey("DestinationLocationId")]
-        public LocationEntity? DestinationLocation { get; set; }
+        // Many-to-many: Locations (Stops in the trip)
+        public List<TripLocationEntity> TripLocations { get; set; } = new();
+
+        // Many-to-many: Amenities
+        public List<TripAmenityEntity> TripAmenities { get; set; } = new();
         public DateTime DepartureDate { get; set; }
         public double Price { get; set; }
         public int? CarId { get; set; }

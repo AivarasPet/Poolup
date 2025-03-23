@@ -24,8 +24,6 @@ namespace Carpool.Domain.DomainObjects
 
         public DateTime CreationDate { get; set; }
         public int DriverId { get; set; }
-        public short DepartureLocationId { get; set; }
-        public short DestinationLocationId { get; set; }
         public DateTime DepartureDate { get; set; }
         public double Price { get; set; }
         public int? CarId { get; set; }
@@ -33,13 +31,5 @@ namespace Carpool.Domain.DomainObjects
         public int TakenSeats { get; set; }
         public string? Description { get; set; }
         public TripStatus Status { get; set; }
-
-        // Amenities
-        public GenderAmenity GenderAmenity { get; set; }
-        public bool PetsAllowed { get; set; }
-        public bool IsMusicPlayed { get; set; }
-        public bool BaggageAllowed { get; set; }
-        public bool SmokingAllowed { get; set; }
-        public bool ConversationsAllowed { get; set; }
     }
 }
