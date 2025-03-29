@@ -52,12 +52,9 @@ namespace Carpool.Infrastructure.Migrations
 
             modelBuilder.Entity("Carpool.Infrastructure.Entities.AmenityEntity", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
+                    b.Property<byte>("Id")
+                        .HasColumnType("smallint")
                         .HasColumnName("id");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<bool>("IsBoolean")
                         .HasColumnType("boolean")
@@ -84,8 +81,8 @@ namespace Carpool.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("AmenityId")
-                        .HasColumnType("integer")
+                    b.Property<byte>("AmenityId")
+                        .HasColumnType("smallint")
                         .HasColumnName("amenity_id");
 
                     b.Property<string>("Name")
@@ -286,8 +283,8 @@ namespace Carpool.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("location_id");
 
-                    b.Property<int>("Priority")
-                        .HasColumnType("integer")
+                    b.Property<byte>("Priority")
+                        .HasColumnType("smallint")
                         .HasColumnName("priority");
 
                     b.HasKey("TripId", "LocationId");

@@ -27,6 +27,12 @@ namespace CarPool.Api.Mappers
                     CarpoolApiErrorCodes.PhoneNumberWrongFormat,                
                 SystemErrorCodes.FailedToAddTripReservation =>
                     CarpoolApiErrorCodes.FailedToAddTripReservation,
+                SystemErrorCodes.InvalidTripLocations =>
+                    CarpoolApiErrorCodes.InvalidTripLocations,
+                SystemErrorCodes.AmenitiesMustBeDistinct =>
+                    CarpoolApiErrorCodes.AmenitiesMustBeDistinct,                
+                SystemErrorCodes.TripLocationPrioritiesMustBeUnique =>
+                    CarpoolApiErrorCodes.TripLocationPrioritiesMustBeUnique,
                 _ => CarpoolApiErrorCodes.UnknownError,
             };
 

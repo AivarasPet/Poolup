@@ -32,7 +32,7 @@ namespace CarPool
 {
     class Program
     {
-        static void Main(string[] args)
+        static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -145,6 +145,7 @@ namespace CarPool
 
             // Registering Services and Repositories
             #region Services and Repositories
+            builder.Services.AddSingleton<IWebCache, WebCache>();
             builder.Services.AddSingleton<IUserIdProvider, SignalRUserIdProvider>();
             builder.Services.AddSingleton<LocationPredictionQueue>();
             builder.Services.AddSingleton<ConversationParticipantCache>();
@@ -235,6 +236,9 @@ namespace CarPool
             {
                 var dbContext = scope.ServiceProvider.GetRequiredService<CarPoolDbContext>();
                 dbContext.Database.Migrate();
+
+                var webCache = scope.ServiceProvider.GetRequiredService<IWebCache>();
+                await webCache.Reset();
             }
 
             // Run the application

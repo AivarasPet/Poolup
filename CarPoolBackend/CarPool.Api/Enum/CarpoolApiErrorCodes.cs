@@ -16,5 +16,8 @@
         PhotoUploadSizeLimitReached = 12,
         PhotoFetchLimitExceeded = 13,
         PhotoFetchRequiresUserIds = 14,
+        InvalidTripLocations = 15,
+        AmenitiesMustBeDistinct = 16,
+        TripLocationPrioritiesMustBeUnique = 17,
     }
 }

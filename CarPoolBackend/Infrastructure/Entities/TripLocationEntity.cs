@@ -9,6 +9,6 @@ namespace Carpool.Infrastructure.Entities
 
         public int LocationId { get; set; }
         public LocationEntity Location { get; set; } = null!;
-        public int Priority { get; set; }
+        public byte Priority { get; set; }
     }
 }

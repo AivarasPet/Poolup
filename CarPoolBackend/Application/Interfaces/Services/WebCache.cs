@@ -1,0 +1,25 @@
+﻿using Carpool.Application.Interfaces.Repositories;
+using Carpool.Domain.DomainObjects;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Carpool.Application.Interfaces.Services
+{
+    public class WebCache : IWebCache
+    {
+        private readonly IServiceProvider _serviceProvider;
+
+        public WebCache(IServiceProvider serviceProvider)
+        {
+            _serviceProvider = serviceProvider;
+        }
+
+        public List<Amenity> Amenities { private set; get; }
+
+        public async Task Reset()
+        {
+            using var scope = _serviceProvider.CreateScope();
+            var tripRepository = scope.ServiceProvider.GetRequiredService<ITripRepository>();
+            Amenities = await tripRepository.GetAmenities();
+        }
+    }
+}

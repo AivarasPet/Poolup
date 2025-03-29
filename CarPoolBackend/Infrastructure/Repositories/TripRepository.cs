@@ -1,5 +1,6 @@
 ﻿using Carpool.Application.Interfaces.Repositories;
 using Carpool.Domain.DomainObjects;
+using Carpool.Domain.Enum;
 using Carpool.Domain.Filters;
 using Carpool.Infrastructure.Entities;
 using Carpool.Infrastructure.Factories;
@@ -29,7 +30,7 @@ namespace Infrastructure.Repositories
             // Retrieve the existing Trip and related entities (only for existing trips)
             TripEntity entity = null;
 
-            if (domainObject.Id == 0 || domainObject.Id == null)
+            if (domainObject.Id == 0)
             {
                 // New Trip, don't fetch from DB
                 entity = new TripEntity
@@ -44,7 +45,30 @@ namespace Infrastructure.Repositories
                     TakenSeats = domainObject.TakenSeats,
                     TotalSeats = domainObject.TotalSeats,
                 };
+
+                // Add the new trip to the database
                 _dbContext.Trip.Add(entity);
+                await _dbContext.SaveChangesAsync();
+
+                // Add new related entities for a new trip
+                var newAmenities = domainObject.TripAmenities
+                    .Select(a => new TripAmenityEntity
+                    {
+                        TripId = entity.Id, // Set TripId after entity is saved
+                        AmenityValueId = a.AmenityValueId
+                    })
+                    .ToList();
+                _dbContext.TripAmenity.AddRange(newAmenities);
+
+                var newLocations = domainObject.TripLocations
+                    .Select(a => new TripLocationEntity
+                    {
+                        TripId = entity.Id, // Set TripId after entity is saved
+                        LocationId = a.Id
+                    })
+                    .ToList();
+                _dbContext.TripLocation.AddRange(newLocations);
+
             }
             else
             {
@@ -52,11 +76,11 @@ namespace Infrastructure.Repositories
                 entity = await _dbContext.Trip
                     .Include(t => t.TripLocations)
                     .Include(t => t.TripAmenities)
-                    .FirstOrDefaultAsync(t => t.Id == domainObject.Id);
+                    .FirstOrDefaultAsync(t => t.Id == domainObject.Id && t.DriverId == domainObject.DriverId);
 
                 if (entity == null)
                 {
-                    throw new InvalidOperationException("Trip not found.");
+                    return null;
                 }
 
                 // Update properties
@@ -73,63 +97,71 @@ namespace Infrastructure.Repositories
                 // Attach entity and mark as modified for update
                 _dbContext.Trip.Attach(entity);
                 _dbContext.Entry(entity).State = EntityState.Modified;
+
+                #region Amenities
+                // Update amenities (no DB reads inside loop)
+                var tripAmenityIds = domainObject.TripAmenities.Select(a => a.AmenityId).ToList();
+
+                // Remove old amenities not in the new list
+                var amenitiesToRemove = entity.TripAmenities
+                    .Where(q => !tripAmenityIds.Contains(q.AmenityValue.AmenityId))
+                    .ToList();
+
+                _dbContext.TripAmenity.RemoveRange(amenitiesToRemove);
+
+                // Add new amenities
+                var newAmenities = domainObject.TripAmenities
+                    .Where(a => !entity.TripAmenities.Any(ta => ta.AmenityValue.AmenityId == a.AmenityId))
+                    .Select(a => new TripAmenityEntity
+                    {
+                        TripId = entity.Id,
+                        AmenityValueId = a.AmenityValueId
+                    })
+                    .ToList();
+
+                // Insert new amenities
+                _dbContext.TripAmenity.AddRange(newAmenities);
+                #endregion
+
+                #region TripLocations
+                // Update trip locations (no DB reads inside loop)
+                var tripLocationIds = domainObject.TripLocations.Select(a => a.Id).ToList();
+
+                // Remove old locations not in the new list
+                var locationsToRemove = entity.TripLocations
+                    .Where(q => !tripLocationIds.Contains(q.LocationId))
+                    .ToList();
+
+                _dbContext.TripLocation.RemoveRange(locationsToRemove);
+
+                // Add new locations
+                var newLocations = domainObject.TripLocations
+                    .Where(a => !entity.TripLocations.Any(ta => ta.LocationId == a.Id))
+                    .Select(a => new TripLocationEntity
+                    {
+                        TripId = entity.Id,
+                        LocationId = a.Id
+                    })
+                    .ToList();
+
+                // Insert new locations
+                _dbContext.TripLocation.AddRange(newLocations);
+                #endregion
             }
-
-            #region Amenities
-            // Update amenities (no DB reads inside loop)
-            var tripAmenityIds = domainObject.TripAmenities.Select(a => a.AmenityId).ToList();
-
-            // Remove old amenities not in the new list
-            var amenitiesToRemove = entity.TripAmenities
-                .Where(q => !tripAmenityIds.Contains(q.AmenityValue.AmenityId))
-                .ToList();
-
-            _dbContext.TripAmenity.RemoveRange(amenitiesToRemove);
-
-            // Add new amenities
-            var newAmenities = domainObject.TripAmenities
-                .Where(a => !entity.TripAmenities.Any(ta => ta.AmenityValue.AmenityId == a.AmenityId))
-                .Select(a => new TripAmenityEntity
-                {
-                    TripId = domainObject.Id,
-                    AmenityValueId = a.AmenityValueId
-                })
-                .ToList();
-
-            _dbContext.TripAmenity.AddRange(newAmenities);
-            #endregion
-
-            #region TripLocations
-            // Update trip locations (no DB reads inside loop)
-            var tripLocationIds = domainObject.TripLocations.Select(a => a.Id).ToList();
-
-            // Remove old locations not in the new list
-            var locationsToRemove = entity.TripLocations
-                .Where(q => !tripLocationIds.Contains(q.LocationId))
-                .ToList();
-
-            _dbContext.TripLocation.RemoveRange(locationsToRemove);
-
-            // Add new locations
-            var newLocations = domainObject.TripLocations
-                .Where(a => !entity.TripLocations.Any(ta => ta.LocationId == a.Id))
-                .Select(a => new TripLocationEntity
-                {
-                    TripId = domainObject.Id,
-                    LocationId = a.Id
-                })
-                .ToList();
-
-            _dbContext.TripLocation.AddRange(newLocations);
-            #endregion
 
             // Save changes to the database
             await _dbContext.SaveChangesAsync();
 
             // Update the Id after the database insert (in case of a new trip)
-            domainObject.UpdateIdAfterDbInsert(entity.Id);
+            if (domainObject.Id == 0 || domainObject.Id == null)
+            {
+                // Set the domainObject Id after insertion for the new trip
+                domainObject.UpdateIdAfterDbInsert(entity.Id);
+            }
+
             return domainObject;
         }
+
         public async Task<IEnumerable<Trip>> SearchAsync(TripFilter predicate)
         {
             IQueryable<TripEntity> queryable = _dbContext.Trip
@@ -164,9 +196,19 @@ namespace Infrastructure.Repositories
             return results;
         }
 
-        public Task DeleteAsync(Guid id)
+        public async Task<List<Amenity>> GetAmenities()
         {
-            throw new NotImplementedException();
+            return await _dbContext.Amenity.Include(q => q.Values).Select(q => new Amenity()
+            {
+                Id = (Amenities)q.Id,
+                IsBoolean = q.IsBoolean,
+                Name = q.Name,
+                Values = q.Values.Select(z => new AmenityValue()
+                {
+                    Name = z.Name,
+                    Value = z.Value
+                }).ToList()
+            }).ToListAsync();
         }
     }
 }

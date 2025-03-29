@@ -1,6 +1,7 @@
 ﻿using Carpool.Infrastructure.Entities;
 using Infrastructure.BaseDbContexts;
 using Microsoft.EntityFrameworkCore;
+using Carpool.Domain.Enum;
 
 namespace Updater.Seed
 {
@@ -14,6 +15,115 @@ namespace Updater.Seed
         }
 
         public async Task SeedData()
+        {
+            await SeedAmenitiesAsync();
+            await SeedLocationsAsync(); 
+        }
+
+        public async Task SeedAmenitiesAsync()
+        {
+            var existingAmenities = await _context.Amenity.Include(a => a.Values).ToListAsync();
+            var amenitiesToSeed = new List<AmenityEntity>
+    {
+        new AmenityEntity
+        {
+            Id = (byte)Amenities.PetsAllowed,
+            IsBoolean = true,
+            Name = "Pets allowed",
+            Values = new List<AmenityValueEntity>
+            {
+                new() { AmenityId = (byte)Amenities.PetsAllowed, Name = "Yes", Value = 1 },
+                new() { AmenityId = (byte)Amenities.PetsAllowed, Name = "No", Value = 0 },
+            }
+        },
+        new AmenityEntity
+        {
+            Id = (byte)Amenities.Music,
+            IsBoolean = true,
+            Name = "Music",
+            Values = new List<AmenityValueEntity>
+            {
+                new() { AmenityId = (byte)Amenities.Music, Name = "Yes", Value = 1 },
+                new() { AmenityId = (byte)Amenities.Music, Name = "No", Value = 0 },
+            }
+        },
+        new AmenityEntity
+        {
+            Id = (byte)Amenities.Talking,
+            IsBoolean = true,
+            Name = "Talking",
+            Values = new List<AmenityValueEntity>
+            {
+                new() { AmenityId = (byte)Amenities.Talking, Name = "Yes", Value = 1 },
+                new() { AmenityId = (byte)Amenities.Talking, Name = "No", Value = 0 },
+            }
+        },
+        new AmenityEntity
+        {
+            Id = (byte)Amenities.Smoking,
+            IsBoolean = true,
+            Name = "Smoking",
+            Values = new List<AmenityValueEntity>
+            {
+                new() { AmenityId = (byte)Amenities.Smoking, Name = "Yes", Value = 1 },
+                new() { AmenityId = (byte)Amenities.Smoking, Name = "No", Value = 0 },
+            }
+        },
+        new AmenityEntity
+        {
+            Id = (byte)Amenities.GenderPreference,
+            IsBoolean = false,
+            Name = "Gender Preference",
+            Values = new List<AmenityValueEntity>
+            {
+                new() { AmenityId = (byte)Amenities.GenderPreference, Name = "Any", Value = (byte)GenderAmenity.Any },
+                new() { AmenityId = (byte)Amenities.GenderPreference, Name = "Women only", Value = (byte)GenderAmenity.WomenOnly },
+                new() { AmenityId = (byte)Amenities.GenderPreference, Name = "Men only", Value = (byte)GenderAmenity.MenOnly },
+            }
+        },
+        new AmenityEntity
+        {
+            Id = (byte)Amenities.Luggage,
+            IsBoolean = true,
+            Name = "Luggage",
+            Values = new List<AmenityValueEntity>
+            {
+                new() { AmenityId = (byte)Amenities.Luggage, Name = "Yes", Value = 1 },
+                new() { AmenityId = (byte)Amenities.Luggage, Name = "No", Value = 0 },
+            }
+        }
+    };
+
+            foreach (var amenity in amenitiesToSeed)
+            {
+                var existingAmenity = existingAmenities.FirstOrDefault(a => a.Id == amenity.Id);
+                if (existingAmenity != null)
+                {
+                    existingAmenity.Name = amenity.Name;
+                    existingAmenity.IsBoolean = amenity.IsBoolean;
+
+                    foreach (var newValue in amenity.Values)
+                    {
+                        var existingValue = existingAmenity.Values.FirstOrDefault(v => v.Value == newValue.Value);
+                        if (existingValue == null)
+                        {
+                            existingAmenity.Values.Add(newValue);
+                        }
+                        else
+                        {
+                            existingValue.Name = newValue.Name;
+                        }
+                    }
+                }
+                else
+                {
+                    _context.Amenity.Add(amenity);
+                }
+            }
+
+            await _context.SaveChangesAsync();
+        }
+        public async Task SeedLocationsAsync()
         {
             List<LocationEntity> entities = new List<LocationEntity>
             {

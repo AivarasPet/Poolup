@@ -3,6 +3,8 @@ using Carpool.Domain.DomainObjects;
 using Carpool.Domain.Dto;
 using Carpool.Domain.Filters;
 using CarPool.Api.DTOs.Trip;
+using CarPool.Api.Enum;
+using CarPool.Api.Mappers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -23,18 +25,16 @@ namespace CarPool.Api.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Save([FromBody] TripDto tripSaveDto)
+        public async Task<IActionResult> Save([FromBody] TripSaveDto tripSaveDto)
         {
             List<TripLocation> tripLocations = tripSaveDto.Locations.Select(q => new TripLocation() {
-                Id = q.Id,
+                Id = q.LocationId,
                 Priority = q.Priority,
             }).ToList();
 
             List<TripAmenity> tripAmenities = tripSaveDto.Amenities.Select(q => new TripAmenity()
             {
-                AmenityId = q.Id,
-                IsBoolean = q.IsBoolean,
-                Value = q.Value,
+                AmenityValueId = q.AmenityValueId,
             }).ToList();
 
             Trip trip =
@@ -43,21 +43,24 @@ namespace CarPool.Api.Controllers
                     {
                         
                     }
-                    : new Trip(tripSaveDto.CarId, tripSaveDto.DriverId, tripAmenities, tripLocations)
+                    : new Trip(tripSaveDto.CarId, _userTokenService.UserId, tripAmenities, tripLocations)
                     {
 
                     };
 
             trip.DepartureDate = tripSaveDto.DepartureDate;
-            trip.CreationDate = tripSaveDto.CreationDate;
             trip.CarId = tripSaveDto.CarId;
             trip.Price = tripSaveDto.Price;
             trip.Status = tripSaveDto.Status;
-            trip.TakenSeats = tripSaveDto.TakenSeats;
             trip.TotalSeats = tripSaveDto.TotalSeats;
 
             trip.DriverId = _userTokenService.UserId;
             var result = await _tripService.SaveAsync(trip);
+
+            if(!result.IsSuccess)
+            {
+                return BadRequest(ErrorResponseFactory.Get(result.ErrorCode!.Value));
+            }
 
             tripSaveDto.Id = trip.Id;
             return Ok(tripSaveDto);

@@ -20,5 +20,8 @@
         PhoneNumberWrongFormat = 15,
         FailedToAddTripReservation = 16,
         UnexpectedError = 17,
+        AmenitiesMustBeDistinct = 18,
+        InvalidTripLocations = 19,
+        TripLocationPrioritiesMustBeUnique = 20,
     }
 }

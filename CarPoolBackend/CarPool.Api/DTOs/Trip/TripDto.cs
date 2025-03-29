@@ -1,4 +1,5 @@
-﻿using Carpool.Domain.Enum;
+﻿using System.ComponentModel.DataAnnotations;
+using Carpool.Domain.Enum;
 
 namespace CarPool.Api.DTOs.Trip
 {
@@ -13,7 +14,6 @@ namespace CarPool.Api.DTOs.Trip
         public int CarId { get; set; }
         public int TotalSeats { get; set; }
         public int TakenSeats { get; set; }
-        public int PickupRadiusInMeters { get; set; }
         public TripStatus Status { get; set; }
         public required List<AmenityDto> Amenities { get; set; }
         public required List<TripLocationDto> Locations { get; set; }

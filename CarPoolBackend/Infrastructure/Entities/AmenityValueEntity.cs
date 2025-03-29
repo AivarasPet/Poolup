@@ -3,7 +3,7 @@
     public class AmenityValueEntity
     {
         public int Id { get; set; }
-        public int AmenityId { get; set; }
+        public byte AmenityId { get; set; }
         public AmenityEntity Amenity { get; set; } = null!;
 
         public byte Value { get; set; } // Stores the actual value

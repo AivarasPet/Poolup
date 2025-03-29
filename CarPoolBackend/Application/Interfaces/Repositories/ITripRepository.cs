@@ -1,4 +1,5 @@
-﻿using Carpool.Domain.DomainObjects;
+﻿using Carpool.Application.Objects;
+using Carpool.Domain.DomainObjects;
 using Carpool.Domain.Filters;
 
 namespace Carpool.Application.Interfaces.Repositories
@@ -8,5 +9,6 @@ namespace Carpool.Application.Interfaces.Repositories
         public Task<Trip> SaveAsync(Trip domainObject);
         public Task<IEnumerable<Trip>> SearchAsync(TripFilter predicate);
         public Task<Trip> GetByIdAsync(int id);
+        public Task<List<Amenity>> GetAmenities();
     }
 }

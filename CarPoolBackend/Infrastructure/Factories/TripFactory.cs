@@ -16,6 +16,7 @@ namespace Carpool.Infrastructure.Factories
 
             List<TripAmenity> tripAmenities = entity.TripAmenities.Select(q => new TripAmenity()
             {
+                AmenityValueId = q.AmenityValueId,
                 AmenityId = q.AmenityValue.AmenityId,
                 IsBoolean = q.AmenityValue.Amenity.IsBoolean,
                 Value = q.AmenityValue.Value,
