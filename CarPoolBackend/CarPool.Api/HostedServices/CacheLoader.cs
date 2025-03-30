@@ -7,7 +7,6 @@ namespace CarPool.Api.HostedServices
     public class CacheLoader : IHostedService
     {
         private readonly IServiceScopeFactory _serviceScopeFactory;
-        private Timer _locationPredictionTimer;
         private Timer _conversationParticipantTimer;
         private ILogger<CacheLoader> _logger;
         private const int _predictionUpdateIntervalInMinutes = 20;
@@ -17,27 +16,7 @@ namespace CarPool.Api.HostedServices
         {
             _serviceScopeFactory = serviceScopeFactory;
             _logger = logger;
-            _locationPredictionTimer = new Timer();
             _conversationParticipantTimer = new Timer();
-        }
-
-        public async void OnLocationPredictionTimerElapsed(object? sender, ElapsedEventArgs e)
-        {
-            try
-            {
-                using var scope = _serviceScopeFactory.CreateScope();
-                var mapsApiPredictionCacheLoadHandler = scope.ServiceProvider.GetRequiredService<MapsApiPredictionCacheLoadHandler>();
-                await mapsApiPredictionCacheLoadHandler.ExecuteAsync();
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error occurred while updating location prediction cache");
-            }
-            finally
-            {
-                _locationPredictionTimer.Interval = TimeSpan.FromMinutes(_predictionUpdateIntervalInMinutes).TotalMilliseconds;
-                _locationPredictionTimer.Start();
-            }
         }
 
         public async void OnConversationParticipantTimerElapsed(object? sender, ElapsedEventArgs e)
@@ -63,10 +42,6 @@ namespace CarPool.Api.HostedServices
         {
             _logger.LogInformation("CacheLoader service started.");
 
-            _locationPredictionTimer.Elapsed += OnLocationPredictionTimerElapsed;
-            _locationPredictionTimer.AutoReset = false;
-            _locationPredictionTimer.Enabled = true;
-
             _conversationParticipantTimer.Elapsed += OnConversationParticipantTimerElapsed;
             _conversationParticipantTimer.AutoReset = false;
             _conversationParticipantTimer.Enabled = true;
@@ -77,9 +52,6 @@ namespace CarPool.Api.HostedServices
         public Task StopAsync(CancellationToken cancellationToken)
         {
             _logger.LogInformation("CacheLoader service stopped.");
-
-            _locationPredictionTimer.Stop();
-            _locationPredictionTimer.Dispose();  
             
             _conversationParticipantTimer.Stop();
             _conversationParticipantTimer.Dispose();

@@ -21,4 +21,8 @@
     <ProjectReference Include="..\Domain\Carpool.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Interfaces\Handlers\" />
+  </ItemGroup>
+
 </Project>

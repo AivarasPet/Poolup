@@ -26,7 +26,6 @@ namespace Infrastructure.BaseDbContexts
         public DbSet<ConversationParticipantEntity> ConversationParticipant { get; set; }
         public DbSet<MessageEntity> Message { get; set; }
         public DbSet<UserReviewEntity> UserReview { get; set; }
-        public DbSet<LocationPrediction> LocationPrediction { get; set; }
         public DbSet<LocationEntity> Location { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

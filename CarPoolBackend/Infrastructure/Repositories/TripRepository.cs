@@ -96,7 +96,7 @@ namespace Infrastructure.Repositories
 
                 if (entity == null)
                 {
-                    return null;
+                    return null!;
                 }
 
                 // Update properties
@@ -168,7 +168,7 @@ namespace Infrastructure.Repositories
             await _dbContext.SaveChangesAsync();
 
             // Update the Id after the database insert (in case of a new trip)
-            if (domainObject.Id == 0 || domainObject.Id == null)
+            if (domainObject.Id == 0)
             {
                 // Set the domainObject Id after insertion for the new trip
                 domainObject.UpdateIdAfterDbInsert(entity.Id);

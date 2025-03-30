@@ -1,19 +1,17 @@
 using System.Text;
+using Carpool.Application.Handlers;
+using Carpool.Application.Interfaces;
+using Carpool.Application.Interfaces.Repositories;
+using Carpool.Application.Interfaces.Services;
+using Carpool.Application.Services;
+using Carpool.Domain.DomainObjects;
+using Carpool.Infrastructure.Repositories;
+using Carpool.Infrastructure.Services;
 using CarPool.Api.BackgroundServices;
 using CarPool.Api.HostedServices;
 using CarPool.Api.Middleware;
 using CarPool.Api.Options;
 using CarPool.Api.SignalR;
-using Carpool.Application.Handlers;
-using Carpool.Application.Interfaces;
-using Carpool.Application.Interfaces.Handlers;
-using Carpool.Application.Interfaces.Repositories;
-using Carpool.Application.Interfaces.Services;
-using Carpool.Application.Services;
-using Carpool.Domain.DomainObjects;
-using Carpool.Infrastructure.Options;
-using Carpool.Infrastructure.Repositories;
-using Carpool.Infrastructure.Services;
 using Confluent.Kafka;
 using IdGen.DependencyInjection;
 using Infrastructure.BaseDbContexts;
@@ -83,9 +81,6 @@ namespace CarPool
 
             builder.Services.Configure<VonageOptions>(builder.Configuration.GetSection("Vonage"));
             builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
-            builder.Services.Configure<GoogleMapsOptions>(
-                builder.Configuration.GetSection("GoogleMaps")
-            );
             builder.Services.Configure<KafkaOptions>(builder.Configuration.GetSection("Kafka"));
 
             // Adding IdGen (you can also add it to appsettings if needed)
@@ -147,26 +142,11 @@ namespace CarPool
             #region Services and Repositories
             builder.Services.AddSingleton<IWebCache, WebCache>();
             builder.Services.AddSingleton<IUserIdProvider, SignalRUserIdProvider>();
-            builder.Services.AddSingleton<LocationPredictionQueue>();
             builder.Services.AddSingleton<ConversationParticipantCache>();
             builder.Services.AddScoped<IBigIntIdGenerator, BigIntIdGenerator>();
-            builder.Services.AddScoped<IMapsClient, GoogleMapsClient>();
-            builder.Services.AddScoped<
-                IMapsApiResponseCacheService,
-                GoogleMapsResponseCacheService
-            >();
-            builder.Services.AddScoped<MapsApiPredictionCacheLoadHandler>();
             builder.Services.AddScoped<ConversationParticipantCacheLoadHandler>();
             builder.Services.AddScoped<ILocationRepository, LocationRepository>();
             builder.Services.AddScoped<ILocationService, LocationService>();
-            builder.Services.AddScoped<
-                ILocationPredictionInsertHandler,
-                LocationPredictionInsertHandler
-            >();
-            builder.Services.AddScoped<
-                ILocationPredictionRepository,
-                LocationPredictionRepository
-            >();
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
             builder.Services.AddScoped<IUserRepository, UserRepository>();
             builder.Services.AddScoped<IUserService, UserService>();
@@ -191,7 +171,6 @@ namespace CarPool
             #endregion
 
             builder.Services.AddHostedService<CacheLoader>();
-            builder.Services.AddHostedService<BatchInserter>();
             builder.Services.AddHostedService<MessageInserter>();
             builder.Services.AddHostedService<MessageNotificationSender>();
 

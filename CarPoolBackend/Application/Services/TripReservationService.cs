@@ -85,7 +85,14 @@ namespace Carpool.Application.Services
                 domainObject.UserId = _userTokenService.UserId;
             }
 
-            Trip trip = await _tripRepository.GetByIdAsync(domainObject.TripId);
+            Trip? trip = await _tripRepository.GetByIdAsync(domainObject.TripId);
+            if (trip == null)
+            {
+                return new ServiceResult<TripReservation>
+                {
+                    ErrorCode = SystemErrorCodes.TripNotFound
+                };
+            }
             domainObject.TripId = trip.Id;
 
             await _unitOfWork.BeginTransactionAsync();
