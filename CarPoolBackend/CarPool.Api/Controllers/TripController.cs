@@ -1,9 +1,7 @@
 ﻿using Carpool.Application.Interfaces;
 using Carpool.Domain.DomainObjects;
-using Carpool.Domain.Dto;
 using Carpool.Domain.Filters;
 using CarPool.Api.DTOs.Trip;
-using CarPool.Api.Enum;
 using CarPool.Api.Mappers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -67,10 +65,10 @@ namespace CarPool.Api.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<List<TripListItemDto>>> List()
+        public async Task<ActionResult<List<TripListItemDto>>> List([FromQuery] TripFilter tripFilter)
         {
             IEnumerable<Trip> fetchedItems = await _tripService.SearchAsync(
-                new TripFilter() { DriverId = _userTokenService.UserId }
+                tripFilter
             );
 
             List<TripListItemDto> list = fetchedItems
@@ -79,6 +77,7 @@ namespace CarPool.Api.Controllers
                     Id = q.Id,
                     CreationDate = q.CreationDate,
                     DriverName = q.DriverName,
+                    Price = q.Price,
                     Locations = q.TripLocations.Select(l => new TripLocationDto()
                     {
                         Id = l.Id,
@@ -102,6 +101,11 @@ namespace CarPool.Api.Controllers
         public async Task<ActionResult<TripDto>> GetById(int id)
         {
             var tripDomainObject = await _tripService.GetByIdAsync(id);
+
+            if (tripDomainObject == null)
+            {
+                return NotFound();
+            }
 
             TripDto trip = new()
             {

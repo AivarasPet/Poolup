@@ -11,17 +11,19 @@ namespace Carpool.Application.Services
     public class TripService : ITripService
     {
         private readonly ITripRepository _tripRepository;
+        private readonly ICarRepository _carRepository;
         private readonly IUserTokenService _userTokenService;
         private readonly IWebCache _webCache;
 
-        public TripService(ITripRepository tripRepository, IUserTokenService userTokenService, IWebCache webCache)
+        public TripService(ITripRepository tripRepository, IUserTokenService userTokenService, IWebCache webCache, ICarRepository carRepository)
         {
             _userTokenService = userTokenService;
             _tripRepository = tripRepository;
             _webCache = webCache;
+            _carRepository = carRepository;
         }
 
-        public async Task<Trip> GetByIdAsync(int id) => await _tripRepository.GetByIdAsync(id);
+        public async Task<Trip?> GetByIdAsync(int id) => await _tripRepository.GetByIdAsync(id);
 
         public async Task<ServiceResult<Trip>> SaveAsync(Trip domainObject)
         {
@@ -47,10 +49,15 @@ namespace Carpool.Application.Services
                 return ServiceResult<Trip>.Error(SystemErrorCodes.AmenitiesMustBeDistinct);
             }
 
-            // TODO: Add validation if car belongs to driver
+            var car = await _carRepository.GetByIdAsync(domainObject.CarId.Value, domainObject.DriverId);
+            if(car == null)
+            {
+                return ServiceResult<Trip>.Error(SystemErrorCodes.UserHasNoAccessToThisCar);
+            }
 
             if (!domainObject.IsNew)
             {
+                // TODO: Move to repo
                 Trip current = await _tripRepository.GetByIdAsync(domainObject.Id);
                 if (domainObject.DriverId != current.DriverId)
                 {

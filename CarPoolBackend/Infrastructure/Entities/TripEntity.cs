@@ -8,6 +8,7 @@ namespace Infrastructure.Entities
     {
         public int Id { get; set; }
         public int DriverId { get; set; }
+        // TODO: remove millis
         public DateTime CreationDate { get; set; }
         // Many-to-many: Locations (Stops in the trip)
         public List<TripLocationEntity> TripLocations { get; set; } = new();

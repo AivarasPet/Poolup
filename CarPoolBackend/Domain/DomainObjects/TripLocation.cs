@@ -3,7 +3,7 @@
     public class TripLocation
     {
         public int Id { get; set; }
-        public int Priority { get; set; }
+        public byte Priority { get; set; }
         public string? Name { get; set; }
     }
 }

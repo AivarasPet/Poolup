@@ -7,6 +7,7 @@ using Carpool.Infrastructure.Factories;
 using Infrastructure.BaseDbContexts;
 using Infrastructure.Entities;
 using Microsoft.EntityFrameworkCore;
+using static Dapper.SqlMapper;
 
 namespace Infrastructure.Repositories
 {
@@ -19,16 +20,30 @@ namespace Infrastructure.Repositories
             _dbContext = dbContext;
         }
 
-        public async Task<Trip> GetByIdAsync(int id)
+        public async Task<Trip?> GetByIdAsync(int id)
         {
-            IEnumerable<Trip> inquiries = await SearchAsync(new TripFilter() { Id = id });
-            return inquiries.First();
+            TripEntity? tripEntity = await _dbContext.Trip
+                   .Include(q => q.TripLocations)
+                   .ThenInclude(q => q.Location)
+                   .Include(q => q.Driver)
+                   .ThenInclude(q => q.Info)
+                   .Include(q => q.TripAmenities)
+                   .ThenInclude(q => q.AmenityValue)
+                   .ThenInclude(q => q.Amenity)
+                   .FirstOrDefaultAsync(q => q.Id == id);
+
+            if (tripEntity == null)
+            {
+                return null;
+            }
+
+            return TripFactory.Create(tripEntity);
         }
 
         public async Task<Trip> SaveAsync(Trip domainObject)
         {
             // Retrieve the existing Trip and related entities (only for existing trips)
-            TripEntity entity = null;
+            TripEntity? entity = null;
 
             if (domainObject.Id == 0)
             {
@@ -42,7 +57,6 @@ namespace Infrastructure.Repositories
                     CarId = domainObject.CarId,
                     Price = domainObject.Price,
                     Status = domainObject.Status,
-                    TakenSeats = domainObject.TakenSeats,
                     TotalSeats = domainObject.TotalSeats,
                 };
 
@@ -54,8 +68,8 @@ namespace Infrastructure.Repositories
                 var newAmenities = domainObject.TripAmenities
                     .Select(a => new TripAmenityEntity
                     {
-                        TripId = entity.Id, // Set TripId after entity is saved
-                        AmenityValueId = a.AmenityValueId
+                        TripId = entity.Id,
+                        AmenityValueId = a.AmenityValueId,
                     })
                     .ToList();
                 _dbContext.TripAmenity.AddRange(newAmenities);
@@ -63,8 +77,9 @@ namespace Infrastructure.Repositories
                 var newLocations = domainObject.TripLocations
                     .Select(a => new TripLocationEntity
                     {
-                        TripId = entity.Id, // Set TripId after entity is saved
-                        LocationId = a.Id
+                        TripId = entity.Id, 
+                        LocationId = a.Id,
+                        Priority = a.Priority,
                     })
                     .ToList();
                 _dbContext.TripLocation.AddRange(newLocations);
@@ -91,7 +106,6 @@ namespace Infrastructure.Repositories
                 entity.CarId = domainObject.CarId;
                 entity.Price = domainObject.Price;
                 entity.Status = domainObject.Status;
-                entity.TakenSeats = domainObject.TakenSeats;
                 entity.TotalSeats = domainObject.TotalSeats;
 
                 // Attach entity and mark as modified for update
@@ -162,34 +176,36 @@ namespace Infrastructure.Repositories
             return domainObject;
         }
 
-        public async Task<IEnumerable<Trip>> SearchAsync(TripFilter predicate)
+        public async Task<IEnumerable<Trip>> SearchAsync(TripFilter tripFilter)
         {
             IQueryable<TripEntity> queryable = _dbContext.Trip
                 .Include(q => q.TripLocations)
+                .ThenInclude(q => q.Location)
                 .Include(q => q.Driver)
+                .ThenInclude(q => q.Info)
                 .Include(q => q.TripAmenities)
                 .ThenInclude(q => q.AmenityValue)
                 .ThenInclude(q => q.Amenity)
                 .Where(q =>
-                    (predicate.Id == null || predicate.Id == q.Id)
-                    && (predicate.DriverId == null || predicate.DriverId.Value == q.DriverId)
+                    (tripFilter.Id == null || tripFilter.Id == q.Id)
+                    && (tripFilter.DriverId == null || tripFilter.DriverId.Value == q.DriverId)
                 );
 
             // Filtering by location
-            if(predicate.DestinationLocationId != null && predicate.DepartureLocationId != null)
+            if(tripFilter.DestinationLocationId != null && tripFilter.DepartureLocationId != null)
             {
                 queryable = queryable.Where(q =>
-                    q.TripLocations.Any(t1 => t1.LocationId == predicate.DestinationLocationId) &&
-                    q.TripLocations.Any(t2 => t2.LocationId == predicate.DepartureLocationId) &&
-                    q.TripLocations.Where(t1 => t1.LocationId == predicate.DestinationLocationId)
+                    q.TripLocations.Any(t1 => t1.LocationId == tripFilter.DestinationLocationId) &&
+                    q.TripLocations.Any(t2 => t2.LocationId == tripFilter.DepartureLocationId) &&
+                    q.TripLocations.Where(t1 => t1.LocationId == tripFilter.DestinationLocationId)
                                    .Any(t1 => q.TripLocations
-                                               .Where(t2 => t2.LocationId == predicate.DepartureLocationId)
+                                               .Where(t2 => t2.LocationId == tripFilter.DepartureLocationId)
                                                .Any(t2 => t1.Priority > t2.Priority)
                                    )
                 );
             }
 
-            var results = await queryable
+            var results = await queryable.OrderBy(q => q.DepartureDate).Skip((tripFilter.CurrentPage - 1) * tripFilter.PageSize).Take(tripFilter.PageSize)
                 .Select(entity => TripFactory.Create(entity))
                 .ToListAsync();
 
