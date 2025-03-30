@@ -1,5 +1,6 @@
 ﻿using Carpool.Application.Interfaces.Repositories;
 using Carpool.Domain.DomainObjects;
+using Carpool.Domain.Dto;
 using Carpool.Domain.Enum;
 using Carpool.Domain.Filters;
 using Carpool.Infrastructure.Entities;
@@ -7,7 +8,7 @@ using Carpool.Infrastructure.Factories;
 using Infrastructure.BaseDbContexts;
 using Infrastructure.Entities;
 using Microsoft.EntityFrameworkCore;
-using static Dapper.SqlMapper;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Infrastructure.Repositories
 {
@@ -176,7 +177,7 @@ namespace Infrastructure.Repositories
             return domainObject;
         }
 
-        public async Task<IEnumerable<Trip>> SearchAsync(TripFilter tripFilter)
+        public async Task<PagedListDto<Trip>> SearchAsync(TripFilter tripFilter)
         {
             IQueryable<TripEntity> queryable = _dbContext.Trip
                 .Include(q => q.TripLocations)
@@ -205,11 +206,21 @@ namespace Infrastructure.Repositories
                 );
             }
 
+            var totalCount = await queryable.CountAsync();
             var results = await queryable.OrderBy(q => q.DepartureDate).Skip((tripFilter.CurrentPage - 1) * tripFilter.PageSize).Take(tripFilter.PageSize)
                 .Select(entity => TripFactory.Create(entity))
                 .ToListAsync();
 
-            return results;
+            PagedListDto<Trip> toReturn = new()
+            {
+                CurrentPage = tripFilter.CurrentPage,
+                PageSize = results.Count,
+                TotalCount = totalCount,
+                TotalPages = (int)Math.Ceiling(totalCount / (double)tripFilter.PageSize),
+                Data = results
+            };
+
+            return toReturn;
         }
 
         public async Task<List<Amenity>> GetAmenities()

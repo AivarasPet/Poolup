@@ -3,6 +3,7 @@ using Carpool.Application.Interfaces.Repositories;
 using Carpool.Application.Interfaces.Services;
 using Carpool.Application.Objects;
 using Carpool.Domain.DomainObjects;
+using Carpool.Domain.Dto;
 using Carpool.Domain.Enum;
 using Carpool.Domain.Filters;
 
@@ -79,7 +80,7 @@ namespace Carpool.Application.Services
             };
         }
 
-        public async Task<IEnumerable<Trip>> SearchAsync(TripFilter predicate)
+        public async Task<PagedListDto<Trip>> SearchAsync(TripFilter predicate)
         {
             var results = await _tripRepository.SearchAsync(predicate);
             return results;

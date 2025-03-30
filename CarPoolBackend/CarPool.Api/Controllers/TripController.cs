@@ -1,5 +1,6 @@
 ﻿using Carpool.Application.Interfaces;
 using Carpool.Domain.DomainObjects;
+using Carpool.Domain.Dto;
 using Carpool.Domain.Filters;
 using CarPool.Api.DTOs.Trip;
 using CarPool.Api.Mappers;
@@ -65,14 +66,14 @@ namespace CarPool.Api.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<List<TripListItemDto>>> List([FromQuery] TripFilter tripFilter)
+        public async Task<ActionResult<PagedListDto<TripListItemDto>>> List([FromQuery] TripFilter tripFilter)
         {
-            IEnumerable<Trip> fetchedItems = await _tripService.SearchAsync(
+            PagedListDto<Trip> fetchedItems = await _tripService.SearchAsync(
                 tripFilter
             );
 
             List<TripListItemDto> list = fetchedItems
-                .OrderByDescending(q => q.CreationDate)
+                .Data
                 .Select(q => new TripListItemDto() {
                     Id = q.Id,
                     CreationDate = q.CreationDate,
@@ -94,7 +95,16 @@ namespace CarPool.Api.Controllers
                 })
                 .ToList();
 
-            return Ok(list);
+            PagedListDto<TripListItemDto> pagedTrips = new PagedListDto<TripListItemDto>()
+            {
+                Data = list,
+                CurrentPage = fetchedItems.CurrentPage,
+                PageSize = fetchedItems.PageSize,
+                TotalCount = fetchedItems.TotalCount,
+                TotalPages = fetchedItems.TotalPages,
+            };
+
+            return Ok(pagedTrips);
         }
 
         [HttpGet("{id}")]

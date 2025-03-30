@@ -223,10 +223,10 @@ namespace CarPool
             app.MapControllers();
 
             // Hide exception details in production
-            if (!app.Environment.IsDevelopment())
-            {
-                app.UseMiddleware<GlobalExceptionMiddleware>();
-            }
+            //if (!app.Environment.IsDevelopment())
+            //{
+            app.UseMiddleware<GlobalExceptionMiddleware>();
+            //}
 
             // Health Checks
             app.UseHealthChecks("/health");
