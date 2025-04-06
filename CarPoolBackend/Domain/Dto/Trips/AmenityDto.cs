@@ -1,10 +1,12 @@
-﻿namespace CarPool.Api.DTOs.Trip
+﻿namespace Carpool.Domain.Dto.Trips
 {
-    public class AmenityDto
+    public record struct AmenityDto
     {
         public int Id { get; set; }
         public string? Name { get; set; }
         public byte Value { get; set; }
         public bool IsBoolean { get; set; }
+        public string? ValueName { get; set; }
+        public int AmenityValueId { get; set; }
     }
 }

@@ -4,6 +4,7 @@ using Carpool.Application.Interfaces.Services;
 using Carpool.Application.Objects;
 using Carpool.Domain.DomainObjects;
 using Carpool.Domain.Dto;
+using Carpool.Domain.Dto.Trips;
 using Carpool.Domain.Enum;
 using Carpool.Domain.Filters;
 
@@ -24,7 +25,11 @@ namespace Carpool.Application.Services
             _carRepository = carRepository;
         }
 
+        public async Task DeleteAsync(int id, int userId)
+            => await _tripRepository.DeleteAsync(id, userId); 
+
         public async Task<Trip?> GetByIdAsync(int id) => await _tripRepository.GetByIdAsync(id);
+        public async Task<TripViewDto?> GetViewByIdAsync(int id) => await _tripRepository.GetViewByIdAsync(id);
 
         public async Task<ServiceResult<Trip>> SaveAsync(Trip domainObject)
         {
@@ -50,7 +55,7 @@ namespace Carpool.Application.Services
                 return ServiceResult<Trip>.Error(SystemErrorCodes.AmenitiesMustBeDistinct);
             }
 
-            var car = await _carRepository.GetByIdAsync(domainObject.CarId.Value, domainObject.DriverId);
+            var car = await _carRepository.GetByIdAsync(domainObject.CarId, domainObject.DriverId);
             if(car == null)
             {
                 return ServiceResult<Trip>.Error(SystemErrorCodes.UserHasNoAccessToThisCar);
@@ -80,7 +85,7 @@ namespace Carpool.Application.Services
             };
         }
 
-        public async Task<PagedListDto<Trip>> SearchAsync(TripFilter predicate)
+        public async Task<PagedListDto<TripListItemDto>> SearchAsync(TripFilter predicate)
         {
             var results = await _tripRepository.SearchAsync(predicate);
             return results;

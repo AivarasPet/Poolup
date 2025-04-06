@@ -1,6 +1,4 @@
-using Carpool.Domain.Dto;
-
-namespace CarPool.Api.DTOs.User
+﻿namespace Carpool.Domain.Dto
 {
     public record UserPreviewDto(int Id, UserInfoDto Info, UserRatingDto Rating);
 }

@@ -1,15 +1,18 @@
 ﻿using Carpool.Application.Objects;
 using Carpool.Domain.DomainObjects;
 using Carpool.Domain.Dto;
+using Carpool.Domain.Dto.Trips;
 using Carpool.Domain.Filters;
 
 namespace Carpool.Application.Interfaces.Repositories
 {
     public interface ITripRepository
     {
-        public Task<Trip> SaveAsync(Trip domainObject);
-        public Task<PagedListDto<Trip>> SearchAsync(TripFilter predicate);
-        public Task<Trip?> GetByIdAsync(int id);
-        public Task<List<Amenity>> GetAmenities();
+        Task<Trip> SaveAsync(Trip domainObject);
+        Task<PagedListDto<TripListItemDto>> SearchAsync(TripFilter predicate);
+        Task<Trip?> GetByIdAsync(int id);
+        Task<TripViewDto?> GetViewByIdAsync(int id);
+        Task<List<Amenity>> GetAmenities();
+        Task DeleteAsync(int id, int userId);
     }
 }

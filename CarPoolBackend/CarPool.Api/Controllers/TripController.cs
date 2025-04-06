@@ -1,6 +1,7 @@
 ﻿using Carpool.Application.Interfaces;
 using Carpool.Domain.DomainObjects;
 using Carpool.Domain.Dto;
+using Carpool.Domain.Dto.Trips;
 using Carpool.Domain.Filters;
 using CarPool.Api.DTOs.Trip;
 using CarPool.Api.Mappers;
@@ -26,10 +27,12 @@ namespace CarPool.Api.Controllers
         [HttpPost]
         public async Task<IActionResult> Save([FromBody] TripSaveDto tripSaveDto)
         {
-            List<TripLocation> tripLocations = tripSaveDto.Locations.Select(q => new TripLocation() {
-                Id = q.LocationId,
-                Priority = q.Priority,
-            }).ToList();
+            List<TripLocation> tripLocations = tripSaveDto.Locations
+               .Select((q, index) => new TripLocation()
+               {
+                   Id = q.LocationId,
+                   Priority =(byte) index
+               }).ToList();
 
             List<TripAmenity> tripAmenities = tripSaveDto.Amenities.Select(q => new TripAmenity()
             {
@@ -50,7 +53,6 @@ namespace CarPool.Api.Controllers
             trip.DepartureDate = tripSaveDto.DepartureDate;
             trip.CarId = tripSaveDto.CarId;
             trip.Price = tripSaveDto.Price;
-            trip.Status = tripSaveDto.Status;
             trip.TotalSeats = tripSaveDto.TotalSeats;
 
             trip.DriverId = _userTokenService.UserId;
@@ -68,84 +70,32 @@ namespace CarPool.Api.Controllers
         [HttpGet]
         public async Task<ActionResult<PagedListDto<TripListItemDto>>> List([FromQuery] TripFilter tripFilter)
         {
-            PagedListDto<Trip> fetchedItems = await _tripService.SearchAsync(
+            PagedListDto<TripListItemDto> pagedTrips = await _tripService.SearchAsync(
                 tripFilter
             );
-
-            List<TripListItemDto> list = fetchedItems
-                .Data
-                .Select(q => new TripListItemDto() {
-                    Id = q.Id,
-                    CreationDate = q.CreationDate,
-                    DriverName = q.DriverName,
-                    Price = q.Price,
-                    Locations = q.TripLocations.Select(l => new TripLocationDto()
-                    {
-                        Id = l.Id,
-                        Name = l.Name,
-                        Priority = l.Priority,
-                    }).ToList(),
-                    Amenities = q.TripAmenities.Select(a => new AmenityDto()
-                    {
-                        Id = a.AmenityId,
-                        Name = a.Name,
-                        IsBoolean = a.IsBoolean,
-                        Value = a.Value,
-                    }).ToList(),
-                })
-                .ToList();
-
-            PagedListDto<TripListItemDto> pagedTrips = new PagedListDto<TripListItemDto>()
-            {
-                Data = list,
-                CurrentPage = fetchedItems.CurrentPage,
-                PageSize = fetchedItems.PageSize,
-                TotalCount = fetchedItems.TotalCount,
-                TotalPages = fetchedItems.TotalPages,
-            };
 
             return Ok(pagedTrips);
         }
 
         [HttpGet("{id}")]
-        public async Task<ActionResult<TripDto>> GetById(int id)
+        public async Task<ActionResult<TripViewDto>> GetById(int id)
         {
-            var tripDomainObject = await _tripService.GetByIdAsync(id);
+            var trip = await _tripService.GetViewByIdAsync(id);
 
-            if (tripDomainObject == null)
+            if (trip == null)
             {
                 return NotFound();
             }
 
-            TripDto trip = new()
-            {
-                Id = tripDomainObject.Id,
-                CreationDate = tripDomainObject.CreationDate,
-                DriverId = tripDomainObject.DriverId,
-                DepartureDate = tripDomainObject.DepartureDate,
-                Price = tripDomainObject.Price,
-                CarId = tripDomainObject.CarId!.Value,
-                TotalSeats = tripDomainObject.TotalSeats,
-                TakenSeats = tripDomainObject.TakenSeats,
-                Description = tripDomainObject.Description,
-                Status = tripDomainObject.Status,
-
-                Locations = tripDomainObject.TripLocations.Select(q => new TripLocationDto()
-                {
-                    Id = q.Id,
-                    Name = q.Name,
-                    Priority = q.Priority,
-                }).ToList(),
-                Amenities = tripDomainObject.TripAmenities.Select(q => new AmenityDto()
-                {
-                    Id = q.AmenityId,
-                    Name = q.Name,
-                    IsBoolean = q.IsBoolean,
-                    Value = q.Value,
-                }).ToList(),
-            };
-
             return Ok(trip);
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete([FromRoute] int id)
+        {
+            await _tripService.DeleteAsync(id, _userTokenService.UserId);
+
+            return Ok();
         }
     }
 }

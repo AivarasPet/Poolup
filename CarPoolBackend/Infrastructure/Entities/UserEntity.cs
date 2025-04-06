@@ -1,4 +1,6 @@
-﻿namespace Infrastructure.Entities
+﻿using System.ComponentModel.DataAnnotations.Schema;
+
+namespace Infrastructure.Entities
 {
     public class UserEntity
     {
@@ -6,5 +8,8 @@
         public UserInfoEntity? Info { get; set; }
         public string? PhoneNumber { get; set; }
         public string? Email { get; set; }
+        [Column(TypeName = "decimal(2,1)")]
+        public decimal Rating { get; set; }
+        public int RatingCount { get; set; }
     }
 }

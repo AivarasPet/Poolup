@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Carpool.Infrastructure.Migrations
 {
     [DbContext(typeof(CarPoolDbContext))]
-    [Migration("20250329173615_AmenitiesChanges")]
-    partial class AmenitiesChanges
+    [Migration("20250406102628_RemoveOldProps")]
+    partial class RemoveOldProps
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -24,34 +24,6 @@ namespace Carpool.Infrastructure.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
-
-            modelBuilder.Entity("Carpool.Domain.DomainObjects.LocationPrediction", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasColumnName("id");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Key")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("key");
-
-                    b.Property<DateTime>("LastUpdate")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("last_update");
-
-                    b.Property<string>("Prediction")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("prediction");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("location_prediction");
-                });
 
             modelBuilder.Entity("Carpool.Infrastructure.Entities.AmenityEntity", b =>
                 {
@@ -286,8 +258,8 @@ namespace Carpool.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("location_id");
 
-                    b.Property<int>("Priority")
-                        .HasColumnType("integer")
+                    b.Property<byte>("Priority")
+                        .HasColumnType("smallint")
                         .HasColumnName("priority");
 
                     b.HasKey("TripId", "LocationId");
@@ -335,6 +307,9 @@ namespace Carpool.Infrastructure.Migrations
 
                     b.HasIndex("TripId")
                         .HasDatabaseName("ix_trip_reservation_trip_id");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_trip_reservation_user_id");
 
                     b.ToTable("trip_reservation");
                 });
@@ -421,17 +396,9 @@ namespace Carpool.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<bool>("BaggageAllowed")
-                        .HasColumnType("boolean")
-                        .HasColumnName("baggage_allowed");
-
-                    b.Property<int?>("CarId")
+                    b.Property<int>("CarId")
                         .HasColumnType("integer")
                         .HasColumnName("car_id");
-
-                    b.Property<bool>("ConversationsAllowed")
-                        .HasColumnType("boolean")
-                        .HasColumnName("conversations_allowed");
 
                     b.Property<DateTime>("CreationDate")
                         .HasColumnType("timestamp with time zone")
@@ -450,25 +417,9 @@ namespace Carpool.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("driver_id");
 
-                    b.Property<int>("GenderAmenity")
-                        .HasColumnType("integer")
-                        .HasColumnName("gender_amenity");
-
-                    b.Property<bool>("IsMusicPlayed")
-                        .HasColumnType("boolean")
-                        .HasColumnName("is_music_played");
-
-                    b.Property<bool>("PetsAllowed")
-                        .HasColumnType("boolean")
-                        .HasColumnName("pets_allowed");
-
                     b.Property<double>("Price")
                         .HasColumnType("double precision")
                         .HasColumnName("price");
-
-                    b.Property<bool>("SmokingAllowed")
-                        .HasColumnType("boolean")
-                        .HasColumnName("smoking_allowed");
 
                     b.Property<byte>("Status")
                         .HasColumnType("smallint")
@@ -484,7 +435,8 @@ namespace Carpool.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CarId");
+                    b.HasIndex("CarId")
+                        .HasDatabaseName("ix_trip_car_id");
 
                     b.HasIndex("DriverId")
                         .HasDatabaseName("ix_trip_driver_id");
@@ -512,6 +464,14 @@ namespace Carpool.Infrastructure.Migrations
                         .IsUnicode(false)
                         .HasColumnType("character varying(20)")
                         .HasColumnName("phone_number");
+
+                    b.Property<decimal>("Rating")
+                        .HasColumnType("decimal(2,1)")
+                        .HasColumnName("rating");
+
+                    b.Property<int>("RatingCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("rating_count");
 
                     b.HasKey("Id");
 
@@ -616,13 +576,22 @@ namespace Carpool.Infrastructure.Migrations
             modelBuilder.Entity("Carpool.Infrastructure.Entities.TripReservationEntity", b =>
                 {
                     b.HasOne("Infrastructure.Entities.TripEntity", "Trip")
-                        .WithMany()
+                        .WithMany("Reservations")
                         .HasForeignKey("TripId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_trip_reservation__trip_trip_id");
 
+                    b.HasOne("Infrastructure.Entities.UserEntity", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_trip_reservation__user_user_id");
+
                     b.Navigation("Trip");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Carpool.Infrastructure.Entities.UserPhotoEntity", b =>
@@ -639,10 +608,11 @@ namespace Carpool.Infrastructure.Migrations
 
             modelBuilder.Entity("Infrastructure.Entities.TripEntity", b =>
                 {
-                    b.HasOne("Carpool.Infrastructure.Entities.CarEntity", null)
+                    b.HasOne("Carpool.Infrastructure.Entities.CarEntity", "Car")
                         .WithMany()
                         .HasForeignKey("CarId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_trip_car_car_id");
 
                     b.HasOne("Infrastructure.Entities.UserEntity", "Driver")
                         .WithMany()
@@ -650,6 +620,8 @@ namespace Carpool.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_trip__user_driver_id");
+
+                    b.Navigation("Car");
 
                     b.Navigation("Driver");
                 });
@@ -673,6 +645,8 @@ namespace Carpool.Infrastructure.Migrations
 
             modelBuilder.Entity("Infrastructure.Entities.TripEntity", b =>
                 {
+                    b.Navigation("Reservations");
+
                     b.Navigation("TripAmenities");
 
                     b.Navigation("TripLocations");

@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Carpool.Infrastructure.Migrations
 {
     [DbContext(typeof(CarPoolDbContext))]
-    [Migration("20250330104831_RemovingLocationPredictions")]
-    partial class RemovingLocationPredictions
+    [Migration("20250406101859_Initial")]
+    partial class Initial
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -308,6 +308,9 @@ namespace Carpool.Infrastructure.Migrations
                     b.HasIndex("TripId")
                         .HasDatabaseName("ix_trip_reservation_trip_id");
 
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_trip_reservation_user_id");
+
                     b.ToTable("trip_reservation");
                 });
 
@@ -397,7 +400,7 @@ namespace Carpool.Infrastructure.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("baggage_allowed");
 
-                    b.Property<int?>("CarId")
+                    b.Property<int>("CarId")
                         .HasColumnType("integer")
                         .HasColumnName("car_id");
 
@@ -456,7 +459,8 @@ namespace Carpool.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CarId");
+                    b.HasIndex("CarId")
+                        .HasDatabaseName("ix_trip_car_id");
 
                     b.HasIndex("DriverId")
                         .HasDatabaseName("ix_trip_driver_id");
@@ -484,6 +488,14 @@ namespace Carpool.Infrastructure.Migrations
                         .IsUnicode(false)
                         .HasColumnType("character varying(20)")
                         .HasColumnName("phone_number");
+
+                    b.Property<decimal>("Rating")
+                        .HasColumnType("decimal(2,1)")
+                        .HasColumnName("rating");
+
+                    b.Property<int>("RatingCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("rating_count");
 
                     b.HasKey("Id");
 
@@ -588,13 +600,22 @@ namespace Carpool.Infrastructure.Migrations
             modelBuilder.Entity("Carpool.Infrastructure.Entities.TripReservationEntity", b =>
                 {
                     b.HasOne("Infrastructure.Entities.TripEntity", "Trip")
-                        .WithMany()
+                        .WithMany("Reservations")
                         .HasForeignKey("TripId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_trip_reservation__trip_trip_id");
 
+                    b.HasOne("Infrastructure.Entities.UserEntity", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_trip_reservation__user_user_id");
+
                     b.Navigation("Trip");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Carpool.Infrastructure.Entities.UserPhotoEntity", b =>
@@ -611,10 +632,11 @@ namespace Carpool.Infrastructure.Migrations
 
             modelBuilder.Entity("Infrastructure.Entities.TripEntity", b =>
                 {
-                    b.HasOne("Carpool.Infrastructure.Entities.CarEntity", null)
+                    b.HasOne("Carpool.Infrastructure.Entities.CarEntity", "Car")
                         .WithMany()
                         .HasForeignKey("CarId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_trip_car_car_id");
 
                     b.HasOne("Infrastructure.Entities.UserEntity", "Driver")
                         .WithMany()
@@ -622,6 +644,8 @@ namespace Carpool.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_trip__user_driver_id");
+
+                    b.Navigation("Car");
 
                     b.Navigation("Driver");
                 });
@@ -645,6 +669,8 @@ namespace Carpool.Infrastructure.Migrations
 
             modelBuilder.Entity("Infrastructure.Entities.TripEntity", b =>
                 {
+                    b.Navigation("Reservations");
+
                     b.Navigation("TripAmenities");
 
                     b.Navigation("TripLocations");

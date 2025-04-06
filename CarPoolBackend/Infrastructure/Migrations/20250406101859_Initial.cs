@@ -7,11 +7,24 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Carpool.Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class UserEntityMigration4 : Migration
+    public partial class Initial : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.CreateTable(
+                name: "amenity",
+                columns: table => new
+                {
+                    id = table.Column<byte>(type: "smallint", nullable: false),
+                    name = table.Column<string>(type: "character varying(100)", unicode: false, maxLength: 100, nullable: false),
+                    is_boolean = table.Column<bool>(type: "boolean", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_amenity", x => x.id);
+                });
+
             migrationBuilder.CreateTable(
                 name: "conversation",
                 columns: table => new
@@ -43,7 +56,7 @@ namespace Carpool.Infrastructure.Migrations
                 name: "location",
                 columns: table => new
                 {
-                    id = table.Column<short>(type: "smallint", nullable: false)
+                    id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     name = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     friendly_name = table.Column<string>(type: "character varying(50)", unicode: false, maxLength: 50, nullable: false)
@@ -51,21 +64,6 @@ namespace Carpool.Infrastructure.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_location", x => x.id);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "location_prediction",
-                columns: table => new
-                {
-                    id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    key = table.Column<string>(type: "text", nullable: false),
-                    prediction = table.Column<string>(type: "text", nullable: false),
-                    last_update = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_location_prediction", x => x.id);
                 });
 
             migrationBuilder.CreateTable(
@@ -91,7 +89,9 @@ namespace Carpool.Infrastructure.Migrations
                     id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     phone_number = table.Column<string>(type: "character varying(20)", unicode: false, maxLength: 20, nullable: true),
-                    email = table.Column<string>(type: "character varying(320)", unicode: false, maxLength: 320, nullable: true)
+                    email = table.Column<string>(type: "character varying(320)", unicode: false, maxLength: 320, nullable: true),
+                    rating = table.Column<decimal>(type: "numeric(2,1)", nullable: false),
+                    rating_count = table.Column<int>(type: "integer", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -116,6 +116,27 @@ namespace Carpool.Infrastructure.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_user_review", x => x.id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "amenity_value",
+                columns: table => new
+                {
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    amenity_id = table.Column<byte>(type: "smallint", nullable: false),
+                    value = table.Column<byte>(type: "smallint", nullable: false),
+                    name = table.Column<string>(type: "character varying(50)", unicode: false, maxLength: 50, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_amenity_value", x => x.id);
+                    table.ForeignKey(
+                        name: "fk_amenity_value_amenity_amenity_id",
+                        column: x => x.amenity_id,
+                        principalTable: "amenity",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -171,11 +192,9 @@ namespace Carpool.Infrastructure.Migrations
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     driver_id = table.Column<int>(type: "integer", nullable: false),
                     creation_date = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    departure_location_id = table.Column<short>(type: "smallint", nullable: false),
-                    destination_location_id = table.Column<short>(type: "smallint", nullable: false),
                     departure_date = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     price = table.Column<double>(type: "double precision", nullable: false),
-                    car_id = table.Column<int>(type: "integer", nullable: true),
+                    car_id = table.Column<int>(type: "integer", nullable: false),
                     total_seats = table.Column<int>(type: "integer", nullable: false),
                     taken_seats = table.Column<int>(type: "integer", nullable: false),
                     description = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
@@ -191,29 +210,17 @@ namespace Carpool.Infrastructure.Migrations
                 {
                     table.PrimaryKey("PK_trip", x => x.id);
                     table.ForeignKey(
-                        name: "FK_trip_car_car_id",
-                        column: x => x.car_id,
-                        principalTable: "car",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.SetNull);
-                    table.ForeignKey(
                         name: "fk_trip__user_driver_id",
                         column: x => x.driver_id,
                         principalTable: "user",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "fk_trip_location_departure_location_id",
-                        column: x => x.departure_location_id,
-                        principalTable: "location",
+                        name: "fk_trip_car_car_id",
+                        column: x => x.car_id,
+                        principalTable: "car",
                         principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "fk_trip_location_destination_location_id",
-                        column: x => x.destination_location_id,
-                        principalTable: "location",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.SetNull);
                 });
 
             migrationBuilder.CreateTable(
@@ -232,6 +239,55 @@ namespace Carpool.Infrastructure.Migrations
                         column: x => x.user_id,
                         principalTable: "user_info",
                         principalColumn: "user_id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "trip_amenity",
+                columns: table => new
+                {
+                    trip_id = table.Column<int>(type: "integer", nullable: false),
+                    amenity_value_id = table.Column<int>(type: "integer", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_trip_amenity", x => new { x.trip_id, x.amenity_value_id });
+                    table.ForeignKey(
+                        name: "fk_trip_amenity__trip_trip_id",
+                        column: x => x.trip_id,
+                        principalTable: "trip",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_trip_amenity_amenity_value_amenity_value_id",
+                        column: x => x.amenity_value_id,
+                        principalTable: "amenity_value",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "trip_location",
+                columns: table => new
+                {
+                    trip_id = table.Column<int>(type: "integer", nullable: false),
+                    location_id = table.Column<int>(type: "integer", nullable: false),
+                    priority = table.Column<byte>(type: "smallint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_trip_location", x => new { x.trip_id, x.location_id });
+                    table.ForeignKey(
+                        name: "fk_trip_location__trip_trip_id",
+                        column: x => x.trip_id,
+                        principalTable: "trip",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_trip_location_location_location_id",
+                        column: x => x.location_id,
+                        principalTable: "location",
+                        principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
@@ -257,7 +313,18 @@ namespace Carpool.Infrastructure.Migrations
                         principalTable: "trip",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_trip_reservation__user_user_id",
+                        column: x => x.user_id,
+                        principalTable: "user",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
                 });
+
+            migrationBuilder.CreateIndex(
+                name: "ix_amenity_value_amenity_id",
+                table: "amenity_value",
+                column: "amenity_id");
 
             migrationBuilder.CreateIndex(
                 name: "IX_car_user_id",
@@ -270,19 +337,9 @@ namespace Carpool.Infrastructure.Migrations
                 column: "friendly_name");
 
             migrationBuilder.CreateIndex(
-                name: "IX_trip_car_id",
+                name: "ix_trip_car_id",
                 table: "trip",
                 column: "car_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_trip_departure_location_id",
-                table: "trip",
-                column: "departure_location_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_trip_destination_location_id",
-                table: "trip",
-                column: "destination_location_id");
 
             migrationBuilder.CreateIndex(
                 name: "ix_trip_driver_id",
@@ -290,9 +347,24 @@ namespace Carpool.Infrastructure.Migrations
                 column: "driver_id");
 
             migrationBuilder.CreateIndex(
+                name: "ix_trip_amenity_amenity_value_id",
+                table: "trip_amenity",
+                column: "amenity_value_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_trip_location_location_id",
+                table: "trip_location",
+                column: "location_id");
+
+            migrationBuilder.CreateIndex(
                 name: "ix_trip_reservation_trip_id",
                 table: "trip_reservation",
                 column: "trip_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_trip_reservation_user_id",
+                table: "trip_reservation",
+                column: "user_id");
 
             migrationBuilder.CreateIndex(
                 name: "ix_user_reviews_user_id",
@@ -310,10 +382,13 @@ namespace Carpool.Infrastructure.Migrations
                 name: "conversation_participant");
 
             migrationBuilder.DropTable(
-                name: "location_prediction");
+                name: "message");
 
             migrationBuilder.DropTable(
-                name: "message");
+                name: "trip_amenity");
+
+            migrationBuilder.DropTable(
+                name: "trip_location");
 
             migrationBuilder.DropTable(
                 name: "trip_reservation");
@@ -325,16 +400,22 @@ namespace Carpool.Infrastructure.Migrations
                 name: "user_review");
 
             migrationBuilder.DropTable(
+                name: "amenity_value");
+
+            migrationBuilder.DropTable(
+                name: "location");
+
+            migrationBuilder.DropTable(
                 name: "trip");
 
             migrationBuilder.DropTable(
                 name: "user_info");
 
             migrationBuilder.DropTable(
-                name: "car");
+                name: "amenity");
 
             migrationBuilder.DropTable(
-                name: "location");
+                name: "car");
 
             migrationBuilder.DropTable(
                 name: "user");

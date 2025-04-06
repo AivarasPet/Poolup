@@ -3,7 +3,7 @@ using CarPool.Api.DTOs.Validators;
 
 namespace CarPool.Api.DTOs.User
 {
-    public class UserInfoDto
+    public class UserInfoSaveDto
     {
         [Required]
         [MaxLength(100)]

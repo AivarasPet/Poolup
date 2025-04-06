@@ -45,7 +45,7 @@ namespace CarPool.Api.Controllers
                 Email: user.Email,
                 PhoneNumber: user.PhoneNumber,
                 Info: user.Info != null
-                    ? new UserInfoDto
+                    ? new UserInfoSaveDto
                     {
                         FirstName = user.Info.FirstName,
                         LastName = user.Info.LastName,
@@ -60,7 +60,7 @@ namespace CarPool.Api.Controllers
         }
 
         [HttpPost("user-info")]
-        public async Task<ActionResult<UserInfoDto>> SetUserInfo([FromBody] UserInfoDto userInfo)
+        public async Task<ActionResult<UserInfoSaveDto>> SetUserInfo([FromBody] UserInfoSaveDto userInfo)
         {
             if (!ModelState.IsValid)
             {

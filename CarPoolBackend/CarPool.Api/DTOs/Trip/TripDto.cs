@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using Carpool.Domain.Dto.Trips;
 using Carpool.Domain.Enum;
 
 namespace CarPool.Api.DTOs.Trip

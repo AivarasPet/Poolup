@@ -1,6 +1,7 @@
 ﻿using Carpool.Application.Interfaces.Repositories;
 using Carpool.Domain.DomainObjects;
 using Carpool.Domain.Dto;
+using Carpool.Domain.Dto.Trips;
 using Carpool.Domain.Enum;
 using Carpool.Domain.Filters;
 using Carpool.Infrastructure.Entities;
@@ -8,7 +9,6 @@ using Carpool.Infrastructure.Factories;
 using Infrastructure.BaseDbContexts;
 using Infrastructure.Entities;
 using Microsoft.EntityFrameworkCore;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Infrastructure.Repositories
 {
@@ -27,7 +27,7 @@ namespace Infrastructure.Repositories
                    .Include(q => q.TripLocations)
                    .ThenInclude(q => q.Location)
                    .Include(q => q.Driver)
-                   .ThenInclude(q => q.Info)
+                   .ThenInclude(q => q!.Info)
                    .Include(q => q.TripAmenities)
                    .ThenInclude(q => q.AmenityValue)
                    .ThenInclude(q => q.Amenity)
@@ -39,6 +39,30 @@ namespace Infrastructure.Repositories
             }
 
             return TripFactory.Create(tripEntity);
+        }
+
+        public async Task<TripViewDto?> GetViewByIdAsync(int id)
+        {
+            var tripEntity = await _dbContext.Trip
+                    .Include(q => q.Car)
+                    .Include(q => q.TripLocations)
+                    .ThenInclude(q => q.Location)
+                    .Include(q => q.Driver)
+                    .ThenInclude(q => q!.Info)
+                    .Include(q => q.TripAmenities)
+                    .ThenInclude(q => q.AmenityValue)
+                    .ThenInclude(q => q.Amenity)
+                    .Include(q => q.Reservations)
+                    .ThenInclude(reservation => reservation.User)
+                    .ThenInclude(user => user!.Info)
+                    .FirstOrDefaultAsync(q => q.Id == id);
+
+            if (tripEntity == null)
+            {
+                return null;
+            }
+
+            return TripFactory.CreateView(tripEntity);
         }
 
         public async Task<Trip> SaveAsync(Trip domainObject)
@@ -84,7 +108,6 @@ namespace Infrastructure.Repositories
                     })
                     .ToList();
                 _dbContext.TripLocation.AddRange(newLocations);
-
             }
             else
             {
@@ -177,13 +200,15 @@ namespace Infrastructure.Repositories
             return domainObject;
         }
 
-        public async Task<PagedListDto<Trip>> SearchAsync(TripFilter tripFilter)
+        public async Task<PagedListDto<TripListItemDto>> SearchAsync(TripFilter tripFilter)
         {
             IQueryable<TripEntity> queryable = _dbContext.Trip
+                .AsNoTracking()
+                .Include(q => q.Car)
                 .Include(q => q.TripLocations)
                 .ThenInclude(q => q.Location)
                 .Include(q => q.Driver)
-                .ThenInclude(q => q.Info)
+                .ThenInclude(q => q!.Info)
                 .Include(q => q.TripAmenities)
                 .ThenInclude(q => q.AmenityValue)
                 .ThenInclude(q => q.Amenity)
@@ -200,18 +225,18 @@ namespace Infrastructure.Repositories
                     q.TripLocations.Any(t2 => t2.LocationId == tripFilter.DepartureLocationId) &&
                     q.TripLocations.Where(t1 => t1.LocationId == tripFilter.DestinationLocationId)
                                    .Any(t1 => q.TripLocations
-                                               .Where(t2 => t2.LocationId == tripFilter.DepartureLocationId)
-                                               .Any(t2 => t1.Priority > t2.Priority)
+                                        .Where(t2 => t2.LocationId == tripFilter.DepartureLocationId)
+                                        .Any(t2 => t1.Priority > t2.Priority)
                                    )
                 );
             }
 
             var totalCount = await queryable.CountAsync();
             var results = await queryable.OrderBy(q => q.DepartureDate).Skip((tripFilter.CurrentPage - 1) * tripFilter.PageSize).Take(tripFilter.PageSize)
-                .Select(entity => TripFactory.Create(entity))
+                .Select(entity => TripFactory.CreateListItem(entity))
                 .ToListAsync();
 
-            PagedListDto<Trip> toReturn = new()
+            PagedListDto<TripListItemDto> toReturn = new()
             {
                 CurrentPage = tripFilter.CurrentPage,
                 PageSize = results.Count,
@@ -236,6 +261,11 @@ namespace Infrastructure.Repositories
                     Value = z.Value
                 }).ToList()
             }).ToListAsync();
+        }
+
+        public async Task DeleteAsync(int id, int userId)
+        {
+            await _dbContext.Trip.Where(q => q.Id == id && q.DriverId == userId).ExecuteDeleteAsync();
         }
     }
 }

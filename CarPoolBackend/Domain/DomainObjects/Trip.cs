@@ -1,4 +1,5 @@
-﻿using Carpool.Domain.Enum;
+﻿using Carpool.Domain.Dto;
+using Carpool.Domain.Enum;
 using Domain.DomainObjects;
 
 namespace Carpool.Domain.DomainObjects
@@ -33,7 +34,7 @@ namespace Carpool.Domain.DomainObjects
         public int DriverId { get; set; }
         public DateTime DepartureDate { get; set; }
         public double Price { get; set; }
-        public int? CarId { get; set; }
+        public int CarId { get; set; }
         public int TotalSeats { get; set; }
         public int TakenSeats { get; set; }
         public string? Description { get; set; }
@@ -41,5 +42,7 @@ namespace Carpool.Domain.DomainObjects
         public string? DriverName { get; set; }
         public List<TripAmenity> TripAmenities { get; set; }
         public List<TripLocation> TripLocations { get; set; }
+        public UserPreviewDto? Driver { get; set; }
+        public List<UserPreviewDto>? Passengers { get; set; }
     }
 }

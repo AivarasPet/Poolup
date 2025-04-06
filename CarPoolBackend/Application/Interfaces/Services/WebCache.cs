@@ -13,7 +13,7 @@ namespace Carpool.Application.Interfaces.Services
             _serviceProvider = serviceProvider;
         }
 
-        public List<Amenity> Amenities { private set; get; }
+        public List<Amenity> Amenities { private set; get; } = new();
 
         public async Task Reset()
         {

@@ -6,7 +6,7 @@ namespace CarPool.Api.DTOs.User
         int Id,
         string? PhoneNumber,
         string? Email,
-        UserInfoDto? Info,
+        UserInfoSaveDto? Info,
         UserRatingDto Rating
     );
 }

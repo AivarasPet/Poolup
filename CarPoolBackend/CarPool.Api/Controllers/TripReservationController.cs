@@ -2,6 +2,7 @@
 using Carpool.Application.Objects;
 using Carpool.Domain.DomainObjects;
 using Carpool.Domain.Dto;
+using Carpool.Domain.Dto.Trips;
 using Carpool.Domain.Filters;
 using CarPool.Api.DTOs.Trip;
 using CarPool.Api.DTOs.TripReservation;
@@ -31,8 +32,8 @@ namespace CarPool.Api.Controllers
         )
         {
             TripReservation tripReservation =
-                tripReservationSaveDto.Id != null
-                    ? new TripReservation(tripReservationSaveDto.Id.Value)
+                tripReservationSaveDto.Id > 0
+                    ? new TripReservation(tripReservationSaveDto.Id)
                     {
                         Seats = tripReservationSaveDto.Seats,
                     }
@@ -41,7 +42,7 @@ namespace CarPool.Api.Controllers
                         tripReservationSaveDto.Seats
                     );
 
-
+            tripReservation.UserId = _userTokenService.UserId;
             var result = await _tripReservationService.AddTripReservation(tripReservation);
 
             if (result.ErrorCode != null)

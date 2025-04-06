@@ -67,7 +67,7 @@ namespace Carpool.Application.Services
                 };
             }
 
-            if (!domainObject.IsNew)
+            if (!domainObject.IsNew && domainObject.Id > 0)
             {
                 TripReservation tripReservation = await _tripReservationRepository.GetByIdAsync(
                     domainObject.Id

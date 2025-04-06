@@ -1,4 +1,5 @@
-﻿using Carpool.Application.Interfaces.Repositories;
+﻿using Carpool.Application.Interfaces;
+using Carpool.Application.Interfaces.Repositories;
 using Carpool.Application.Objects;
 using Carpool.Domain.DomainObjects;
 using Carpool.Domain.Dto;
@@ -7,16 +8,21 @@ using Carpool.Infrastructure.Entities;
 using Infrastructure.BaseDbContexts;
 using Infrastructure.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace Carpool.Infrastructure.Repositories
 {
     public class UserReviewRepository : IUserReviewRepository
     {
         private readonly CarPoolDbContext _dbContext;
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly ILogger<UserReviewRepository> _logger;
 
-        public UserReviewRepository(CarPoolDbContext dbContext)
+        public UserReviewRepository(CarPoolDbContext dbContext, IUnitOfWork unitOfWork, ILogger<UserReviewRepository> logger)
         {
             _dbContext = dbContext;
+            _unitOfWork = unitOfWork;
+            _logger = logger;
         }
 
         public async Task<List<UserReviewListItemDto>> GetListAsync(int userId)
@@ -46,14 +52,14 @@ namespace Carpool.Infrastructure.Repositories
 
         public async Task<UserRatingDto> GetUserRating(int userId)
         {
-            var averageRating =
+            var averageRating = 
                 await _dbContext
                     .UserReview.Where(q => q.UserId == userId)
                     .AverageAsync(x => (double?)x.Stars) ?? 0.0;
 
             var totalRatingCount = await _dbContext.UserReview.CountAsync(q => q.UserId == userId);
 
-            return new UserRatingDto { Average = averageRating, Count = totalRatingCount };
+            return new UserRatingDto { Average = (decimal)averageRating, Count = totalRatingCount };
         }
 
         public async Task<ServiceResult<UserReview>> SaveAsync(UserReview domainObject)
@@ -79,7 +85,25 @@ namespace Carpool.Infrastructure.Repositories
                 }
             }
 
-            response = await SaveUserReviewAsync(domainObject);
+            await _unitOfWork.BeginTransactionAsync();
+            try
+            {
+                response = await SaveUserReviewAsync(domainObject);
+                var userRating = await GetUserRating(domainObject.UserId);
+                await _dbContext.User
+                  .Where(u => u.Id == domainObject.UserId)
+                  .ExecuteUpdateAsync(setters => setters
+                      .SetProperty(u => u.Rating, userRating.Average)
+                      .SetProperty(u => u.RatingCount, userRating.Count));
+
+                await _unitOfWork.CommitTransactionAsync();
+            }
+            catch (Exception ex)
+            {
+                await _unitOfWork.RollbackTransactionAsync();
+                _logger.LogError(ex, "Failed to save User rating");
+                return ServiceResult<UserReview>.Error(SystemErrorCodes.UnexpectedError);
+            }
 
             return response;
         }

@@ -9,6 +9,7 @@ namespace Carpool.Infrastructure.Entities
         public int TripId { get; set; }
         public TripEntity? Trip { get; set; }
         public int UserId { get; set; }
+        public UserEntity? User { get; set; }
         public int Seats { get; set; }
         public DateTime ReservationDate { get; set; }
         public ReservationStatus Status { get; set; }

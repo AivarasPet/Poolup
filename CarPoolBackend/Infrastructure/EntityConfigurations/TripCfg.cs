@@ -25,7 +25,7 @@ namespace Carpool.Infrastructure.EntityConfigurations
                 .OnDelete(DeleteBehavior.Restrict); // Assuming you don't want to cascade delete users
 
             builder
-                .HasOne<CarEntity>()
+                .HasOne<CarEntity>(t => t.Car)
                 .WithMany()
                 .HasForeignKey(t => t.CarId)
                 .IsRequired(false)
