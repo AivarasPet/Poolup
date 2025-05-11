@@ -10,7 +10,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Carpool.Application.Services
 {
-    public class AuthServiceTest(IUserService userService) : IAuthService
+    public class AuthServiceTest(IUserService userService) : IPhoneAuthService
     {
         private readonly IUserService _userService = userService;
 

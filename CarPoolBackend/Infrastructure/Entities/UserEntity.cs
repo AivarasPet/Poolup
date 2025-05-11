@@ -11,5 +11,6 @@ namespace Infrastructure.Entities
         [Column(TypeName = "decimal(2,1)")]
         public decimal Rating { get; set; }
         public int RatingCount { get; set; }
+        public string? FacebookId { get; set; }
     }
 }

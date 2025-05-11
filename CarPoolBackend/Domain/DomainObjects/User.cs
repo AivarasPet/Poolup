@@ -16,5 +16,6 @@ namespace Carpool.Domain.DomainObjects
         public string? Email { get; set; }
         public decimal Rating { get; set; }
         public int Count { get; set; }
+        public string? FacebookId { get; set; }
     }
 }

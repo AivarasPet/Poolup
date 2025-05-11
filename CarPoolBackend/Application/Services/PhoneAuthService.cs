@@ -11,7 +11,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Carpool.Application.Services
 {
-    public class AuthService : IAuthService
+    public class PhoneAuthService : IPhoneAuthService
     {
         private readonly IUserService _userService;
         private readonly IUserVerifier _userVerifier;
@@ -20,7 +20,7 @@ namespace Carpool.Application.Services
         private const int _verificationRequestLimitPerNumber = 3;
         private const int _verificationRequestLimit = 20;
 
-        public AuthService(
+        public PhoneAuthService(
             IUserService userService,
             IUserVerifier userVerifier,
             IUserAuthCacheService userAuthCacheService
@@ -113,6 +113,11 @@ namespace Carpool.Application.Services
             // todo Remove the phone number from the cache after verification
 
             return ServiceResult<JwtToken>.Success(jwtToken);
+        }
+
+        public Task<ServiceResult<JwtToken>> VerifyFacebookLimitedToken(string userAccessToken, string jwtSecret)
+        {
+            throw new NotImplementedException();
         }
     }
 }

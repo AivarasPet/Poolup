@@ -8,6 +8,7 @@ using Carpool.Domain.DomainObjects;
 using Carpool.Domain.Dto;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
+using Carpool.Infrastructure.Services;
 
 namespace CarPool.Api.Controllers
 {
@@ -15,25 +16,23 @@ namespace CarPool.Api.Controllers
     [ApiController]
     public class AuthController : ControllerBase
     {
-        private readonly IUserService _userService;
-        private readonly IAuthService _authService;
+        private readonly IPhoneAuthService _phoneAuthService;
+        private readonly IFacebookAuthService _facebookAuthService;
         private readonly JwtOptions _jwtOptions;
-
         public AuthController(
-            IUserService userService,
             IOptions<JwtOptions> jwtOptions,
-            IAuthService authService
-        )
+            IPhoneAuthService authService,
+            IFacebookAuthService facebookAuthService)
         {
-            _userService = userService;
             _jwtOptions = jwtOptions.Value;
-            _authService = authService;
+            _phoneAuthService = authService;
+            _facebookAuthService = facebookAuthService;
         }
 
         [HttpPost("request-otp")]
         public async Task<IActionResult> RequestOTP([FromBody] PhoneLoginDto phoneLoginDto)
         {
-            var result = await _authService.RequestOTP(phoneLoginDto);
+            var result = await _phoneAuthService.RequestOTP(phoneLoginDto);
 
             if (result.ErrorCode != null)
             {
@@ -48,11 +47,23 @@ namespace CarPool.Api.Controllers
             [FromBody] PhoneLoginVerificationDto phoneLoginDto
         )
         {
-            var result = await _authService.VerifyOTP(phoneLoginDto, _jwtOptions.JwtSecretKey);
+            var result = await _phoneAuthService.VerifyOTP(phoneLoginDto, _jwtOptions.JwtSecretKey);
 
             if (result.ErrorCode != null)
             {
                 return BadRequest(ErrorResponseFactory.Get(result.ErrorCode.Value));
+            }
+
+            return Ok(result.Result);
+        }
+
+        [HttpPost("login-facebook")]
+        public async Task<IActionResult> LoginFacebook(FacebookLoginDto facebookLoginDto)
+        {
+            var result = await _facebookAuthService.VerifyFacebookLimitedToken(facebookLoginDto.Token, _jwtOptions.JwtSecretKey);
+            if(!result.IsSuccess)
+            {
+                return BadRequest(ErrorResponseFactory.Get(result.ErrorCode!.Value));
             }
 
             return Ok(result.Result);

@@ -9,6 +9,8 @@ namespace Carpool.Application.Interfaces.Repositories
 
         Task<User> GetByIdAsync(int id);
 
+        Task<int?> GetByFacebookId(string facebookId);
+
         Task<User> SaveAsync(User domainObject);
 
         Task<UserInfo> SaveInfoAsync(UserInfo userInfo);

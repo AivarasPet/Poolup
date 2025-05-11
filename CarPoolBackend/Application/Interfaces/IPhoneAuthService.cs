@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Carpool.Application.Interfaces
 {
-    public interface IAuthService
+    public interface IPhoneAuthService
     {
         Task<ServiceResult<JwtToken>> VerifyOTP(
             PhoneLoginVerificationDto phoneLoginDto,

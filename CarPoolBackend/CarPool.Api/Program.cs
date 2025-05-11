@@ -5,6 +5,7 @@ using Carpool.Application.Interfaces.Repositories;
 using Carpool.Application.Interfaces.Services;
 using Carpool.Application.Services;
 using Carpool.Domain.DomainObjects;
+using Carpool.Infrastructure.Options;
 using Carpool.Infrastructure.Repositories;
 using Carpool.Infrastructure.Services;
 using CarPool.Api.BackgroundServices;
@@ -82,6 +83,7 @@ namespace CarPool
             builder.Services.Configure<VonageOptions>(builder.Configuration.GetSection("Vonage"));
             builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
             builder.Services.Configure<KafkaOptions>(builder.Configuration.GetSection("Kafka"));
+            builder.Services.Configure<FacebookAppOptions>(builder.Configuration.GetSection("FacebookApp"));
 
             // Adding IdGen (you can also add it to appsettings if needed)
             builder.Services.AddIdGen(1);
@@ -167,7 +169,8 @@ namespace CarPool
             builder.Services.AddScoped<IConversationService, ConversationService>();
             builder.Services.AddScoped<IUserVerifier, VonageUserVerifier>();
             builder.Services.AddScoped<IUserAuthCacheService, UserAuthCacheService>();
-            builder.Services.AddScoped<IAuthService, AuthServiceTest>(); //todo: change to AuthService
+            builder.Services.AddScoped<IPhoneAuthService, AuthServiceTest>(); //todo: change to AuthService
+            builder.Services.AddScoped<IFacebookAuthService, FacebookTokenValidator>();
             #endregion
 
             builder.Services.AddHostedService<CacheLoader>();

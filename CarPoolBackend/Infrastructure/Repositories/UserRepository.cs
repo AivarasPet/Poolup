@@ -26,6 +26,14 @@ namespace Infrastructure.Repositories
             }
         }
 
+        public async Task<int?> GetByFacebookId(string facebookId)
+        {
+            return await _dbContext.User
+                .Where(u => u.FacebookId == facebookId)
+                .Select(u => u.Id)
+                .FirstOrDefaultAsync();
+        }
+
         public async Task<User> GetByIdAsync(int id)
         {
             IEnumerable<User> users = await SearchAsync(new UserFilter() { Id = id });
