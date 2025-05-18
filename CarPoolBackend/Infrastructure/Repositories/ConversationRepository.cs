@@ -2,6 +2,7 @@
 using Carpool.Domain.Dto;
 using Carpool.Domain.Filters;
 using Carpool.Infrastructure.Entities;
+using Carpool.Infrastructure.Factories;
 using Infrastructure.BaseDbContexts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -23,49 +24,67 @@ namespace Carpool.Infrastructure.Repositories
         }
 
         public async Task<PagedListDto<ConversationListItemDto>> GetConversationsAsync(
-          ConversationFilter conversationFilter
+            ConversationFilter conversationFilter
         )
         {
             // Step 1: Get total count first, without latest message join
-            var totalCount = await _context.ConversationParticipant
-                .Where(cp => cp.UserId == conversationFilter.UserId)
+            var totalCount = await _context
+                .ConversationParticipant.Where(cp => cp.UserId == conversationFilter.UserId)
                 .CountAsync();
 
             // Step 2: Get latest messages separately
-            var latestMessagesQuery = _context.Message
-                .Where(m => m.Timestamp == _context.Message
-                    .Where(m2 => m2.ConversationId == m.ConversationId)
-                    .Max(m2 => m2.Timestamp))
-                .Select(m => new
-                {
-                    m.ConversationId,
-                    LastMessage = m
-                });
+            var latestMessagesQuery = _context
+                .Message.Where(m =>
+                    m.Timestamp
+                    == _context
+                        .Message.Where(m2 => m2.ConversationId == m.ConversationId)
+                        .Max(m2 => m2.Timestamp)
+                )
+                .Select(m => new { m.ConversationId, LastMessage = m });
 
             // Step 3: Fetch paginated conversation data with latest messages
             var conversationsQuery =
                 from cp in _context.ConversationParticipant
-                join lm in latestMessagesQuery on cp.ConversationId equals lm.ConversationId into lmGroup
+                join lm in latestMessagesQuery
+                    on cp.ConversationId equals lm.ConversationId
+                    into lmGroup
                 from lm in lmGroup.DefaultIfEmpty() // Use LEFT JOIN
                 where cp.UserId == conversationFilter.UserId
                 select new ConversationListItemDto
                 {
-                    LastMessage = lm != null ? new MessageDto
-                    {
-                        Id = lm.LastMessage.Id,
-                        Content = lm.LastMessage.Content,
-                        SenderId = lm.LastMessage.SenderId,
-                        MessageType = lm.LastMessage.MessageType,
-                        Timestamp = lm.LastMessage.Timestamp,
-                    } : null,
+                    LastMessage =
+                        lm != null
+                            ? new MessageDto
+                            {
+                                Id = lm.LastMessage.Id,
+                                Content = lm.LastMessage.Content,
+                                SenderId = lm.LastMessage.SenderId,
+                                MessageType = lm.LastMessage.MessageType,
+                                Timestamp = lm.LastMessage.Timestamp,
+                            }
+                            : null,
                     ConversationId = cp.ConversationId,
                     IsSeen = lm != null && cp.LastReadMessageId >= lm.LastMessage.Id,
                 };
 
             var data = await conversationsQuery
-                    .Skip((conversationFilter.CurrentPage - 1) * conversationFilter.PageSize)
-                    .Take(conversationFilter.PageSize)
-                    .ToListAsync();
+                .Skip((conversationFilter.CurrentPage - 1) * conversationFilter.PageSize)
+                .Take(conversationFilter.PageSize)
+                .ToListAsync();
+
+            List<int> userIds = data.Where(q => q.LastMessage != null)
+                .Select(q => q.LastMessage!.SenderId)
+                .ToList();
+            Dictionary<int, UserPreviewDto> previews = _context
+                .User.Include(q => q.Info)
+                .Where(q => userIds.Contains(q.Id))
+                .Select(q => UserPreviewFactory.Create(q))
+                .ToDictionary(k => k.Id, v => v);
+
+            foreach (var item in data)
+            {
+                item.UserPreview = previews[item.LastMessage!.SenderId];
+            }
 
             return new PagedListDto<ConversationListItemDto>
             {
@@ -73,19 +92,22 @@ namespace Carpool.Infrastructure.Repositories
                 PageSize = data.Count,
                 TotalCount = totalCount,
                 TotalPages = (int)Math.Ceiling(totalCount / (double)conversationFilter.PageSize),
-                Data = data
+                Data = data,
             };
         }
 
         public async Task<int> GetOrCreateConversationAsync(int userId, int recipientId)
         {
             // Check if a conversation already exists involving both the user and driver
-            int existingConversation = await _context.ConversationParticipant
-                .Where(cp => cp.UserId == userId)
-                .Join(_context.ConversationParticipant,
-                      userParticipant => userParticipant.ConversationId,
-                      driverParticipant => driverParticipant.ConversationId,
-                      (userParticipant, driverParticipant) => new { userParticipant, driverParticipant })
+            int existingConversation = await _context
+                .ConversationParticipant.Where(cp => cp.UserId == userId)
+                .Join(
+                    _context.ConversationParticipant,
+                    userParticipant => userParticipant.ConversationId,
+                    driverParticipant => driverParticipant.ConversationId,
+                    (userParticipant, driverParticipant) =>
+                        new { userParticipant, driverParticipant }
+                )
                 .Where(joined => joined.driverParticipant.UserId == recipientId)
                 .Select(joined => joined.userParticipant.ConversationId)
                 .FirstOrDefaultAsync();
@@ -108,14 +130,14 @@ namespace Carpool.Infrastructure.Repositories
                 {
                     ConversationId = newConversation.Id,
                     UserId = userId,
-                    LastReadMessageId = 0
+                    LastReadMessageId = 0,
                 },
                 new ConversationParticipantEntity
                 {
                     ConversationId = newConversation.Id,
                     UserId = recipientId,
-                    LastReadMessageId = 0
-                }
+                    LastReadMessageId = 0,
+                },
             };
 
             _context.ConversationParticipant.AddRange(participants);
@@ -124,21 +146,27 @@ namespace Carpool.Infrastructure.Repositories
             // Return the new conversation details
             return newConversation.Id;
         }
-        
-        public async Task<int> GetOrCreateConversationForTripReservationAsync(int userId, int tripId)
+
+        public async Task<int> GetOrCreateConversationForTripReservationAsync(
+            int userId,
+            int tripId
+        )
         {
-            int driverId = await _context.Trip
-                .Where(t => t.Id == tripId)
+            int driverId = await _context
+                .Trip.Where(t => t.Id == tripId)
                 .Select(t => t.DriverId)
                 .FirstOrDefaultAsync();
 
             // Check if a conversation already exists involving both the user and driver
-            int existingConversation = await _context.ConversationParticipant
-                .Where(cp => cp.UserId == userId)
-                .Join(_context.ConversationParticipant,
-                      userParticipant => userParticipant.ConversationId,
-                      driverParticipant => driverParticipant.ConversationId,
-                      (userParticipant, driverParticipant) => new { userParticipant, driverParticipant })
+            int existingConversation = await _context
+                .ConversationParticipant.Where(cp => cp.UserId == userId)
+                .Join(
+                    _context.ConversationParticipant,
+                    userParticipant => userParticipant.ConversationId,
+                    driverParticipant => driverParticipant.ConversationId,
+                    (userParticipant, driverParticipant) =>
+                        new { userParticipant, driverParticipant }
+                )
                 .Where(joined => joined.driverParticipant.UserId == driverId)
                 .Select(joined => joined.userParticipant.ConversationId)
                 .FirstOrDefaultAsync();
@@ -161,14 +189,14 @@ namespace Carpool.Infrastructure.Repositories
                 {
                     ConversationId = newConversation.Id,
                     UserId = userId,
-                    LastReadMessageId = 0
+                    LastReadMessageId = 0,
                 },
                 new ConversationParticipantEntity
                 {
                     ConversationId = newConversation.Id,
                     UserId = driverId,
-                    LastReadMessageId = 0
-                }
+                    LastReadMessageId = 0,
+                },
             };
 
             _context.ConversationParticipant.AddRange(participants);
@@ -180,8 +208,8 @@ namespace Carpool.Infrastructure.Repositories
 
         public async Task<Dictionary<int, HashSet<int>>> GetConversationParticipants()
         {
-            var conversationParticipants = await _context.ConversationParticipant
-                .GroupBy(cp => cp.ConversationId)
+            var conversationParticipants = await _context
+                .ConversationParticipant.GroupBy(cp => cp.ConversationId)
                 .ToDictionaryAsync(
                     group => group.Key,
                     group => group.Select(cp => cp.UserId).ToHashSet()
