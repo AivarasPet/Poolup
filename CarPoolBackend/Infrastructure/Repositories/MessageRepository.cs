@@ -19,6 +19,8 @@ namespace Carpool.Infrastructure.Repositories
 
         public async Task<PagedListDto<MessageDto>> List(MessageFilter messageFilter, int userId)
         {
+
+
             var messagesQuery = (
                 from cp in _context.ConversationParticipant
                 join msg in _context.Message on cp.ConversationId equals msg.ConversationId
@@ -36,7 +38,22 @@ namespace Carpool.Infrastructure.Repositories
 
             var totalCount = await messagesQuery.CountAsync();
             var data = await messagesQuery.Skip((messageFilter.CurrentPage - 1) * messageFilter.PageSize).Take(messageFilter.PageSize).ToListAsync();
-            
+
+            // Read status functionality
+            if (messageFilter.CurrentPage == 1)
+            {
+                var lastMessageId = data.LastOrDefault()?.Id;
+
+                if (lastMessageId.HasValue)
+                {
+                    await _context.ConversationParticipant
+                        .Where(cp => cp.ConversationId == messageFilter.ConversationId && cp.UserId == userId)
+                        .ExecuteUpdateAsync(setters => setters
+                            .SetProperty(cp => cp.LastReadMessageId, lastMessageId.Value));
+                }
+            }
+
+
             PagedListDto<MessageDto> toReturn =  new()
             {
                 CurrentPage = messageFilter.CurrentPage,
