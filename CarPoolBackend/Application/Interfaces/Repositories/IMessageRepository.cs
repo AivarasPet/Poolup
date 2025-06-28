@@ -8,5 +8,6 @@ namespace Carpool.Application.Interfaces.Repositories
     {
         public Task<PagedListDto<MessageDto>> List(MessageFilter messageFilter, int userId);
         public Task<bool> InsertMessagesAsync(IEnumerable<Message> messages);
+        public Task UpdateSenderLastReadStatusAsync(IEnumerable<Message> messages);
     }
 }

@@ -82,5 +82,25 @@ namespace Carpool.Infrastructure.Repositories
 
             return true;
         }
+
+        public async Task UpdateSenderLastReadStatusAsync(IEnumerable<Message> messages)
+        {
+            // Group messages by sender and conversation, taking the max message ID for each group
+            var senderUpdates = messages
+                .GroupBy(m => new { m.SenderId, m.ConversationId })
+                .Select(g => new { 
+                    SenderId = g.Key.SenderId, 
+                    ConversationId = g.Key.ConversationId,
+                    MaxMessageId = g.Max(m => m.Id)
+                });
+
+            foreach (var update in senderUpdates)
+            {
+                await _context.ConversationParticipant
+                    .Where(cp => cp.ConversationId == update.ConversationId && cp.UserId == update.SenderId)
+                    .ExecuteUpdateAsync(setters => setters
+                        .SetProperty(cp => cp.LastReadMessageId, update.MaxMessageId));
+            }
+        }
     }
 }

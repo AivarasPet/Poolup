@@ -1,5 +1,6 @@
 ﻿namespace CarPool.Api.BackgroundServices
 {
+    using Carpool.Application.Interfaces;
     using Carpool.Application.Interfaces.Repositories;
     using Carpool.Application.Interfaces.Services;
     using Carpool.Application.Objects;
@@ -93,6 +94,7 @@
 
             using var scope = _serviceScopeFactory.CreateScope();
             var messageRepository = scope.ServiceProvider.GetRequiredService<IMessageRepository>();
+            var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
             var messages = DeserializeMessages(messageQueue);
 
@@ -100,7 +102,10 @@
             {
                 if (messageQueue.Count > 0)
                 {
+                    await unitOfWork.BeginTransactionAsync();
                     await messageRepository.InsertMessagesAsync(messages);
+                    await messageRepository.UpdateSenderLastReadStatusAsync(messages);
+                    await unitOfWork.CommitTransactionAsync();
                 }
 
                 var externalEventProducer = scope.ServiceProvider.GetRequiredService<IExternalEventProducer<Message>>();
@@ -112,6 +117,10 @@
             }
             catch (Exception ex)
             {
+                if (messageQueue.Count > 0)
+                {
+                    await unitOfWork.RollbackTransactionAsync();
+                }
                 _logger.LogError(ex, "Error inserting messages into repository.");
             }
             finally
