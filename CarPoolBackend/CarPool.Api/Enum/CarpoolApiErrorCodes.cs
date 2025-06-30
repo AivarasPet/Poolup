@@ -19,5 +19,7 @@
         InvalidTripLocations = 15,
         AmenitiesMustBeDistinct = 16,
         TripLocationPrioritiesMustBeUnique = 17,
+        FacebookTokenInvalid = 18,
+        FacebookTokenExpired = 19,
     }
 }

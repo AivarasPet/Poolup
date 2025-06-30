@@ -33,6 +33,10 @@ namespace CarPool.Api.Mappers
                     CarpoolApiErrorCodes.AmenitiesMustBeDistinct,                
                 SystemErrorCodes.TripLocationPrioritiesMustBeUnique =>
                     CarpoolApiErrorCodes.TripLocationPrioritiesMustBeUnique,
+                SystemErrorCodes.FacebookTokenInvalid =>
+                    CarpoolApiErrorCodes.FacebookTokenInvalid,
+                SystemErrorCodes.FacebookTokenExpired =>
+                    CarpoolApiErrorCodes.FacebookTokenExpired,
                 _ => CarpoolApiErrorCodes.UnknownError,
             };
 

@@ -23,6 +23,7 @@ using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using Microsoft.Extensions.Options;
 using Serilog;
 using Vonage.Extensions;
 using Vonage.Request;
@@ -130,6 +131,7 @@ namespace CarPool
                 });
 
             builder.Services.AddHttpClient("GoogleMaps");
+            builder.Services.AddHttpClient();
 
             var kafkaOptions = builder.Configuration.GetSection("Kafka").Get<KafkaOptions>()!;
             var config = new ProducerConfig { BootstrapServers = kafkaOptions.BootstrapServers };
@@ -170,7 +172,16 @@ namespace CarPool
             builder.Services.AddScoped<IUserVerifier, VonageUserVerifier>();
             builder.Services.AddScoped<IUserAuthCacheService, UserAuthCacheService>();
             builder.Services.AddScoped<IPhoneAuthService, AuthServiceTest>(); //todo: change to AuthService
-            builder.Services.AddScoped<IFacebookAuthService, FacebookTokenValidator>();
+            builder.Services.AddScoped<IFacebookAuthService, FacebookTokenValidator>(provider =>
+            {
+                var options = provider.GetRequiredService<IOptions<FacebookAppOptions>>();
+                var userRepo = provider.GetRequiredService<IUserRepository>();
+                var logger = provider.GetRequiredService<ILogger<FacebookTokenValidator>>();
+                var userService = provider.GetRequiredService<IUserService>();
+                var userPhotoService = provider.GetRequiredService<IUserPhotoService>();
+                var httpClient = provider.GetRequiredService<IHttpClientFactory>().CreateClient();
+                return new FacebookTokenValidator(options, userRepo, logger, userService, userPhotoService, httpClient);
+            });
             #endregion
 
             builder.Services.AddHostedService<CacheLoader>();

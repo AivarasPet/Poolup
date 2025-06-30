@@ -1,0 +1,260 @@
+# Facebook Limited Login Testing Guide
+
+This guide explains how to test the Facebook Limited Login implementation in the CarPool backend.
+
+## Overview
+
+Facebook Limited Login provides a privacy-focused authentication method that complies with Apple's App Store requirements. It returns minimal user data (ID and name only) via OIDC JWT tokens.
+
+**Important**: Limited Login tokens can only be generated through native iOS apps or React Native. Browser-based testing is not supported for Limited Login.
+
+## Prerequisites
+
+1. **Facebook App Configuration**
+   - Access to your Facebook Developer Console
+   - CarPool app configured with Limited Login enabled
+   - iOS Bundle ID configured
+
+2. **Backend Setup**
+   - Facebook App ID and App Secret configured in `appsettings.json`
+   - Backend running locally or deployed
+
+3. **iOS Development Environment**
+   - Xcode with iOS simulator or physical device
+   - Facebook iOS SDK integrated
+
+## Testing Methods
+
+### Method 1: iOS Native App
+
+For production testing, implement Limited Login in your iOS app:
+
+```swift
+import FacebookLogin
+
+class LoginViewController: UIViewController {
+    
+    @IBAction func loginWithFacebook(_ sender: UIButton) {
+        let loginManager = LoginManager()
+        
+        loginManager.logIn(permissions: [], from: self) { result, error in
+            if let error = error {
+                print("Login error: \(error.localizedDescription)")
+                return
+            }
+            
+            guard case .success(_, _, let token) = result else {
+                print("Login cancelled or failed")
+                return
+            }
+            
+            print("Limited Login Token: \(token.tokenString)")
+            
+            // Test backend API
+            self.testBackendAPI(token: token.tokenString)
+        }
+    }
+    
+    private func testBackendAPI(token: String) {
+        let url = URL(string: "http://localhost:5000/api/auth/login-facebook")!
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        
+        let payload = ["token": token]
+        request.httpBody = try? JSONSerialization.data(withJSONObject: payload)
+        
+        URLSession.shared.dataTask(with: request) { data, response, error in
+            if let error = error {
+                print("API Error: \(error.localizedDescription)")
+                return
+            }
+            
+            if let data = data {
+                print("API Response: \(String(data: data, encoding: .utf8) ?? "Invalid response")")
+            }
+        }.resume()
+    }
+}
+```
+
+### Method 2: React Native
+
+For React Native applications:
+
+```javascript
+import { LoginManager, AuthenticationToken } from 'react-native-fbsdk-next';
+
+const loginWithFacebook = async () => {
+  try {
+    const result = await LoginManager.logInWithPermissions([]);
+    
+    if (result.isCancelled) {
+      console.log('Login cancelled');
+      return;
+    }
+    
+    // Get the authentication token (Limited Login)
+    const authToken = await AuthenticationToken.getAuthenticationTokenIOS();
+    
+    if (authToken) {
+      console.log('Limited Login Token:', authToken.authenticationToken);
+      
+      // Send to backend
+      const response = await fetch('http://localhost:5000/api/auth/login-facebook', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ token: authToken.authenticationToken })
+      });
+      
+      const data = await response.json();
+      console.log('Backend Response:', data);
+    }
+  } catch (error) {
+    console.error('Login error:', error);
+  }
+};
+```
+
+### Method 3: Backend Testing with Mock Token
+
+For backend-only testing, you can create a mock JWT token or use integration tests:
+
+```bash
+# This will fail as expected since it's not a valid Limited Login token
+curl -X POST http://localhost:5000/api/auth/login-facebook \
+  -H "Content-Type: application/json" \
+  -d '{"token": "mock-invalid-token"}' \
+  -v
+```
+
+## Expected Responses
+
+### Successful Authentication
+```json
+{
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "expiresAt": "2024-01-15T10:30:00Z"
+}
+```
+
+### Failed Authentication
+```json
+{
+  "error": "FacebookTokenInvalid",
+  "message": "The provided Facebook token is invalid or expired"
+}
+```
+
+## Facebook App Configuration
+
+### Enable Limited Login
+
+1. Go to [Facebook Developers Console](https://developers.facebook.com/apps/)
+2. Create a new app or select existing app
+3. Choose **"Authenticate and request data from users with Facebook Login"** use case
+4. In the app dashboard, find **Facebook Login** in the left sidebar
+5. Click **Settings** under Facebook Login
+6. Scroll to **iOS** section and toggle **"Limited Login"** ON
+7. Add your iOS Bundle ID: `com.yourcompany.carpool`
+8. Save changes
+
+### Required Backend Configuration
+
+```json
+{
+  "FacebookApp": {
+    "AppId": "your-facebook-app-id",
+    "AppSecret": "your-facebook-app-secret"
+  }
+}
+```
+
+### iOS App Setup
+
+In your iOS project's `Info.plist`:
+
+```xml
+<key>CFBundleURLTypes</key>
+<array>
+  <dict>
+    <key>CFBundleURLName</key>
+    <string></string>
+    <key>CFBundleURLSchemes</key>
+    <array>
+      <string>fbYOUR_APP_ID</string>
+    </array>
+  </dict>
+</array>
+<key>FacebookAppID</key>
+<string>YOUR_APP_ID</string>
+<key>FacebookClientToken</key>
+<string>YOUR_CLIENT_TOKEN</string>
+<key>FacebookDisplayName</key>
+<string>CarPool</string>
+```
+
+## Token Validation Details
+
+The Limited Login token is a JWT that contains:
+- **iss**: `https://limited.facebook.com`
+- **aud**: Your Facebook App ID
+- **sub**: User's Facebook ID (scoped to your app)
+- **name**: User's display name
+- **exp**: Token expiration timestamp
+
+## Troubleshooting
+
+### Common Issues
+
+1. **Invalid Token Error**
+   - Verify Facebook App ID matches in both client and server
+   - Ensure Limited Login is enabled in Facebook Console
+   - Check token hasn't expired
+
+2. **JWKS Retrieval Failed**
+   - Verify server has internet access
+   - Check for proxy/firewall blocking Facebook endpoints
+
+3. **User Creation Failed**
+   - Check database connectivity
+   - Verify UserInfo table schema supports nullable fields
+
+### Debug Logging
+
+Enable detailed logging in `appsettings.json`:
+
+```json
+{
+  "Logging": {
+    "LogLevel": {
+      "Carpool.Infrastructure.Services.FacebookTokenValidator": "Debug"
+    }
+  }
+}
+```
+
+## Security Considerations
+
+- Limited Login tokens are JWT tokens, not traditional Facebook access tokens
+- Tokens have shorter expiration times
+- No additional Graph API access is possible with these tokens
+- User data is minimal (ID + name only)
+
+## Important Limitations
+
+- **Limited Login only works on iOS/React Native** - not in web browsers
+- **Development testing requires iOS simulator or device**
+- **Cannot test Limited Login tokens through browser console/JavaScript**
+- **Regular Facebook Login still works for web/Android platforms**
+
+## Next Steps
+
+After successful testing:
+1. Implement Limited Login in your iOS app
+2. Test the complete flow with iOS simulator/device
+3. Deploy the updated backend to your staging environment
+4. Consider hybrid approach: Limited Login for iOS, regular Facebook Login for web/Android
+5. Submit for App Store review with privacy compliance documentation
