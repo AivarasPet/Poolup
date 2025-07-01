@@ -172,16 +172,10 @@ namespace CarPool
             builder.Services.AddScoped<IUserVerifier, VonageUserVerifier>();
             builder.Services.AddScoped<IUserAuthCacheService, UserAuthCacheService>();
             builder.Services.AddScoped<IPhoneAuthService, AuthServiceTest>(); //todo: change to AuthService
-            builder.Services.AddScoped<IFacebookAuthService, FacebookTokenValidator>(provider =>
-            {
-                var options = provider.GetRequiredService<IOptions<FacebookAppOptions>>();
-                var userRepo = provider.GetRequiredService<IUserRepository>();
-                var logger = provider.GetRequiredService<ILogger<FacebookTokenValidator>>();
-                var userService = provider.GetRequiredService<IUserService>();
-                var userPhotoService = provider.GetRequiredService<IUserPhotoService>();
-                var httpClient = provider.GetRequiredService<IHttpClientFactory>().CreateClient();
-                return new FacebookTokenValidator(options, userRepo, logger, userService, userPhotoService, httpClient);
-            });
+            builder.Services.AddScoped<IFacebookGraphApiService, FacebookGraphApiService>();
+            builder.Services.AddScoped<IFacebookUserService, FacebookUserService>();
+            builder.Services.AddScoped<IProfilePictureService, ProfilePictureService>();
+            builder.Services.AddScoped<IFacebookAuthService, FacebookTokenValidator>();
             #endregion
 
             builder.Services.AddHostedService<CacheLoader>();

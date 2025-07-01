@@ -47,6 +47,9 @@ namespace Infrastructure.Repositories
                 Id = domainObject.Id,
                 PhoneNumber = domainObject.PhoneNumber,
                 Email = domainObject.Email,
+                FacebookId = domainObject.FacebookId,
+                Rating = domainObject.Rating,
+                RatingCount = domainObject.Count
             };
 
             if (domainObject.IsNew)

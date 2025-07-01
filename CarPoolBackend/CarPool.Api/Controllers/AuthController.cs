@@ -57,10 +57,22 @@ namespace CarPool.Api.Controllers
             return Ok(result.Result);
         }
 
-        [HttpPost("login-facebook")]
-        public async Task<IActionResult> LoginFacebook(FacebookLoginDto facebookLoginDto)
+        [HttpPost("login-facebook-limited")]
+        public async Task<IActionResult> LoginFacebookLimited(FacebookLoginDto facebookLoginDto)
         {
             var result = await _facebookAuthService.VerifyFacebookLimitedToken(facebookLoginDto.Token, _jwtOptions.JwtSecretKey);
+            if(!result.IsSuccess)
+            {
+                return BadRequest(ErrorResponseFactory.Get(result.ErrorCode!.Value));
+            }
+
+            return Ok(result.Result);
+        }
+
+        [HttpPost("login-facebook-basic")]
+        public async Task<IActionResult> LoginFacebookBasic(FacebookLoginDto facebookLoginDto)
+        {
+            var result = await _facebookAuthService.VerifyFacebookBasicToken(facebookLoginDto.Token, _jwtOptions.JwtSecretKey);
             if(!result.IsSuccess)
             {
                 return BadRequest(ErrorResponseFactory.Get(result.ErrorCode!.Value));

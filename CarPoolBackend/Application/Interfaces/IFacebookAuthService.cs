@@ -9,5 +9,10 @@ namespace Carpool.Application.Interfaces
             string userAccessToken,
             string jwtSecret
         );
+
+        Task<ServiceResult<JwtToken>> VerifyFacebookBasicToken(
+            string userAccessToken,
+            string jwtSecret
+        );
     }
 }

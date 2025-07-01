@@ -25,5 +25,9 @@
         TripLocationPrioritiesMustBeUnique = 20,
         FacebookTokenInvalid = 21,
         FacebookTokenExpired = 22,
+        UserCreationFailed = 23,
+        ProfilePictureDownloadFailed = 24,
+        ProfilePictureUploadFailed = 25,
+        ProfilePictureUpdateFailed = 26,
     }
 }

@@ -1,12 +1,25 @@
-# Facebook Limited Login Testing Guide
+# Facebook Authentication Testing Guide
 
-This guide explains how to test the Facebook Limited Login implementation in the CarPool backend.
+This guide explains how to test both Facebook Limited Login and Facebook Basic Authentication implementations in the CarPool backend.
 
 ## Overview
 
-Facebook Limited Login provides a privacy-focused authentication method that complies with Apple's App Store requirements. It returns minimal user data (ID and name only) via OIDC JWT tokens.
+The CarPool backend supports two Facebook authentication methods:
 
-**Important**: Limited Login tokens can only be generated through native iOS apps or React Native. Browser-based testing is not supported for Limited Login.
+1. **Facebook Limited Login** - Privacy-focused authentication for iOS that returns minimal user data via OIDC JWT tokens
+2. **Facebook Basic Authentication** - Standard Facebook authentication for Android/Web that uses access tokens and Graph API
+
+### Facebook Limited Login (iOS)
+- Uses OIDC JWT tokens
+- Returns minimal user data (ID and name only)
+- Complies with Apple's App Store requirements
+- Can only be generated through native iOS apps or React Native
+
+### Facebook Basic Authentication (Android/Web)
+- Uses standard Facebook access tokens
+- Fetches full user data (ID, name, email, picture) via Graph API
+- Works with web browsers and Android apps
+- Supports broader Facebook API access
 
 ## Prerequisites
 
@@ -23,9 +36,47 @@ Facebook Limited Login provides a privacy-focused authentication method that com
    - Xcode with iOS simulator or physical device
    - Facebook iOS SDK integrated
 
+## API Endpoints
+
+- `POST /api/auth/login-facebook-limited` - For iOS Limited Login tokens
+- `POST /api/auth/login-facebook-basic` - For Android/Web basic access tokens
+
+Both endpoints accept the same request format:
+```json
+{
+  "token": "your-facebook-token-here"
+}
+```
+
 ## Testing Methods
 
-### Method 1: iOS Native App
+### Method 1: Facebook Basic Authentication (Web/Browser Testing)
+
+The easiest way to test is using the Facebook Basic Authentication with web browser:
+
+```javascript
+// In browser console or HTML page
+FB.login(function(response) {
+    if (response.status === 'connected') {
+        console.log('Access Token:', response.authResponse.accessToken);
+        
+        // Test backend API
+        fetch('http://localhost:5000/api/auth/login-facebook-basic', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ 
+                token: response.authResponse.accessToken 
+            })
+        })
+        .then(response => response.json())
+        .then(data => console.log('Backend Response:', data));
+    }
+}, {scope: 'email'});
+```
+
+### Method 2: iOS Native App (Limited Login)
 
 For production testing, implement Limited Login in your iOS app:
 
@@ -56,7 +107,7 @@ class LoginViewController: UIViewController {
     }
     
     private func testBackendAPI(token: String) {
-        let url = URL(string: "http://localhost:5000/api/auth/login-facebook")!
+        let url = URL(string: "http://localhost:5000/api/auth/login-facebook-limited")!
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -101,7 +152,7 @@ const loginWithFacebook = async () => {
       console.log('Limited Login Token:', authToken.authenticationToken);
       
       // Send to backend
-      const response = await fetch('http://localhost:5000/api/auth/login-facebook', {
+      const response = await fetch('http://localhost:5000/api/auth/login-facebook-limited', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -123,10 +174,16 @@ const loginWithFacebook = async () => {
 For backend-only testing, you can create a mock JWT token or use integration tests:
 
 ```bash
-# This will fail as expected since it's not a valid Limited Login token
-curl -X POST http://localhost:5000/api/auth/login-facebook \
+# Test Limited Login endpoint (will fail as expected with mock token)
+curl -X POST http://localhost:5000/api/auth/login-facebook-limited \
   -H "Content-Type: application/json" \
-  -d '{"token": "mock-invalid-token"}' \
+  -d '{"token": "mock-invalid-limited-token"}' \
+  -v
+
+# Test Basic Authentication endpoint (will fail as expected with mock token)
+curl -X POST http://localhost:5000/api/auth/login-facebook-basic \
+  -H "Content-Type: application/json" \
+  -d '{"token": "mock-invalid-access-token"}' \
   -v
 ```
 

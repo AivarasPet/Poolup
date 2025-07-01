@@ -1,16 +1,11 @@
-﻿using System.Text.Json;
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Cryptography;
+﻿using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Globalization;
 using Microsoft.IdentityModel.Tokens;
 using Application.Utils;
 using Carpool.Application.Interfaces;
-using Carpool.Application.Interfaces.Repositories;
+using Carpool.Application.Interfaces.Services;
 using Carpool.Application.Objects;
-using Carpool.Application.Services;
-using Carpool.Domain.DomainObjects;
-using Carpool.Domain.Dto;
 using Carpool.Domain.Enum;
 using Carpool.Infrastructure.Options;
 using CarPool.Api.DTOs.User;
@@ -22,19 +17,25 @@ namespace Carpool.Infrastructure.Services
     public class FacebookTokenValidator : IFacebookAuthService
     {
         private readonly FacebookAppOptions _facebookAppOptions;
-        private readonly IUserRepository _userRepository;
-        private readonly IUserService _userService;
-        private readonly IUserPhotoService _userPhotoService;
+        private readonly IFacebookGraphApiService _graphApiService;
+        private readonly IFacebookUserService _facebookUserService;
+        private readonly IProfilePictureService _profilePictureService;
         private readonly ILogger<FacebookTokenValidator> _logger;
         private readonly HttpClient _httpClient;
 
-        public FacebookTokenValidator(IOptions<FacebookAppOptions> facebookAppOptions, IUserRepository userRepository, ILogger<FacebookTokenValidator> logger, IUserService userService, IUserPhotoService userPhotoService, HttpClient httpClient)
+        public FacebookTokenValidator(
+            IOptions<FacebookAppOptions> facebookAppOptions,
+            IFacebookGraphApiService graphApiService,
+            IFacebookUserService facebookUserService,
+            IProfilePictureService profilePictureService,
+            ILogger<FacebookTokenValidator> logger,
+            HttpClient httpClient)
         {
             _facebookAppOptions = facebookAppOptions.Value;
-            _userRepository = userRepository;
+            _graphApiService = graphApiService;
+            _facebookUserService = facebookUserService;
+            _profilePictureService = profilePictureService;
             _logger = logger;
-            _userService = userService;
-            _userPhotoService = userPhotoService;
             _httpClient = httpClient;
         }
 
@@ -108,35 +109,49 @@ namespace Carpool.Infrastructure.Services
             }
         }
 
-        private async Task<(bool Success, byte[]? ImageData)> DownloadProfilePictureAsync(string pictureUrl)
-        {
-            try
-            {
-                var response = await _httpClient.GetAsync(pictureUrl);
-                if (!response.IsSuccessStatusCode)
-                {
-                    _logger.LogWarning("Failed to download profile picture. Status: {StatusCode}", response.StatusCode);
-                    return (false, null);
-                }
 
-                var imageData = await response.Content.ReadAsByteArrayAsync();
-                return (true, imageData);
-            }
-            catch (Exception ex)
+
+        public async Task<ServiceResult<JwtToken>> VerifyFacebookBasicToken(string accessToken, string jwtSecret)
+        {
+            var validationResult = await _graphApiService.ValidateAccessTokenAsync(accessToken);
+            if (!validationResult.IsSuccess || !validationResult.Result)
             {
-                _logger.LogError(ex, "Error downloading profile picture from {PictureUrl}", pictureUrl);
-                return (false, null);
+                return ServiceResult<JwtToken>.Error(validationResult.ErrorCode ?? SystemErrorCodes.FacebookTokenInvalid);
             }
+
+            var userDataResult = await _graphApiService.GetUserDataAsync(accessToken);
+            if (!userDataResult.IsSuccess || string.IsNullOrEmpty(userDataResult.Result?.FacebookId))
+            {
+                return ServiceResult<JwtToken>.Error(userDataResult.ErrorCode ?? SystemErrorCodes.FacebookTokenInvalid);
+            }
+
+            var userData = userDataResult.Result;
+            var (firstName, lastName) = ParseName(userData.Name);
+
+            var userResult = await _facebookUserService.GetOrCreateUserFromFacebookDataAsync(
+                userData.FacebookId!, userData.Email, firstName, lastName);
+            
+            if (!userResult.IsSuccess)
+            {
+                return ServiceResult<JwtToken>.Error(userResult.ErrorCode!.Value);
+            }
+
+            await _profilePictureService.UpdateProfilePictureIfNeededAsync(
+                userResult.Result!.UserId, userData.PictureUrl);
+
+            var token = JwtUtils.GenerateJwtToken(userResult.Result.UserId.ToString(), jwtSecret);
+            return ServiceResult<JwtToken>.Success(token);
         }
 
-        private bool ShouldUpdateProfilePicture(List<UserPhoto> existingPhotos)
+        private static (string? firstName, string? lastName) ParseName(string? fullName)
         {
-            if (!existingPhotos.Any())
-                return true;
+            if (string.IsNullOrEmpty(fullName))
+                return (null, null);
 
-            // Only update if last photo is older than 7 days
-            var lastPhotoDate = existingPhotos.Max(p => p.UploadDate);
-            return DateTime.UtcNow - lastPhotoDate > TimeSpan.FromDays(7);
+            var nameParts = fullName.Split(' ', 2);
+            var firstName = nameParts.Length > 0 ? nameParts[0] : null;
+            var lastName = nameParts.Length > 1 ? nameParts[1] : null;
+            return (firstName, lastName);
         }
 
         public async Task<ServiceResult<JwtToken>> VerifyFacebookLimitedToken(string authenticationToken, string jwtSecret)
@@ -145,139 +160,57 @@ namespace Carpool.Infrastructure.Services
             
             if (!isValid || principal == null)
             {
-                if (isExpired)
-                {
-                    return ServiceResult<JwtToken>.Error(SystemErrorCodes.FacebookTokenExpired);
-                }
+                return ServiceResult<JwtToken>.Error(isExpired ? 
+                    SystemErrorCodes.FacebookTokenExpired : 
+                    SystemErrorCodes.FacebookTokenInvalid);
+            }
+
+            var claims = ExtractClaimsFromPrincipal(principal);
+            if (string.IsNullOrEmpty(claims.FacebookId))
+            {
                 return ServiceResult<JwtToken>.Error(SystemErrorCodes.FacebookTokenInvalid);
             }
 
-            // Extract all claims
+            var userResult = await _facebookUserService.GetOrCreateUserFromFacebookDataAsync(
+                claims.FacebookId, claims.Email, claims.FirstName, claims.LastName);
+            
+            if (!userResult.IsSuccess)
+            {
+                return ServiceResult<JwtToken>.Error(userResult.ErrorCode!.Value);
+            }
+
+            await _profilePictureService.UpdateProfilePictureIfNeededAsync(
+                userResult.Result!.UserId, claims.PictureUrl);
+
+            var token = JwtUtils.GenerateJwtToken(userResult.Result.UserId.ToString(), jwtSecret);
+            return ServiceResult<JwtToken>.Success(token);
+        }
+
+        private static LimitedLoginClaims ExtractClaimsFromPrincipal(ClaimsPrincipal principal)
+        {
             var facebookId = principal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             var givenName = principal.FindFirst(ClaimTypes.GivenName)?.Value;
             var surname = principal.FindFirst(ClaimTypes.Surname)?.Value;
             var email = principal.FindFirst(ClaimTypes.Email)?.Value;
             var pictureUrl = principal.FindFirst("picture")?.Value;
-            var birthdayStr = principal.FindFirst("user_birthday")?.Value;
 
-            if (string.IsNullOrEmpty(facebookId))
+            return new LimitedLoginClaims
             {
-                return ServiceResult<JwtToken>.Error(SystemErrorCodes.FacebookTokenInvalid);
-            }
+                FacebookId = facebookId,
+                FirstName = givenName,
+                LastName = surname,
+                Email = email,
+                PictureUrl = pictureUrl
+            };
+        }
 
-            // Parse birthday
-            DateTime? birthDate = null;
-            if (!string.IsNullOrEmpty(birthdayStr))
-            {
-                if (DateTime.TryParseExact(birthdayStr, "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedDate))
-                {
-                    birthDate = parsedDate;
-                }
-            }
-
-            // Get or create user
-            var userId = await _userRepository.GetByFacebookId(facebookId);
-            bool isNewUser = userId == null;
-
-            if (isNewUser)
-            {
-                // Create new user with Limited Login data
-                var newUser = new User 
-                { 
-                    FacebookId = facebookId,
-                    Email = email
-                };
-                
-                // Create UserInfo with Facebook data
-                if (!string.IsNullOrEmpty(givenName) || !string.IsNullOrEmpty(surname))
-                {
-                    newUser.Info = new UserInfo
-                    {
-                        FirstName = givenName ?? "Facebook",
-                        LastName = surname ?? "User",
-                        BirthDate = birthDate ?? DateTime.UtcNow.AddYears(-18)
-                    };
-                }
-                
-                var savedUser = await _userService.SaveAsync(newUser);
-                userId = savedUser.Id;
-                
-                _logger.LogInformation("Created new user from Facebook Limited Login: {FacebookId}", facebookId);
-            }
-            else
-            {
-                // Update existing user with latest Facebook data if needed
-                var existingUser = await _userRepository.GetByIdAsync(userId.Value);
-                if (existingUser != null)
-                {
-                    bool needsUpdate = false;
-                    
-                    // Update email if not set
-                    if (string.IsNullOrEmpty(existingUser.Email) && !string.IsNullOrEmpty(email))
-                    {
-                        existingUser.Email = email;
-                        needsUpdate = true;
-                    }
-                    
-                    // Update name if not set
-                    if (existingUser.Info == null && (!string.IsNullOrEmpty(givenName) || !string.IsNullOrEmpty(surname)))
-                    {
-                        existingUser.Info = new UserInfo
-                        {
-                            FirstName = givenName ?? "Facebook",
-                            LastName = surname ?? "User",
-                            BirthDate = birthDate ?? DateTime.UtcNow.AddYears(-18)
-                        };
-                        needsUpdate = true;
-                    }
-                    
-                    if (needsUpdate)
-                    {
-                        await _userService.SaveAsync(existingUser);
-                        _logger.LogInformation("Updated user data from Facebook Limited Login: {FacebookId}", facebookId);
-                    }
-                }
-                
-                _logger.LogInformation("Existing user authenticated via Facebook Limited Login: {FacebookId}", facebookId);
-            }
-
-            // Handle profile picture download
-            if (!string.IsNullOrEmpty(pictureUrl) && userId.HasValue)
-            {
-                var existingPhotos = await _userPhotoService.GetUserPhotos(new List<int> { userId.Value });
-                
-                if (ShouldUpdateProfilePicture(existingPhotos))
-                {
-                    var (downloadSuccess, imageData) = await DownloadProfilePictureAsync(pictureUrl);
-                    
-                    if (downloadSuccess && imageData != null)
-                    {
-                        var userPhoto = new UserPhoto
-                        {
-                            UserId = userId.Value,
-                            Photo = imageData,
-                            UploadDate = DateTime.UtcNow
-                        };
-                        
-                        var uploadResult = await _userPhotoService.UploadPhoto(userPhoto);
-                        if (uploadResult.IsSuccess)
-                        {
-                            _logger.LogInformation("Downloaded and saved profile picture for user: {FacebookId}", facebookId);
-                        }
-                        else
-                        {
-                            _logger.LogWarning("Failed to save profile picture for user: {FacebookId}", facebookId);
-                        }
-                    }
-                }
-                else
-                {
-                    _logger.LogDebug("Skipping profile picture download for user {FacebookId} - recently updated", facebookId);
-                }
-            }
-
-            var token = JwtUtils.GenerateJwtToken(userId.Value.ToString(), jwtSecret);
-            return ServiceResult<JwtToken>.Success(token);
+        private class LimitedLoginClaims
+        {
+            public string? FacebookId { get; set; }
+            public string? FirstName { get; set; }
+            public string? LastName { get; set; }
+            public string? Email { get; set; }
+            public string? PictureUrl { get; set; }
         }
     }
 
