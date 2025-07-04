@@ -143,12 +143,32 @@ namespace Carpool.Application.Services
                 tripStatusUpdate.TripReservationId
             );
 
-            if (tripReservation.Status == tripStatusUpdate.ReservationStatus)
+            if (tripReservation == null)
             {
-                ServiceResult<bool>.Error(SystemErrorCodes.CannotUpdateTheSameStatusCode);
+                return ServiceResult<TripReservation>.Error(SystemErrorCodes.TripReservationUnauthorized);
             }
 
-            // TODO: Status verification
+            if (tripReservation.Status == tripStatusUpdate.ReservationStatus)
+            {
+                return ServiceResult<TripReservation>.Error(SystemErrorCodes.CannotUpdateTheSameStatusCode);
+            }
+
+            Trip trip = await _tripRepository.GetByIdAsync(tripReservation.TripId);
+            if (trip == null)
+            {
+                return ServiceResult<TripReservation>.Error(SystemErrorCodes.TripNotFound);
+            }
+
+            // Authorization check: Only trip owner can approve/decline reservations
+            if (tripStatusUpdate.ReservationStatus == ReservationStatus.Approved || 
+                tripStatusUpdate.ReservationStatus == ReservationStatus.Declined)
+            {
+                if (trip.DriverId != userId)
+                {
+                    return ServiceResult<TripReservation>.Error(SystemErrorCodes.TripReservationUnauthorized);
+                }
+            }
+
             tripReservation.Status = tripStatusUpdate.ReservationStatus;
             await _tripReservationRepository.SaveAsync(tripReservation);
             return ServiceResult<TripReservation>.Success(tripReservation);
@@ -165,7 +185,7 @@ namespace Carpool.Application.Services
 
             if (tripReservation.Status == ReservationStatus.Revoked)
             {
-                ServiceResult<TripReservation>.Error(SystemErrorCodes.CannotUpdateTheSameStatusCode);
+                return ServiceResult<TripReservation>.Error(SystemErrorCodes.CannotUpdateTheSameStatusCode);
             }
 
             var trip = await _tripRepository.GetByIdAsync(tripReservation.TripId);

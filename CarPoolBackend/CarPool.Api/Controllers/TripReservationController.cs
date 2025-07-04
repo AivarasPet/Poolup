@@ -3,6 +3,7 @@ using Carpool.Application.Objects;
 using Carpool.Domain.DomainObjects;
 using Carpool.Domain.Dto;
 using Carpool.Domain.Dto.Trips;
+using Carpool.Domain.Enum;
 using Carpool.Domain.Filters;
 using CarPool.Api.DTOs.Trip;
 using CarPool.Api.DTOs.TripReservation;
@@ -26,7 +27,7 @@ namespace CarPool.Api.Controllers
             _userTokenService = userTokenService;
         }
 
-        [HttpPost]
+        [HttpPost("reserve-seats")]
         public async Task<IActionResult> ReserveSeats(
             [FromBody] TripReservationSaveDto tripReservationSaveDto
         )
@@ -91,18 +92,56 @@ namespace CarPool.Api.Controllers
             return Ok(tripReservation);
         }
 
-        [HttpPost("status-update")]
-        public async Task<IActionResult> UpdateReservationStatus([FromBody] ReservationStatusUpdateDto reservationStatusUpdateDto)
+        [HttpPost("{id}/revoke")]
+        public async Task<IActionResult> RevokeReservation(int id)
         {
             TripReservationStatueUpdate statusUpdate = new()
             {
-                ReservationStatus = reservationStatusUpdateDto.Status,
-                TripReservationId = reservationStatusUpdateDto.Id,
+                ReservationStatus = ReservationStatus.Revoked,
+                TripReservationId = id,
             };
 
             var result = await _tripReservationService.UpdateStatus(statusUpdate, _userTokenService.UserId);
 
-            if(!result.IsSuccess)
+            if (!result.IsSuccess)
+            {
+                return BadRequest(ErrorResponseFactory.Get(result.ErrorCode!.Value));
+            }
+
+            return Ok(result.Result);
+        }
+
+        [HttpPost("{id}/accept")]
+        public async Task<IActionResult> AcceptReservation(int id)
+        {
+            TripReservationStatueUpdate statusUpdate = new()
+            {
+                ReservationStatus = ReservationStatus.Approved,
+                TripReservationId = id,
+            };
+
+            var result = await _tripReservationService.UpdateStatus(statusUpdate, _userTokenService.UserId);
+
+            if (!result.IsSuccess)
+            {
+                return BadRequest(ErrorResponseFactory.Get(result.ErrorCode!.Value));
+            }
+
+            return Ok(result.Result);
+        }
+
+        [HttpPost("{id}/reject")]
+        public async Task<IActionResult> RejectReservation(int id)
+        {
+            TripReservationStatueUpdate statusUpdate = new()
+            {
+                ReservationStatus = ReservationStatus.Declined,
+                TripReservationId = id,
+            };
+
+            var result = await _tripReservationService.UpdateStatus(statusUpdate, _userTokenService.UserId);
+
+            if (!result.IsSuccess)
             {
                 return BadRequest(ErrorResponseFactory.Get(result.ErrorCode!.Value));
             }
