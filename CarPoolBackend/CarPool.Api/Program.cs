@@ -159,9 +159,7 @@ namespace CarPool
             builder.Services.AddScoped<IUserReviewRepository, UserReviewRepository>();
             builder.Services.AddScoped<IUserReviewService, UserReviewService>();
             builder.Services.AddScoped<IUserTokenService, UserTokenService>();
-            builder.Services.AddScoped<ITripRepository, TripRepository>();
             builder.Services.AddScoped<ITripService, TripService>();
-            builder.Services.AddScoped<ITripReservationRepository, TripReservationRepository>();
             builder.Services.AddScoped<ITripReservationService, TripReservationService>();
             builder.Services.AddScoped<ICarRepository, CarRepository>();
             builder.Services.AddScoped<ICarService, CarService>();

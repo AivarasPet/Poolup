@@ -18,7 +18,7 @@ namespace Carpool.Application.Interfaces.Services
         public async Task Reset()
         {
             using var scope = _serviceProvider.CreateScope();
-            var tripRepository = scope.ServiceProvider.GetRequiredService<ITripRepository>();
+            var tripRepository = scope.ServiceProvider.GetRequiredService<IActiveTripRepository>();
             Amenities = await tripRepository.GetAmenities();
         }
     }

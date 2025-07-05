@@ -14,8 +14,6 @@ namespace Carpool.Application.Services
 {
     public class TripReservationService : ITripReservationService
     {
-        private readonly ITripReservationRepository _tripReservationRepository;
-        private readonly ITripRepository _tripRepository;
         private readonly IActiveTripReservationRepository _activeTripReservationRepository;
         private readonly IActiveTripRepository _activeTripRepository;
         private readonly IConversationRepository _conversationRepository;
@@ -28,8 +26,6 @@ namespace Carpool.Application.Services
         private const int _minutesBeforeRevokeIsDisallowed = 10;
 
         public TripReservationService(
-            ITripReservationRepository tripReservationRepository,
-            ITripRepository tripRepository,
             IActiveTripReservationRepository activeTripReservationRepository,
             IActiveTripRepository activeTripRepository,
             IUserTokenService userTokenService,
@@ -40,8 +36,6 @@ namespace Carpool.Application.Services
             ILogger<TripReservationService> logger,
             IBigIntIdGenerator bigIntIdGenerator)
         {
-            _tripReservationRepository = tripReservationRepository;
-            _tripRepository = tripRepository;
             _activeTripReservationRepository = activeTripReservationRepository;
             _activeTripRepository = activeTripRepository;
             _userTokenService = userTokenService;

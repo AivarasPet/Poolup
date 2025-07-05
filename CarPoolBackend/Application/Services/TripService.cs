@@ -12,24 +12,24 @@ namespace Carpool.Application.Services
 {
     public class TripService : ITripService
     {
-        private readonly ITripRepository _tripRepository;
+        private readonly IActiveTripRepository _activeTripRepository;
         private readonly ICarRepository _carRepository;
         private readonly IUserTokenService _userTokenService;
         private readonly IWebCache _webCache;
 
-        public TripService(ITripRepository tripRepository, IUserTokenService userTokenService, IWebCache webCache, ICarRepository carRepository)
+        public TripService(IActiveTripRepository activeTripRepository, IUserTokenService userTokenService, IWebCache webCache, ICarRepository carRepository)
         {
             _userTokenService = userTokenService;
-            _tripRepository = tripRepository;
+            _activeTripRepository = activeTripRepository;
             _webCache = webCache;
             _carRepository = carRepository;
         }
 
         public async Task DeleteAsync(int id, int userId)
-            => await _tripRepository.DeleteAsync(id, userId); 
+            => await _activeTripRepository.DeleteAsync(id, userId); 
 
-        public async Task<Trip?> GetByIdAsync(int id) => await _tripRepository.GetByIdAsync(id);
-        public async Task<TripViewDto?> GetViewByIdAsync(int id) => await _tripRepository.GetViewByIdAsync(id);
+        public async Task<Trip?> GetByIdAsync(int id) => await _activeTripRepository.GetByIdAsync(id);
+        public async Task<TripViewDto?> GetViewByIdAsync(int id) => await _activeTripRepository.GetViewByIdAsync(id);
 
         public async Task<ServiceResult<Trip>> SaveAsync(Trip domainObject)
         {
@@ -64,8 +64,8 @@ namespace Carpool.Application.Services
             if (!domainObject.IsNew)
             {
                 // TODO: Move to repo
-                Trip current = await _tripRepository.GetByIdAsync(domainObject.Id);
-                if (domainObject.DriverId != current.DriverId)
+                Trip? current = await _activeTripRepository.GetByIdAsync(domainObject.Id);
+                if (current == null || domainObject.DriverId != current.DriverId)
                 {
                     return new ServiceResult<Trip>()
                     {   
@@ -78,7 +78,7 @@ namespace Carpool.Application.Services
                 domainObject.DriverId = _userTokenService.UserId;
             }
 
-            Trip result = await _tripRepository.SaveAsync(domainObject);
+            Trip result = await _activeTripRepository.SaveAsync(domainObject);
             return new ServiceResult<Trip>()
             {
                 Result = result
@@ -87,7 +87,7 @@ namespace Carpool.Application.Services
 
         public async Task<PagedListDto<TripListItemDto>> SearchAsync(TripFilter predicate)
         {
-            var results = await _tripRepository.SearchAsync(predicate);
+            var results = await _activeTripRepository.SearchAsync(predicate);
             return results;
         }
     }
