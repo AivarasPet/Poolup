@@ -176,11 +176,32 @@ namespace CarPool
             builder.Services.AddScoped<IFacebookUserService, FacebookUserService>();
             builder.Services.AddScoped<IProfilePictureService, ProfilePictureService>();
             builder.Services.AddScoped<IFacebookAuthService, FacebookTokenValidator>();
+            
+            // Active trip repositories
+            builder.Services.AddScoped<IActiveTripRepository, ActiveTripRepository>();
+            builder.Services.AddScoped<IActiveTripReservationRepository, ActiveTripReservationRepository>();
+            
+            // Trip archival services
+            builder.Services.AddScoped<ITripArchivalRepository, TripArchivalRepository>();
+            builder.Services.AddScoped<ITripArchivalService, TripArchivalService>();
             #endregion
 
+            // Configure trip archival options
+            builder.Services.Configure<TripArchivalOptions>(
+                builder.Configuration.GetSection(TripArchivalOptions.SectionName));
+
+            // Hosted services
             builder.Services.AddHostedService<CacheLoader>();
             builder.Services.AddHostedService<MessageInserter>();
             builder.Services.AddHostedService<MessageNotificationSender>();
+            
+            // Add trip archival hosted service only if enabled
+            var tripArchivalConfig = builder.Configuration.GetSection(TripArchivalOptions.SectionName);
+            if (tripArchivalConfig.GetValue<bool>("Enabled", true))
+            {
+                builder.Services.AddSingleton<TripArchivalHostedService>();
+                builder.Services.AddHostedService(provider => provider.GetRequiredService<TripArchivalHostedService>());
+            }
 
             builder.Services.AddSignalR();
 

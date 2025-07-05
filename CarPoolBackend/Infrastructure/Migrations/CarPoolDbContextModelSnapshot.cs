@@ -17,7 +17,7 @@ namespace Carpool.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.2")
+                .HasAnnotation("ProductVersion", "8.0.0")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -384,6 +384,308 @@ namespace Carpool.Infrastructure.Migrations
                     b.ToTable("user_review");
                 });
 
+            modelBuilder.Entity("Infrastructure.Entities.ActiveTripAmenityEntity", b =>
+                {
+                    b.Property<int>("TripId")
+                        .HasColumnType("integer")
+                        .HasColumnName("trip_id");
+
+                    b.Property<int>("AmenityValueId")
+                        .HasColumnType("integer")
+                        .HasColumnName("amenity_value_id");
+
+                    b.HasKey("TripId", "AmenityValueId");
+
+                    b.HasIndex("AmenityValueId")
+                        .HasDatabaseName("ix_active_trip_amenity_amenity_value_id");
+
+                    b.ToTable("active_trip_amenity", (string)null);
+                });
+
+            modelBuilder.Entity("Infrastructure.Entities.ActiveTripEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CarId")
+                        .HasColumnType("integer")
+                        .HasColumnName("car_id");
+
+                    b.Property<DateTime>("CreationDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("creation_date");
+
+                    b.Property<DateTime>("DepartureDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("departure_date");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("description");
+
+                    b.Property<int>("DriverId")
+                        .HasColumnType("integer")
+                        .HasColumnName("driver_id");
+
+                    b.Property<double>("Price")
+                        .HasColumnType("double precision")
+                        .HasColumnName("price");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("smallint")
+                        .HasColumnName("status");
+
+                    b.Property<int>("TakenSeats")
+                        .HasColumnType("integer")
+                        .HasColumnName("taken_seats");
+
+                    b.Property<int>("TotalSeats")
+                        .HasColumnType("integer")
+                        .HasColumnName("total_seats");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CarId")
+                        .HasDatabaseName("ix_active_trip_car_id");
+
+                    b.HasIndex("DepartureDate");
+
+                    b.HasIndex("DriverId")
+                        .HasDatabaseName("ix_active_trip_driver_id");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("DepartureDate", "Status");
+
+                    b.ToTable("active_trip", (string)null);
+                });
+
+            modelBuilder.Entity("Infrastructure.Entities.ActiveTripLocationEntity", b =>
+                {
+                    b.Property<int>("TripId")
+                        .HasColumnType("integer")
+                        .HasColumnName("trip_id");
+
+                    b.Property<int>("LocationId")
+                        .HasColumnType("integer")
+                        .HasColumnName("location_id");
+
+                    b.Property<byte>("Priority")
+                        .HasColumnType("smallint")
+                        .HasColumnName("priority");
+
+                    b.HasKey("TripId", "LocationId");
+
+                    b.HasIndex("LocationId")
+                        .HasDatabaseName("ix_active_trip_location_location_id");
+
+                    b.ToTable("active_trip_location", (string)null);
+                });
+
+            modelBuilder.Entity("Infrastructure.Entities.ActiveTripReservationEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<Guid>("MessageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("message_id");
+
+                    b.Property<DateTime>("ReservationDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reservation_date");
+
+                    b.Property<int>("Seats")
+                        .HasColumnType("integer")
+                        .HasColumnName("seats");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("smallint")
+                        .HasColumnName("status");
+
+                    b.Property<int>("TripId")
+                        .HasColumnType("integer")
+                        .HasColumnName("trip_id");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TripId")
+                        .HasDatabaseName("ix_active_trip_reservation_trip_id");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_active_trip_reservation_user_id");
+
+                    b.HasIndex("TripId", "UserId");
+
+                    b.ToTable("active_trip_reservation", (string)null);
+                });
+
+            modelBuilder.Entity("Infrastructure.Entities.ArchivedTripAmenityEntity", b =>
+                {
+                    b.Property<int>("TripId")
+                        .HasColumnType("integer")
+                        .HasColumnName("trip_id");
+
+                    b.Property<int>("AmenityValueId")
+                        .HasColumnType("integer")
+                        .HasColumnName("amenity_value_id");
+
+                    b.HasKey("TripId", "AmenityValueId");
+
+                    b.HasIndex("AmenityValueId")
+                        .HasDatabaseName("ix_archived_trip_amenity_amenity_value_id");
+
+                    b.ToTable("archived_trip_amenity", (string)null);
+                });
+
+            modelBuilder.Entity("Infrastructure.Entities.ArchivedTripEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("ArchivedDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("archived_date");
+
+                    b.Property<int>("CarId")
+                        .HasColumnType("integer")
+                        .HasColumnName("car_id");
+
+                    b.Property<DateTime>("CreationDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("creation_date");
+
+                    b.Property<DateTime>("DepartureDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("departure_date");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("description");
+
+                    b.Property<int>("DriverId")
+                        .HasColumnType("integer")
+                        .HasColumnName("driver_id");
+
+                    b.Property<double>("Price")
+                        .HasColumnType("double precision")
+                        .HasColumnName("price");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("smallint")
+                        .HasColumnName("status");
+
+                    b.Property<int>("TakenSeats")
+                        .HasColumnType("integer")
+                        .HasColumnName("taken_seats");
+
+                    b.Property<int>("TotalSeats")
+                        .HasColumnType("integer")
+                        .HasColumnName("total_seats");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ArchivedDate");
+
+                    b.HasIndex("CarId")
+                        .HasDatabaseName("ix_archived_trip_car_id");
+
+                    b.HasIndex("DepartureDate");
+
+                    b.HasIndex("DriverId")
+                        .HasDatabaseName("ix_archived_trip_driver_id");
+
+                    b.HasIndex("DriverId", "DepartureDate");
+
+                    b.ToTable("archived_trip", (string)null);
+                });
+
+            modelBuilder.Entity("Infrastructure.Entities.ArchivedTripLocationEntity", b =>
+                {
+                    b.Property<int>("TripId")
+                        .HasColumnType("integer")
+                        .HasColumnName("trip_id");
+
+                    b.Property<int>("LocationId")
+                        .HasColumnType("integer")
+                        .HasColumnName("location_id");
+
+                    b.Property<byte>("Priority")
+                        .HasColumnType("smallint")
+                        .HasColumnName("priority");
+
+                    b.HasKey("TripId", "LocationId");
+
+                    b.HasIndex("LocationId")
+                        .HasDatabaseName("ix_archived_trip_location_location_id");
+
+                    b.ToTable("archived_trip_location", (string)null);
+                });
+
+            modelBuilder.Entity("Infrastructure.Entities.ArchivedTripReservationEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<Guid>("MessageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("message_id");
+
+                    b.Property<DateTime>("ReservationDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reservation_date");
+
+                    b.Property<int>("Seats")
+                        .HasColumnType("integer")
+                        .HasColumnName("seats");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("smallint")
+                        .HasColumnName("status");
+
+                    b.Property<int>("TripId")
+                        .HasColumnType("integer")
+                        .HasColumnName("trip_id");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TripId")
+                        .HasDatabaseName("ix_archived_trip_reservation_trip_id");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_archived_trip_reservation_user_id");
+
+                    b.HasIndex("TripId", "UserId");
+
+                    b.ToTable("archived_trip_reservation", (string)null);
+                });
+
             modelBuilder.Entity("Infrastructure.Entities.TripEntity", b =>
                 {
                     b.Property<int>("Id")
@@ -609,6 +911,172 @@ namespace Carpool.Infrastructure.Migrations
                     b.Navigation("UserInfo");
                 });
 
+            modelBuilder.Entity("Infrastructure.Entities.ActiveTripAmenityEntity", b =>
+                {
+                    b.HasOne("Carpool.Infrastructure.Entities.AmenityValueEntity", "AmenityValue")
+                        .WithMany()
+                        .HasForeignKey("AmenityValueId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_active_trip_amenity_amenity_value_amenity_value_id");
+
+                    b.HasOne("Infrastructure.Entities.ActiveTripEntity", "Trip")
+                        .WithMany("TripAmenities")
+                        .HasForeignKey("TripId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_active_trip_amenity__active_trip_trip_id");
+
+                    b.Navigation("AmenityValue");
+
+                    b.Navigation("Trip");
+                });
+
+            modelBuilder.Entity("Infrastructure.Entities.ActiveTripEntity", b =>
+                {
+                    b.HasOne("Carpool.Infrastructure.Entities.CarEntity", "Car")
+                        .WithMany()
+                        .HasForeignKey("CarId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_active_trip_car_car_id");
+
+                    b.HasOne("Infrastructure.Entities.UserEntity", "Driver")
+                        .WithMany()
+                        .HasForeignKey("DriverId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_active_trip__user_driver_id");
+
+                    b.Navigation("Car");
+
+                    b.Navigation("Driver");
+                });
+
+            modelBuilder.Entity("Infrastructure.Entities.ActiveTripLocationEntity", b =>
+                {
+                    b.HasOne("Carpool.Infrastructure.Entities.LocationEntity", "Location")
+                        .WithMany()
+                        .HasForeignKey("LocationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_active_trip_location_location_location_id");
+
+                    b.HasOne("Infrastructure.Entities.ActiveTripEntity", "Trip")
+                        .WithMany("TripLocations")
+                        .HasForeignKey("TripId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_active_trip_location_active_trip_trip_id");
+
+                    b.Navigation("Location");
+
+                    b.Navigation("Trip");
+                });
+
+            modelBuilder.Entity("Infrastructure.Entities.ActiveTripReservationEntity", b =>
+                {
+                    b.HasOne("Infrastructure.Entities.ActiveTripEntity", "Trip")
+                        .WithMany("Reservations")
+                        .HasForeignKey("TripId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_active_trip_reservation_active_trip_trip_id");
+
+                    b.HasOne("Infrastructure.Entities.UserEntity", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_active_trip_reservation__user_user_id");
+
+                    b.Navigation("Trip");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Infrastructure.Entities.ArchivedTripAmenityEntity", b =>
+                {
+                    b.HasOne("Carpool.Infrastructure.Entities.AmenityValueEntity", "AmenityValue")
+                        .WithMany()
+                        .HasForeignKey("AmenityValueId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_archived_trip_amenity_amenity_value_amenity_value_id");
+
+                    b.HasOne("Infrastructure.Entities.ArchivedTripEntity", "Trip")
+                        .WithMany("TripAmenities")
+                        .HasForeignKey("TripId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_archived_trip_amenity__archived_trip_trip_id");
+
+                    b.Navigation("AmenityValue");
+
+                    b.Navigation("Trip");
+                });
+
+            modelBuilder.Entity("Infrastructure.Entities.ArchivedTripEntity", b =>
+                {
+                    b.HasOne("Carpool.Infrastructure.Entities.CarEntity", "Car")
+                        .WithMany()
+                        .HasForeignKey("CarId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_archived_trip_car_car_id");
+
+                    b.HasOne("Infrastructure.Entities.UserEntity", "Driver")
+                        .WithMany()
+                        .HasForeignKey("DriverId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_archived_trip__user_driver_id");
+
+                    b.Navigation("Car");
+
+                    b.Navigation("Driver");
+                });
+
+            modelBuilder.Entity("Infrastructure.Entities.ArchivedTripLocationEntity", b =>
+                {
+                    b.HasOne("Carpool.Infrastructure.Entities.LocationEntity", "Location")
+                        .WithMany()
+                        .HasForeignKey("LocationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_archived_trip_location_location_location_id");
+
+                    b.HasOne("Infrastructure.Entities.ArchivedTripEntity", "Trip")
+                        .WithMany("TripLocations")
+                        .HasForeignKey("TripId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_archived_trip_location_archived_trip_trip_id");
+
+                    b.Navigation("Location");
+
+                    b.Navigation("Trip");
+                });
+
+            modelBuilder.Entity("Infrastructure.Entities.ArchivedTripReservationEntity", b =>
+                {
+                    b.HasOne("Infrastructure.Entities.ArchivedTripEntity", "Trip")
+                        .WithMany("Reservations")
+                        .HasForeignKey("TripId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_archived_trip_reservation_archived_trip_trip_id");
+
+                    b.HasOne("Infrastructure.Entities.UserEntity", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_archived_trip_reservation__user_user_id");
+
+                    b.Navigation("Trip");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Infrastructure.Entities.TripEntity", b =>
                 {
                     b.HasOne("Carpool.Infrastructure.Entities.CarEntity", "Car")
@@ -644,6 +1112,24 @@ namespace Carpool.Infrastructure.Migrations
             modelBuilder.Entity("Carpool.Infrastructure.Entities.AmenityEntity", b =>
                 {
                     b.Navigation("Values");
+                });
+
+            modelBuilder.Entity("Infrastructure.Entities.ActiveTripEntity", b =>
+                {
+                    b.Navigation("Reservations");
+
+                    b.Navigation("TripAmenities");
+
+                    b.Navigation("TripLocations");
+                });
+
+            modelBuilder.Entity("Infrastructure.Entities.ArchivedTripEntity", b =>
+                {
+                    b.Navigation("Reservations");
+
+                    b.Navigation("TripAmenities");
+
+                    b.Navigation("TripLocations");
                 });
 
             modelBuilder.Entity("Infrastructure.Entities.TripEntity", b =>

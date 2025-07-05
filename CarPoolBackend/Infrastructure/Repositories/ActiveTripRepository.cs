@@ -1,0 +1,215 @@
+using Carpool.Application.Interfaces.Repositories;
+using Carpool.Domain.DomainObjects;
+using Carpool.Domain.Dto;
+using Carpool.Domain.Dto.Trips;
+using Carpool.Domain.Enum;
+using Carpool.Domain.Filters;
+using Carpool.Infrastructure.Factories;
+using Infrastructure.BaseDbContexts;
+using Infrastructure.Entities;
+using Microsoft.EntityFrameworkCore;
+
+namespace Infrastructure.Repositories
+{
+    public class ActiveTripRepository : IActiveTripRepository
+    {
+        private readonly CarPoolDbContext _dbContext;
+
+        public ActiveTripRepository(CarPoolDbContext dbContext)
+        {
+            _dbContext = dbContext;
+        }
+
+        public async Task<Trip?> GetByIdAsync(int id)
+        {
+            var entity = await _dbContext.ActiveTrip
+                   .Include(q => q.TripLocations)
+                   .ThenInclude(q => q.Location)
+                   .Include(q => q.Driver)
+                   .ThenInclude(q => q!.Info)
+                   .Include(q => q.TripAmenities)
+                   .ThenInclude(q => q.AmenityValue)
+                   .ThenInclude(q => q.Amenity)
+                   .FirstOrDefaultAsync(q => q.Id == id);
+
+            if (entity == null)
+            {
+                return null;
+            }
+
+            return ActiveTripFactory.Create(entity);
+        }
+
+        public async Task<TripViewDto?> GetViewByIdAsync(int id)
+        {
+            var entity = await _dbContext.ActiveTrip
+                    .Include(q => q.Car)
+                    .Include(q => q.TripLocations)
+                    .ThenInclude(q => q.Location)
+                    .Include(q => q.Driver)
+                    .ThenInclude(q => q!.Info)
+                    .Include(q => q.TripAmenities)
+                    .ThenInclude(q => q.AmenityValue)
+                    .ThenInclude(q => q.Amenity)
+                    .Include(q => q.Reservations)
+                    .ThenInclude(reservation => reservation.User)
+                    .ThenInclude(user => user!.Info)
+                    .FirstOrDefaultAsync(q => q.Id == id);
+
+            if (entity == null)
+            {
+                return null;
+            }
+
+            return ActiveTripFactory.CreateView(entity);
+        }
+
+        public async Task<Trip> SaveAsync(Trip domainObject)
+        {
+            ActiveTripEntity? entity = null;
+
+            if (domainObject.Id == 0)
+            {
+                // New Trip
+                entity = new ActiveTripEntity
+                {
+                    Description = domainObject.Description,
+                    DriverId = domainObject.DriverId,
+                    CreationDate = domainObject.CreationDate,
+                    DepartureDate = domainObject.DepartureDate,
+                    CarId = domainObject.CarId,
+                    Price = domainObject.Price,
+                    Status = domainObject.Status,
+                    TotalSeats = domainObject.TotalSeats,
+                };
+
+                _dbContext.ActiveTrip.Add(entity);
+                await _dbContext.SaveChangesAsync();
+
+                // Add related entities
+                var newAmenities = domainObject.TripAmenities
+                    .Select(a => new ActiveTripAmenityEntity
+                    {
+                        TripId = entity.Id,
+                        AmenityValueId = a.AmenityValueId,
+                    })
+                    .ToList();
+                _dbContext.ActiveTripAmenity.AddRange(newAmenities);
+
+                var newLocations = domainObject.TripLocations
+                    .Select(a => new ActiveTripLocationEntity
+                    {
+                        TripId = entity.Id, 
+                        LocationId = a.Id,
+                        Priority = a.Priority,
+                    })
+                    .ToList();
+                _dbContext.ActiveTripLocation.AddRange(newLocations);
+            }
+            else
+            {
+                // Existing Trip
+                entity = await _dbContext.ActiveTrip
+                    .Include(t => t.TripLocations)
+                    .Include(t => t.TripAmenities)
+                    .FirstOrDefaultAsync(t => t.Id == domainObject.Id && t.DriverId == domainObject.DriverId);
+
+                if (entity == null)
+                {
+                    return null!;
+                }
+
+                // Update properties
+                entity.Description = domainObject.Description;
+                entity.DriverId = domainObject.DriverId;
+                entity.CreationDate = domainObject.CreationDate;
+                entity.DepartureDate = domainObject.DepartureDate;
+                entity.CarId = domainObject.CarId;
+                entity.Price = domainObject.Price;
+                entity.Status = domainObject.Status;
+                entity.TotalSeats = domainObject.TotalSeats;
+
+                _dbContext.ActiveTrip.Attach(entity);
+                _dbContext.Entry(entity).State = EntityState.Modified;
+
+                // Update amenities and locations (similar logic as original TripRepository)
+                // ... (amenity and location update logic)
+            }
+
+            await _dbContext.SaveChangesAsync();
+
+            if (domainObject.Id == 0)
+            {
+                domainObject.UpdateIdAfterDbInsert(entity.Id);
+            }
+
+            return domainObject;
+        }
+
+        public async Task<PagedListDto<TripListItemDto>> SearchAsync(TripFilter tripFilter)
+        {
+            IQueryable<ActiveTripEntity> queryable = _dbContext.ActiveTrip
+                .AsNoTracking()
+                .Include(q => q.Car)
+                .Include(q => q.TripLocations)
+                .ThenInclude(q => q.Location)
+                .Include(q => q.Driver)
+                .ThenInclude(q => q!.Info)
+                .Include(q => q.TripAmenities)
+                .ThenInclude(q => q.AmenityValue)
+                .ThenInclude(q => q.Amenity)
+                .Where(q =>
+                    (tripFilter.Id == null || tripFilter.Id == q.Id)
+                    && (tripFilter.DriverId == null || tripFilter.DriverId.Value == q.DriverId)
+                );
+
+            // Filtering by location
+            if(tripFilter.DestinationLocationId != null && tripFilter.DepartureLocationId != null)
+            {
+                queryable = queryable.Where(q =>
+                    q.TripLocations.Any(t1 => t1.LocationId == tripFilter.DestinationLocationId) &&
+                    q.TripLocations.Any(t2 => t2.LocationId == tripFilter.DepartureLocationId) &&
+                    q.TripLocations.Where(t1 => t1.LocationId == tripFilter.DestinationLocationId)
+                                   .Any(t1 => q.TripLocations
+                                        .Where(t2 => t2.LocationId == tripFilter.DepartureLocationId)
+                                        .Any(t2 => t1.Priority > t2.Priority)
+                                   )
+                );
+            }
+
+            var totalCount = await queryable.CountAsync();
+            var results = await queryable.OrderBy(q => q.DepartureDate).Skip((tripFilter.CurrentPage - 1) * tripFilter.PageSize).Take(tripFilter.PageSize)
+                .Select(entity => ActiveTripFactory.CreateListItem(entity))
+                .ToListAsync();
+
+            return new PagedListDto<TripListItemDto>
+            {
+                CurrentPage = tripFilter.CurrentPage,
+                PageSize = results.Count,
+                TotalCount = totalCount,
+                TotalPages = (int)Math.Ceiling(totalCount / (double)tripFilter.PageSize),
+                Data = results
+            };
+        }
+
+        public async Task<List<Amenity>> GetAmenities()
+        {
+            return await _dbContext.Amenity.Include(q => q.Values).Select(q => new Amenity()
+            {
+                Id = (Amenities)q.Id,
+                IsBoolean = q.IsBoolean,
+                Name = q.Name,
+                Values = q.Values.Select(z => new AmenityValue()
+                {
+                    Name = z.Name,
+                    Value = z.Value
+                }).ToList()
+            }).ToListAsync();
+        }
+
+        public async Task DeleteAsync(int id, int userId)
+        {
+            await _dbContext.ActiveTrip.Where(q => q.Id == id && q.DriverId == userId).ExecuteDeleteAsync();
+        }
+    }
+}

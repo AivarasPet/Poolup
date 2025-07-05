@@ -12,7 +12,19 @@ namespace Infrastructure.BaseDbContexts
         public CarPoolDbContext(DbContextOptions<CarPoolDbContext> options)
             : base(options) { }
 
+        // Legacy trip table - will be deprecated after migration
         public DbSet<TripEntity> Trip { get; set; }
+        
+        // New active/archived trip tables
+        public DbSet<ActiveTripEntity> ActiveTrip { get; set; }
+        public DbSet<ArchivedTripEntity> ArchivedTrip { get; set; }
+        public DbSet<ActiveTripLocationEntity> ActiveTripLocation { get; set; }
+        public DbSet<ArchivedTripLocationEntity> ArchivedTripLocation { get; set; }
+        public DbSet<ActiveTripAmenityEntity> ActiveTripAmenity { get; set; }
+        public DbSet<ArchivedTripAmenityEntity> ArchivedTripAmenity { get; set; }
+        public DbSet<ActiveTripReservationEntity> ActiveTripReservation { get; set; }
+        public DbSet<ArchivedTripReservationEntity> ArchivedTripReservation { get; set; }
+        
         public DbSet<TripReservationEntity> TripReservation { get; set; }
         public DbSet<TripAmenityEntity> TripAmenity { get; set; }
         public DbSet<AmenityEntity> Amenity { get; set; }    
@@ -35,12 +47,25 @@ namespace Infrastructure.BaseDbContexts
             modelBuilder.UseSnakeCaseNamingConvention();
 
             // Apply entity configurations
+            // Legacy trip configurations (will be deprecated)
             modelBuilder.ApplyConfiguration(new TripCfg());
             modelBuilder.ApplyConfiguration(new TripReservationCfg());
             modelBuilder.ApplyConfiguration(new TripLocationCfg());
+            modelBuilder.ApplyConfiguration(new TripAmenityCfg());
+            
+            // New active/archived trip configurations
+            modelBuilder.ApplyConfiguration(new ActiveTripCfg());
+            modelBuilder.ApplyConfiguration(new ArchivedTripCfg());
+            modelBuilder.ApplyConfiguration(new ActiveTripLocationCfg());
+            modelBuilder.ApplyConfiguration(new ArchivedTripLocationCfg());
+            modelBuilder.ApplyConfiguration(new ActiveTripAmenityCfg());
+            modelBuilder.ApplyConfiguration(new ArchivedTripAmenityCfg());
+            modelBuilder.ApplyConfiguration(new ActiveTripReservationCfg());
+            modelBuilder.ApplyConfiguration(new ArchivedTripReservationCfg());
+            
+            // Other entity configurations
             modelBuilder.ApplyConfiguration(new AmenityCfg());
             modelBuilder.ApplyConfiguration(new AmenityValueCfg());
-            modelBuilder.ApplyConfiguration(new TripAmenityCfg());
             modelBuilder.ApplyConfiguration(new UserCfg());
             modelBuilder.ApplyConfiguration(new UserInfoCfg());
             modelBuilder.ApplyConfiguration(new UserPhotoCfg());
