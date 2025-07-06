@@ -80,7 +80,8 @@ namespace Infrastructure.Repositories
                     FirstName = userInfo.FirstName,
                     LastName = userInfo.LastName,
                     ProfileUrl = userInfo.ProfileUrl,
-                    BirthDate = userInfo.BirthDate
+                    BirthDate = userInfo.BirthDate,
+                    UserConfirmedInfo = userInfo.UserConfirmedInfo
                 };
 
                 _dbContext.UserInfo.Add(existingEntity);
@@ -91,6 +92,7 @@ namespace Infrastructure.Repositories
                 existingEntity.LastName = userInfo.LastName;
                 existingEntity.ProfileUrl = userInfo.ProfileUrl;
                 existingEntity.BirthDate = userInfo.BirthDate;
+                existingEntity.UserConfirmedInfo = userInfo.UserConfirmedInfo;
 
                 _dbContext.Entry(existingEntity).State = EntityState.Modified;
             }
@@ -123,6 +125,7 @@ namespace Infrastructure.Repositories
                                 LastName = entity.Info.LastName,
                                 ProfileUrl = entity.Info.ProfileUrl,
                                 BirthDate = entity.Info.BirthDate,
+                                UserConfirmedInfo = entity.Info.UserConfirmedInfo,
                             }
                             : null,
                 })
