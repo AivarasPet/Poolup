@@ -14,5 +14,6 @@ namespace Carpool.Domain.DomainObjects
                 _birthDate = DateTime.SpecifyKind(value, DateTimeKind.Utc);
             } 
         }
+        public bool UserConfirmedInfo { get; set; } = false;
     }
 }

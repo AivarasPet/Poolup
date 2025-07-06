@@ -12,12 +12,6 @@ namespace Infrastructure.BaseDbContexts
         public CarPoolDbContext(DbContextOptions<CarPoolDbContext> options)
             : base(options) { }
 
-        // Legacy trip tables (to be removed after full migration)
-        public DbSet<TripEntity> Trip { get; set; }
-        public DbSet<TripReservationEntity> TripReservation { get; set; }
-        public DbSet<TripAmenityEntity> TripAmenity { get; set; }
-        public DbSet<TripLocationEntity> TripLocation { get; set; }
-        
         // Active/archived trip tables
         public DbSet<ActiveTripEntity> ActiveTrip { get; set; }
         public DbSet<ArchivedTripEntity> ArchivedTrip { get; set; }
@@ -46,12 +40,6 @@ namespace Infrastructure.BaseDbContexts
             modelBuilder.UseSnakeCaseNamingConvention();
 
             // Apply entity configurations
-            // Legacy trip configurations (will be removed after full migration)
-            modelBuilder.ApplyConfiguration(new TripCfg());
-            modelBuilder.ApplyConfiguration(new TripReservationCfg());
-            modelBuilder.ApplyConfiguration(new TripLocationCfg());
-            modelBuilder.ApplyConfiguration(new TripAmenityCfg());
-            
             // Active/archived trip configurations
             modelBuilder.ApplyConfiguration(new ActiveTripCfg());
             modelBuilder.ApplyConfiguration(new ArchivedTripCfg());

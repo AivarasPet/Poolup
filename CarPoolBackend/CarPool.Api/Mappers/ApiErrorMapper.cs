@@ -37,6 +37,10 @@ namespace CarPool.Api.Mappers
                     CarpoolApiErrorCodes.FacebookTokenInvalid,
                 SystemErrorCodes.FacebookTokenExpired =>
                     CarpoolApiErrorCodes.FacebookTokenExpired,
+                SystemErrorCodes.UserHasNoAccessToThisCar =>
+                    CarpoolApiErrorCodes.UserHasNoAccessToThisCar,
+                SystemErrorCodes.UserHasNoAccessToThisTrip =>
+                    CarpoolApiErrorCodes.UserHasNoAccessToThisTrip,
                 _ => CarpoolApiErrorCodes.UnknownError,
             };
 

@@ -10,6 +10,7 @@ namespace Infrastructure.Entities
         public required string LastName { get; set; }
         public string? ProfileUrl { get; set; }
         public DateTime BirthDate { get; set; }
+        public bool UserConfirmedInfo { get; set; } = false;
         public UserPhotoEntity? UserPhoto { get; set; }
     }
 }

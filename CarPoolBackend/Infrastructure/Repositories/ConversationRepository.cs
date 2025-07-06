@@ -153,7 +153,7 @@ namespace Carpool.Infrastructure.Repositories
         )
         {
             int driverId = await _context
-                .Trip.Where(t => t.Id == tripId)
+                .ActiveTrip.Where(t => t.Id == tripId)
                 .Select(t => t.DriverId)
                 .FirstOrDefaultAsync();
 

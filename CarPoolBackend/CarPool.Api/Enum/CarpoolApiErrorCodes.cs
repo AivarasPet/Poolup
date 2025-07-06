@@ -21,5 +21,7 @@
         TripLocationPrioritiesMustBeUnique = 17,
         FacebookTokenInvalid = 18,
         FacebookTokenExpired = 19,
+        UserHasNoAccessToThisCar = 20,
+        UserHasNoAccessToThisTrip = 21,
     }
 }
