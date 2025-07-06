@@ -42,7 +42,10 @@ namespace Infrastructure.Repositories
         {
             var activeTrips = await _dbContext.ActiveTrip
                 .Include(t => t.TripLocations)
+                    .ThenInclude(tl => tl.Location)
                 .Include(t => t.TripAmenities)
+                    .ThenInclude(ta => ta.AmenityValue)
+                        .ThenInclude(av => av.Amenity)
                 .Where(t => 
                     t.Status == TripStatus.Completed || 
                     t.Status == TripStatus.Cancelled ||
