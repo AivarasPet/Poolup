@@ -226,5 +226,8 @@ namespace Carpool.Application.Services
 
         public async Task<TripReservationViewDto?> GetViewByIdAsync(int id)
             => await _activeTripReservationRepository.GetViewByIdAsync(id);
+
+        public async Task<TripReservation?> GetMostRecentValidReservationForConversationAsync(int conversationId, int userId)
+            => await _activeTripReservationRepository.GetMostRecentValidReservationForConversationAsync(conversationId, userId);
     }
 }

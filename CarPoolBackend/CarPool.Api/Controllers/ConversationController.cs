@@ -4,6 +4,7 @@ using Carpool.Domain.DomainObjects;
 using Carpool.Domain.Dto;
 using Carpool.Domain.Enum;
 using Carpool.Domain.Filters;
+using CarPool.Api.DTOs.TripReservation;
 using IdGen;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -19,17 +20,20 @@ namespace CarPool.Api.Controllers
         private readonly IConversationService _conversationService;
         private readonly IExternalEventProducer<Message> _externalEventProducer;
         private readonly IdGenerator _idGenerator;
+        private readonly ITripReservationService _tripReservationService;
 
         public ConversationsController(
             IConversationService conversationService,
             IUserTokenService userTokenService,
             IdGenerator idGenerator,
-            IExternalEventProducer<Message> externalEventProducer)
+            IExternalEventProducer<Message> externalEventProducer,
+            ITripReservationService tripReservationService)
         {
             _conversationService = conversationService;
             _userTokenService = userTokenService;
             _idGenerator = idGenerator;
             _externalEventProducer = externalEventProducer;
+            _tripReservationService = tripReservationService;
         }
 
         [HttpGet]
@@ -62,6 +66,36 @@ namespace CarPool.Api.Controllers
             await _externalEventProducer.ProduceEventAsync(ExternalEvent.UserMessage, message);
 
             return Ok(MessageDto.FromDomain(message));
+        }
+
+        [HttpGet("{conversationId}/most-recent-valid-reservation")]
+        public async Task<ActionResult<MostRecentValidReservationDto?>> GetMostRecentValidReservation(int conversationId)
+        {
+            var reservation = await _tripReservationService.GetMostRecentValidReservationForConversationAsync(conversationId, _userTokenService.UserId);
+            
+            if (reservation == null)
+            {
+                return Ok(null);
+            }
+
+            // We need to get the trip details to build the response
+            var tripService = HttpContext.RequestServices.GetRequiredService<ITripService>();
+            var tripView = await tripService.GetViewByIdAsync(reservation.TripId);
+            
+            if (tripView == null)
+            {
+                return Ok(null);
+            }
+
+            return Ok(new MostRecentValidReservationDto
+            {
+                DepartureDate = tripView.Preview.DepartureDate,
+                Price = tripView.Preview.Price,
+                Locations = tripView.Preview.Locations,
+                TripId = tripView.Preview.Id,
+                Seats = reservation.Seats,
+                Status = reservation.Status
+            });
         }
 
     }

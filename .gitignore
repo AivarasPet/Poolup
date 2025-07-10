@@ -375,3 +375,4 @@ CLAUDE.md
 /CLAUDE.md
 *.md
 /CLAUDE.md
+.claude/settings.local.json

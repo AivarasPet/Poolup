@@ -1,6 +1,7 @@
 using Carpool.Application.Interfaces.Repositories;
 using Carpool.Domain.DomainObjects;
 using Carpool.Domain.Dto;
+using Carpool.Domain.Enum;
 using Carpool.Domain.Filters;
 using Carpool.Infrastructure.Factories;
 using Infrastructure.BaseDbContexts;
@@ -103,6 +104,51 @@ namespace Infrastructure.Repositories
                 return null;
 
             return TripReservationFactory.CreateView(entity.Trip, entity);
+        }
+
+        public async Task<TripReservation?> GetMostRecentValidReservationForConversationAsync(int conversationId)
+        {
+            var twoHoursAgo = DateTime.UtcNow.AddHours(-2);
+            
+            var reservation = await _dbContext.ActiveTripReservation
+                .Include(r => r.Trip)
+                .Where(r => r.Status != ReservationStatus.Declined && r.Status != ReservationStatus.Revoked)
+                .Where(r => r.Trip.DepartureDate > twoHoursAgo)
+                .Where(r => _dbContext.ConversationParticipant
+                    .Where(cp => cp.ConversationId == conversationId)
+                    .Select(cp => cp.UserId)
+                    .Contains(r.UserId) ||
+                    _dbContext.ConversationParticipant
+                    .Where(cp => cp.ConversationId == conversationId)
+                    .Select(cp => cp.UserId)
+                    .Contains(r.Trip.DriverId))
+                .OrderByDescending(r => r.ReservationDate)
+                .FirstOrDefaultAsync();
+
+            return reservation == null ? null : TripReservationFactory.CreateFromActive(reservation);
+        }
+
+        public async Task<TripReservation?> GetMostRecentValidReservationForConversationAsync(int conversationId, int userId)
+        {
+            var twoHoursAgo = DateTime.UtcNow.AddHours(-2);
+            
+            // Get conversation participants once
+            var conversationUserIds = await _dbContext.ConversationParticipant
+                .Where(cp => cp.ConversationId == conversationId)
+                .Select(cp => cp.UserId)
+                .ToListAsync();
+            
+            // Simple query - we'll get trip details separately in the service layer
+            var reservation = await _dbContext.ActiveTripReservation
+                .Include(r => r.Trip) // Only include trip for departure date check
+                .Where(r => r.Status != ReservationStatus.Declined && r.Status != ReservationStatus.Revoked)
+                .Where(r => r.Trip.DepartureDate > twoHoursAgo)
+                .Where(r => conversationUserIds.Contains(r.UserId) || conversationUserIds.Contains(r.Trip.DriverId))
+                .Where(r => r.UserId == userId || r.Trip.DriverId == userId)
+                .OrderByDescending(r => r.ReservationDate)
+                .FirstOrDefaultAsync();
+
+            return reservation == null ? null : TripReservationFactory.CreateFromActive(reservation);
         }
     }
 }
