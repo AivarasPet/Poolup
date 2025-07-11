@@ -13,14 +13,21 @@ namespace Carpool.Application.Services
     public class TripService : ITripService
     {
         private readonly IActiveTripRepository _activeTripRepository;
+        private readonly IActiveTripReservationRepository _activeTripReservationRepository;
         private readonly ICarRepository _carRepository;
         private readonly IUserTokenService _userTokenService;
         private readonly IWebCache _webCache;
 
-        public TripService(IActiveTripRepository activeTripRepository, IUserTokenService userTokenService, IWebCache webCache, ICarRepository carRepository)
+        public TripService(
+            IActiveTripRepository activeTripRepository, 
+            IActiveTripReservationRepository activeTripReservationRepository,
+            IUserTokenService userTokenService, 
+            IWebCache webCache, 
+            ICarRepository carRepository)
         {
             _userTokenService = userTokenService;
             _activeTripRepository = activeTripRepository;
+            _activeTripReservationRepository = activeTripReservationRepository;
             _webCache = webCache;
             _carRepository = carRepository;
         }
@@ -89,6 +96,11 @@ namespace Carpool.Application.Services
         {
             var results = await _activeTripRepository.SearchAsync(predicate);
             return results;
+        }
+
+        public async Task<List<UserTripDto>> GetUserUpcomingTripsAsync(int userId)
+        {
+            return await _activeTripRepository.GetUserUpcomingTripsAsync(userId);
         }
     }
 }

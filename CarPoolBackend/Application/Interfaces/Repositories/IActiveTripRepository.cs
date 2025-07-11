@@ -13,5 +13,6 @@ namespace Carpool.Application.Interfaces.Repositories
         Task<PagedListDto<TripListItemDto>> SearchAsync(TripFilter tripFilter);
         Task<List<Amenity>> GetAmenities();
         Task DeleteAsync(int id, int userId);
+        Task<List<UserTripDto>> GetUserUpcomingTripsAsync(int userId);
     }
 }

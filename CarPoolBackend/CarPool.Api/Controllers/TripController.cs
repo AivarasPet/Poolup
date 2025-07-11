@@ -97,5 +97,12 @@ namespace CarPool.Api.Controllers
 
             return Ok();
         }
+
+        [HttpGet("my-upcoming")]
+        public async Task<ActionResult<List<UserTripDto>>> GetMyUpcomingTrips()
+        {
+            var trips = await _tripService.GetUserUpcomingTripsAsync(_userTokenService.UserId);
+            return Ok(trips);
+        }
     }
 }

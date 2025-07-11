@@ -211,5 +211,100 @@ namespace Infrastructure.Repositories
         {
             await _dbContext.ActiveTrip.Where(q => q.Id == id && q.DriverId == userId).ExecuteDeleteAsync();
         }
+
+        public async Task<List<UserTripDto>> GetUserUpcomingTripsAsync(int userId)
+        {
+            var twoHoursAgo = DateTime.UtcNow.AddHours(-2);
+            
+            // Get trips where user is driver
+            var driverTrips = await _dbContext.ActiveTrip
+                .AsNoTracking()
+                .Include(t => t.TripLocations)
+                .ThenInclude(tl => tl.Location)
+                .Include(t => t.Driver)
+                .ThenInclude(d => d!.Info)
+                .Where(t => t.DriverId == userId && t.DepartureDate > twoHoursAgo)
+                .Select(t => new UserTripDto
+                {
+                    TripId = t.Id,
+                    DepartureDate = t.DepartureDate,
+                    Driver = t.Driver!.Info != null ? new UserPreviewDto(t.DriverId, new UserInfoDto()
+                    {
+                        BirthDate = t.Driver.Info.BirthDate,
+                        LastName = t.Driver.Info.LastName,
+                        FirstName = t.Driver.Info.FirstName,
+                        ProfileUrl = t.Driver.Info.ProfileUrl,
+                    },
+                    new UserRatingDto()
+                    {
+                        Average = t.Driver.Rating,
+                        Count = t.Driver.RatingCount,
+                    }) : null,
+                    Price = t.Price,
+                    TotalSeats = t.TotalSeats,
+                    TakenSeats = t.TakenSeats,
+                    Locations = t.TripLocations.Select(tl => new TripLocationDto()
+                    {
+                        Id = tl.LocationId,
+                        Name = tl.Location.Name,
+                        Priority = tl.Priority,
+                    }).OrderBy(l => l.Priority).ToList(),
+                    IsDriver = true,
+                    ReservationId = null,
+                    ReservedSeats = null,
+                    ReservationStatus = null
+                })
+                .ToListAsync();
+
+            // Get trips where user is passenger (has approved reservation)
+            var passengerTrips = await _dbContext.ActiveTripReservation
+                .AsNoTracking()
+                .Include(r => r.Trip)
+                .ThenInclude(t => t.TripLocations)
+                .ThenInclude(tl => tl.Location)
+                .Include(r => r.Trip)
+                .ThenInclude(t => t.Driver)
+                .ThenInclude(d => d!.Info)
+                .Where(r => r.UserId == userId 
+                       && r.Status == ReservationStatus.Approved 
+                       && r.Trip.DepartureDate > twoHoursAgo)
+                .Select(r => new UserTripDto
+                {
+                    TripId = r.Trip.Id,
+                    DepartureDate = r.Trip.DepartureDate,
+                    Driver = r.Trip.Driver!.Info != null ? new UserPreviewDto(r.Trip.DriverId, new UserInfoDto()
+                    {
+                        BirthDate = r.Trip.Driver.Info.BirthDate,
+                        LastName = r.Trip.Driver.Info.LastName,
+                        FirstName = r.Trip.Driver.Info.FirstName,
+                        ProfileUrl = r.Trip.Driver.Info.ProfileUrl,
+                    },
+                    new UserRatingDto()
+                    {
+                        Average = r.Trip.Driver.Rating,
+                        Count = r.Trip.Driver.RatingCount,
+                    }) : null,
+                    Price = r.Trip.Price,
+                    TotalSeats = r.Trip.TotalSeats,
+                    TakenSeats = r.Trip.TakenSeats,
+                    Locations = r.Trip.TripLocations.Select(tl => new TripLocationDto()
+                    {
+                        Id = tl.LocationId,
+                        Name = tl.Location.Name,
+                        Priority = tl.Priority,
+                    }).OrderBy(l => l.Priority).ToList(),
+                    IsDriver = false,
+                    ReservationId = r.Id,
+                    ReservedSeats = r.Seats,
+                    ReservationStatus = r.Status
+                })
+                .ToListAsync();
+
+            // Combine and sort by departure date
+            return driverTrips
+                .Concat(passengerTrips)
+                .OrderBy(t => t.DepartureDate)
+                .ToList();
+        }
     }
 }
