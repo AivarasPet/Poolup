@@ -29,5 +29,8 @@
         ProfilePictureDownloadFailed = 24,
         ProfilePictureUploadFailed = 25,
         ProfilePictureUpdateFailed = 26,
+        InvalidStarRating = 27,
+        UserNotFound = 28,
+        InvalidReviewData = 29,
     }
 }

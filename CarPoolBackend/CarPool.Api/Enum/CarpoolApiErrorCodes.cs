@@ -23,5 +23,9 @@
         FacebookTokenExpired = 19,
         UserHasNoAccessToThisCar = 20,
         UserHasNoAccessToThisTrip = 21,
+        InvalidStarRating = 22,
+        UserNotFound = 23,
+        InvalidReviewData = 24,
+        TripNotFound = 25,
     }
 }

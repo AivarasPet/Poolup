@@ -41,6 +41,14 @@ namespace CarPool.Api.Mappers
                     CarpoolApiErrorCodes.UserHasNoAccessToThisCar,
                 SystemErrorCodes.UserHasNoAccessToThisTrip =>
                     CarpoolApiErrorCodes.UserHasNoAccessToThisTrip,
+                SystemErrorCodes.InvalidStarRating =>
+                    CarpoolApiErrorCodes.InvalidStarRating,
+                SystemErrorCodes.UserNotFound =>
+                    CarpoolApiErrorCodes.UserNotFound,
+                SystemErrorCodes.InvalidReviewData =>
+                    CarpoolApiErrorCodes.InvalidReviewData,
+                SystemErrorCodes.TripNotFound =>
+                    CarpoolApiErrorCodes.TripNotFound,
                 _ => CarpoolApiErrorCodes.UnknownError,
             };
 
