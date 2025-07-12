@@ -16,11 +16,13 @@ namespace CarPool.Api.Controllers
     public partial class TripController : ControllerBase
     {
         private readonly ITripService _tripService;
+        private readonly IArchivedTripService _archivedTripService;
         private readonly IUserTokenService _userTokenService;
 
-        public TripController(ITripService inquiriesService, IUserTokenService userTokenService)
+        public TripController(ITripService inquiriesService, IArchivedTripService archivedTripService, IUserTokenService userTokenService)
         {
             _tripService = inquiriesService;
+            _archivedTripService = archivedTripService;
             _userTokenService = userTokenService;
         }
 
@@ -102,6 +104,13 @@ namespace CarPool.Api.Controllers
         public async Task<ActionResult<List<UserTripDto>>> GetMyUpcomingTrips()
         {
             var trips = await _tripService.GetUserUpcomingTripsAsync(_userTokenService.UserId);
+            return Ok(trips);
+        }
+
+        [HttpGet("my-history")]
+        public async Task<ActionResult<List<UserTripDto>>> GetMyArchivedTrips()
+        {
+            var trips = await _archivedTripService.GetUserArchivedTripsAsync(_userTokenService.UserId);
             return Ok(trips);
         }
     }

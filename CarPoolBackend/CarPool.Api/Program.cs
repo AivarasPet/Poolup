@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json.Serialization;
 using Carpool.Application.Handlers;
 using Carpool.Application.Interfaces;
 using Carpool.Application.Interfaces.Repositories;
@@ -37,7 +38,12 @@ namespace CarPool
             var builder = WebApplication.CreateBuilder(args);
 
             // Registering services
-            builder.Services.AddControllers();
+            builder.Services.AddControllers()
+                .AddJsonOptions(options =>
+                {
+                    // Configure enums to serialize as strings for output but accept both string and numeric input
+                    options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+                });
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen(options =>
             {
@@ -90,12 +96,21 @@ namespace CarPool
             builder.Services.AddIdGen(1);
 
             // Vonage
-            var vonageOptions = builder.Configuration.GetSection("Vonage").Get<VonageOptions>()!;
-            Credentials credentials = Credentials.FromApiKeyAndSecret(
-                vonageOptions.ApiKey,
-                vonageOptions.Secret
-            );
-            builder.Services.AddVonageClientScoped(credentials);
+            var vonageOptions = builder.Configuration.GetSection("Vonage").Get<VonageOptions>();
+            if (vonageOptions != null && !string.IsNullOrEmpty(vonageOptions.ApiKey) && !string.IsNullOrEmpty(vonageOptions.Secret))
+            {
+                Credentials credentials = Credentials.FromApiKeyAndSecret(
+                    vonageOptions.ApiKey,
+                    vonageOptions.Secret
+                );
+                builder.Services.AddVonageClientScoped(credentials);
+            }
+            else
+            {
+                // Add a dummy Vonage client for development
+                builder.Services.AddScoped<Vonage.VonageClient>(provider => 
+                    new Vonage.VonageClient(Credentials.FromApiKeyAndSecret("dummy", "dummy")));
+            }
 
             // Memory cache
             builder.Services.AddMemoryCache();
@@ -108,9 +123,12 @@ namespace CarPool
             builder.Services.AddHealthChecks();
 
             // JWT Authentication setup
-            var key = Encoding.ASCII.GetBytes(
-                builder.Configuration.GetSection("Jwt").GetValue<string>("JwtSecretKey")!
-            );
+            var jwtSecretKey = builder.Configuration.GetSection("Jwt").GetValue<string>("JwtSecretKey");
+            if (string.IsNullOrEmpty(jwtSecretKey))
+            {
+                throw new InvalidOperationException("JWT Secret Key is not configured in appsettings.json");
+            }
+            var key = Encoding.ASCII.GetBytes(jwtSecretKey);
             builder
                 .Services.AddAuthentication(options =>
                 {
@@ -182,6 +200,10 @@ namespace CarPool
             // Trip archival services
             builder.Services.AddScoped<ITripArchivalRepository, TripArchivalRepository>();
             builder.Services.AddScoped<ITripArchivalService, TripArchivalService>();
+            
+            // Archived trip services
+            builder.Services.AddScoped<IArchivedTripRepository, ArchivedTripRepository>();
+            builder.Services.AddScoped<IArchivedTripService, ArchivedTripService>();
             #endregion
 
             // Configure trip archival options
@@ -201,7 +223,12 @@ namespace CarPool
                 builder.Services.AddHostedService(provider => provider.GetRequiredService<TripArchivalHostedService>());
             }
 
-            builder.Services.AddSignalR();
+            builder.Services.AddSignalR()
+                .AddJsonProtocol(options =>
+                {
+                    // Configure enums to serialize as strings in SignalR messages
+                    options.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+                });
 
             var app = builder.Build();
 

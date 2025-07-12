@@ -2,7 +2,7 @@
 {
     public class VonageOptions
     {
-        public required string ApiKey { get; set; }
-        public required string Secret { get; set; }
+        public string ApiKey { get; set; } = string.Empty;
+        public string Secret { get; set; } = string.Empty;
     }
 }
