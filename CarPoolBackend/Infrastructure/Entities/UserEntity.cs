@@ -12,5 +12,8 @@ namespace Infrastructure.Entities
         public decimal Rating { get; set; }
         public int RatingCount { get; set; }
         public string? FacebookId { get; set; }
+        public string? DeviceToken { get; set; }
+        public string? DeviceType { get; set; }
+        public DateTime? DeviceTokenUpdatedAt { get; set; }
     }
 }

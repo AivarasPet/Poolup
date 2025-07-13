@@ -83,5 +83,43 @@ namespace CarPool.Api.Controllers
 
             return Ok(userInfo);
         }
+
+        [HttpPost("device-token")]
+        public async Task<ActionResult> RegisterDeviceToken([FromBody] DeviceTokenRegistrationDto request)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(
+                    ErrorResponseFactory.Get(
+                        Enum.CarpoolApiErrorCodes.InvalidModel,
+                        ModelState?.ToString() ?? ""
+                    )
+                );
+            }
+
+            if (!int.TryParse(request.UserId, out int userId))
+            {
+                return BadRequest(
+                    ErrorResponseFactory.Get(
+                        Enum.CarpoolApiErrorCodes.InvalidModel,
+                        "Invalid user ID"
+                    )
+                );
+            }
+
+            var result = await _userService.UpdateDeviceTokenAsync(userId, request.DeviceToken, request.DeviceType);
+            
+            if (!result)
+            {
+                return NotFound(
+                    ErrorResponseFactory.Get(
+                        Enum.CarpoolApiErrorCodes.InvalidModel,
+                        "User not found"
+                    )
+                );
+            }
+
+            return Ok(new { message = "Device token registered successfully" });
+        }
     }
 }

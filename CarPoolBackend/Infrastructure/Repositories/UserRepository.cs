@@ -49,7 +49,10 @@ namespace Infrastructure.Repositories
                 Email = domainObject.Email,
                 FacebookId = domainObject.FacebookId,
                 Rating = domainObject.Rating,
-                RatingCount = domainObject.Count
+                RatingCount = domainObject.Count,
+                DeviceToken = domainObject.DeviceToken,
+                DeviceType = domainObject.DeviceType,
+                DeviceTokenUpdatedAt = domainObject.DeviceTokenUpdatedAt
             };
 
             if (domainObject.IsNew)
@@ -102,6 +105,25 @@ namespace Infrastructure.Repositories
             return userInfo;
         }
 
+        public async Task<bool> UpdateDeviceTokenAsync(int userId, string deviceToken, string deviceType)
+        {
+            var user = await _dbContext.User.FindAsync(userId);
+            
+            if (user == null)
+            {
+                return false;
+            }
+
+            user.DeviceToken = deviceToken;
+            user.DeviceType = deviceType;
+            user.DeviceTokenUpdatedAt = DateTime.UtcNow;
+
+            _dbContext.Entry(user).State = EntityState.Modified;
+            await _dbContext.SaveChangesAsync();
+
+            return true;
+        }
+
         public async Task<IEnumerable<User>> SearchAsync(UserFilter predicate)
         {
             IQueryable<UserEntity> queryable = _dbContext
@@ -117,6 +139,9 @@ namespace Infrastructure.Repositories
                 {
                     PhoneNumber = entity.PhoneNumber,
                     Email = entity.Email,
+                    DeviceToken = entity.DeviceToken,
+                    DeviceType = entity.DeviceType,
+                    DeviceTokenUpdatedAt = entity.DeviceTokenUpdatedAt,
                     Info =
                         entity.Info != null
                             ? new UserInfo

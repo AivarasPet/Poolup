@@ -12,6 +12,9 @@ namespace Carpool.Infrastructure.EntityConfigurations
             builder.Property(i => i.Email).HasMaxLength(320).IsUnicode(false);
             builder.Property(i => i.PhoneNumber).HasMaxLength(20).IsUnicode(false);
             builder.Property(i => i.FacebookId).HasMaxLength(250).IsUnicode(false).IsRequired(false);
+            builder.Property(i => i.DeviceToken).HasMaxLength(255).IsUnicode(false).IsRequired(false);
+            builder.Property(i => i.DeviceType).HasMaxLength(20).IsUnicode(false).IsRequired(false);
+            builder.Property(i => i.DeviceTokenUpdatedAt).IsRequired(false);
 
             builder
                 .HasOne(u => u.Info)

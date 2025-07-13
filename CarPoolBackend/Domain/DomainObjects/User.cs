@@ -17,5 +17,8 @@ namespace Carpool.Domain.DomainObjects
         public decimal Rating { get; set; }
         public int Count { get; set; }
         public string? FacebookId { get; set; }
+        public string? DeviceToken { get; set; }
+        public string? DeviceType { get; set; }
+        public DateTime? DeviceTokenUpdatedAt { get; set; }
     }
 }

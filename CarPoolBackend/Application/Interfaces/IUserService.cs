@@ -9,5 +9,6 @@ namespace Carpool.Application.Interfaces
         Task<User> SaveAsync(User domainObject);
         Task<User> GetByIdAsync(int id);
         Task<UserInfo> SaveInfoAsync(UserInfo userInfo);
+        Task<bool> UpdateDeviceTokenAsync(int userId, string deviceToken, string deviceType);
     }
 }

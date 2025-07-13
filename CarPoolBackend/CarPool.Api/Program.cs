@@ -2,19 +2,14 @@ using System.Text;
 using System.Text.Json.Serialization;
 using Carpool.Application.Handlers;
 using Carpool.Application.Interfaces;
-using Carpool.Application.Interfaces.Repositories;
 using Carpool.Application.Interfaces.Services;
 using Carpool.Application.Services;
-using Carpool.Domain.DomainObjects;
 using Carpool.Infrastructure.Options;
-using Carpool.Infrastructure.Repositories;
 using Carpool.Infrastructure.Services;
-using CarPool.Api.BackgroundServices;
-using CarPool.Api.HostedServices;
+using CarPool.Api.Extensions;
 using CarPool.Api.Middleware;
 using CarPool.Api.Options;
 using CarPool.Api.SignalR;
-using Confluent.Kafka;
 using IdGen.DependencyInjection;
 using Infrastructure.BaseDbContexts;
 using Infrastructure.Repositories;
@@ -24,7 +19,6 @@ using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
-using Microsoft.Extensions.Options;
 using Serilog;
 using Vonage.Extensions;
 using Vonage.Request;
@@ -91,6 +85,7 @@ namespace CarPool
             builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
             builder.Services.Configure<KafkaOptions>(builder.Configuration.GetSection("Kafka"));
             builder.Services.Configure<FacebookAppOptions>(builder.Configuration.GetSection("FacebookApp"));
+            builder.Services.Configure<FirebaseOptions>(builder.Configuration.GetSection("Firebase"));
 
             // Adding IdGen (you can also add it to appsettings if needed)
             builder.Services.AddIdGen(1);
@@ -114,6 +109,28 @@ namespace CarPool
 
             // Memory cache
             builder.Services.AddMemoryCache();
+
+            // Firebase configuration
+            var firebaseOptions = builder.Configuration.GetSection("Firebase").Get<FirebaseOptions>();
+            if (firebaseOptions != null && !string.IsNullOrEmpty(firebaseOptions.ServiceAccountKeyPath) && !string.IsNullOrEmpty(firebaseOptions.ProjectId))
+            {
+                if (File.Exists(firebaseOptions.ServiceAccountKeyPath))
+                {
+                    FirebaseAdmin.FirebaseApp.Create(new FirebaseAdmin.AppOptions()
+                    {
+                        Credential = Google.Apis.Auth.OAuth2.GoogleCredential.FromFile(firebaseOptions.ServiceAccountKeyPath),
+                        ProjectId = firebaseOptions.ProjectId
+                    });
+                }
+                else
+                {
+                    Console.WriteLine($"Firebase service account file not found at: {firebaseOptions.ServiceAccountKeyPath}");
+                }
+            }
+            else
+            {
+                Console.WriteLine("Firebase configuration not found. Push notifications will not work.");
+            }
 
             // Configure the DbContext
             builder.Services.AddDbContext<CarPoolDbContext>(options =>
@@ -151,77 +168,23 @@ namespace CarPool
             builder.Services.AddHttpClient("GoogleMaps");
             builder.Services.AddHttpClient();
 
-            var kafkaOptions = builder.Configuration.GetSection("Kafka").Get<KafkaOptions>()!;
-            var config = new ProducerConfig { BootstrapServers = kafkaOptions.BootstrapServers };
-
-            builder.Services.AddScoped<IExternalEventProducer<Message>>(provider =>
-            {
-                var logger = provider.GetRequiredService<ILogger<KafkaEventProducer<Message>>>();
-                return new KafkaEventProducer<Message>(config, logger);
-            });
-
-            // Registering Services and Repositories
-            #region Services and Repositories
+            // Register application services using extension methods
             builder.Services.AddSingleton<IWebCache, WebCache>();
             builder.Services.AddSingleton<IUserIdProvider, SignalRUserIdProvider>();
             builder.Services.AddSingleton<ConversationParticipantCache>();
             builder.Services.AddScoped<IBigIntIdGenerator, BigIntIdGenerator>();
             builder.Services.AddScoped<ConversationParticipantCacheLoadHandler>();
-            builder.Services.AddScoped<ILocationRepository, LocationRepository>();
-            builder.Services.AddScoped<ILocationService, LocationService>();
-            builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
-            builder.Services.AddScoped<IUserRepository, UserRepository>();
-            builder.Services.AddScoped<IUserService, UserService>();
-            builder.Services.AddScoped<IUserPhotoRepository, UserPhotoRepository>();
-            builder.Services.AddScoped<IUserPhotoService, UserPhotoService>();
-            builder.Services.AddScoped<IUserReviewRepository, UserReviewRepository>();
-            builder.Services.AddScoped<IUserReviewService, UserReviewService>();
-            builder.Services.AddScoped<IUserTokenService, UserTokenService>();
-            builder.Services.AddScoped<ITripService, TripService>();
-            builder.Services.AddScoped<ITripReservationService, TripReservationService>();
-            builder.Services.AddScoped<ICarRepository, CarRepository>();
-            builder.Services.AddScoped<ICarService, CarService>();
-            builder.Services.AddScoped<IMessageRepository, MessageRepository>();
-            builder.Services.AddScoped<IMessageService, MessageService>();
-            builder.Services.AddScoped<IConversationRepository, ConversationRepository>();
-            builder.Services.AddScoped<IConversationService, ConversationService>();
-            builder.Services.AddScoped<IUserVerifier, VonageUserVerifier>();
-            builder.Services.AddScoped<IUserAuthCacheService, UserAuthCacheService>();
-            builder.Services.AddScoped<IPhoneAuthService, AuthServiceTest>(); //todo: change to AuthService
-            builder.Services.AddScoped<IFacebookGraphApiService, FacebookGraphApiService>();
-            builder.Services.AddScoped<IFacebookUserService, FacebookUserService>();
-            builder.Services.AddScoped<IProfilePictureService, ProfilePictureService>();
-            builder.Services.AddScoped<IFacebookAuthService, FacebookTokenValidator>();
             
-            // Active trip repositories
-            builder.Services.AddScoped<IActiveTripRepository, ActiveTripRepository>();
-            builder.Services.AddScoped<IActiveTripReservationRepository, ActiveTripReservationRepository>();
-            
-            // Trip archival services
-            builder.Services.AddScoped<ITripArchivalRepository, TripArchivalRepository>();
-            builder.Services.AddScoped<ITripArchivalService, TripArchivalService>();
-            
-            // Archived trip services
-            builder.Services.AddScoped<IArchivedTripRepository, ArchivedTripRepository>();
-            builder.Services.AddScoped<IArchivedTripService, ArchivedTripService>();
-            #endregion
+            builder.Services.AddRepositories();
+            builder.Services.AddServices();
+            builder.Services.AddExternalServices(builder.Configuration);
 
             // Configure trip archival options
             builder.Services.Configure<TripArchivalOptions>(
                 builder.Configuration.GetSection(TripArchivalOptions.SectionName));
 
-            // Hosted services
-            builder.Services.AddHostedService<CacheLoader>();
-            builder.Services.AddHostedService<MessageInserter>();
-            builder.Services.AddHostedService<MessageNotificationSender>();
-            
-            // Add trip archival hosted service only if enabled
-            var tripArchivalConfig = builder.Configuration.GetSection(TripArchivalOptions.SectionName);
-            if (tripArchivalConfig.GetValue<bool>("Enabled", true))
-            {
-                builder.Services.AddSingleton<TripArchivalHostedService>();
-                builder.Services.AddHostedService(provider => provider.GetRequiredService<TripArchivalHostedService>());
-            }
+            // Register background services
+            builder.Services.AddBackgroundServices(builder.Configuration);
 
             builder.Services.AddSignalR()
                 .AddJsonProtocol(options =>

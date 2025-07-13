@@ -28,5 +28,8 @@ namespace Carpool.Application.Services
 
         public async Task<UserInfo> SaveInfoAsync(UserInfo userInfo)
             => await _userRepository.SaveInfoAsync(userInfo);
+
+        public async Task<bool> UpdateDeviceTokenAsync(int userId, string deviceToken, string deviceType)
+            => await _userRepository.UpdateDeviceTokenAsync(userId, deviceToken, deviceType);
     }
 }

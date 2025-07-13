@@ -16,5 +16,7 @@ namespace Carpool.Application.Interfaces.Repositories
         Task<UserInfo> SaveInfoAsync(UserInfo userInfo);
 
         Task<IEnumerable<User>> SearchAsync(UserFilter predicate);
+
+        Task<bool> UpdateDeviceTokenAsync(int userId, string deviceToken, string deviceType);
     }
 }
