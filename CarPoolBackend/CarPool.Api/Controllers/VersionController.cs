@@ -1,11 +1,12 @@
 using CarPool.Api.DTOs;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.Extensions.Configuration;
 
 namespace CarPool.Api.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("api/version")]
     public class VersionController : ControllerBase
     {
         private readonly IConfiguration _configuration;
@@ -15,24 +16,14 @@ namespace CarPool.Api.Controllers
             _configuration = configuration;
         }
 
-        [HttpGet("minSupportedVersion")]
-        public ActionResult<VersionDto> GetMinSupportedVersion([FromQuery] string? currentVersion = null)
+        [HttpGet("min-supported-version")]
+        public ActionResult<VersionDto> GetMinSupportedVersion([FromQuery, BindRequired] string currentVersion)
         {
             var minSupportedVersion = _configuration["App:MinSupportedVersion"] ?? "1.0.0";
-            var latestVersion = _configuration["App:CurrentVersion"] ?? "1.0.0";
             
-            var updateRequired = false;
-            if (!string.IsNullOrEmpty(currentVersion))
-            {
-                updateRequired = IsUpdateRequired(currentVersion, minSupportedVersion);
-            }
+            var updateRequired = IsUpdateRequired(currentVersion, minSupportedVersion);
 
-            return Ok(new VersionDto
-            {
-                MinSupportedVersion = minSupportedVersion,
-                CurrentVersion = latestVersion,
-                UpdateRequired = updateRequired
-            });
+            return Ok(new VersionDto(minSupportedVersion, updateRequired));
         }
 
         private bool IsUpdateRequired(string currentVersion, string minSupportedVersion)
