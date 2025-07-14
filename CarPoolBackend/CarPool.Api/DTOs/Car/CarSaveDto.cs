@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using Carpool.Domain.Enum;
 
 namespace CarPool.Api.DTOs.Car
 {
@@ -17,5 +18,7 @@ namespace CarPool.Api.DTOs.Car
 
         [Range(1900, 2026, ErrorMessage = "Year must be between 1900 and 2026.")]
         public int Year { get; set; }
+        
+        public CarColorEnum Color { get; set; }
     }
 }

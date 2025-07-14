@@ -13,6 +13,7 @@ namespace Carpool.Infrastructure.Factories
                 Maker = entity.Maker,
                 Model = entity.Model,
                 Year = entity.Year,
+                Color = entity.Color,
                 UserId = entity.UserId,
             };
         }

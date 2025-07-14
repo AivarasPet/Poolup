@@ -13,7 +13,7 @@ namespace CarPool.Api.DTOs.Trip
         public int CarId { get; set; }
         [Range(1, 7)]
         public int TotalSeats { get; set; }
-        public required List<AmenityTripSaveDto> Amenities { get; set; }
-        public required List<TripLocationSaveDto> Locations { get; set; }
+        public required List<int> Amenities { get; set; }
+        public required List<int> Locations { get; set; }
     }
 }

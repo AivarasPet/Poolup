@@ -30,15 +30,15 @@ namespace CarPool.Api.Controllers
         public async Task<IActionResult> Save([FromBody] TripSaveDto tripSaveDto)
         {
             List<TripLocation> tripLocations = tripSaveDto.Locations
-               .Select((q, index) => new TripLocation()
+               .Select((locationId, index) => new TripLocation()
                {
-                   Id = q.LocationId,
+                   Id = locationId,
                    Priority =(byte) index
                }).ToList();
 
-            List<TripAmenity> tripAmenities = tripSaveDto.Amenities.Select(q => new TripAmenity()
+            List<TripAmenity> tripAmenities = tripSaveDto.Amenities.Select(amenityValueId => new TripAmenity()
             {
-                AmenityValueId = q.AmenityValueId,
+                AmenityValueId = amenityValueId,
             }).ToList();
 
             Trip trip =

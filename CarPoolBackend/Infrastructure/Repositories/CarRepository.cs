@@ -15,7 +15,7 @@ namespace Carpool.Infrastructure.Repositories
 
         public async Task<int> GetCountAsync(int userId)
         {
-            return await _dbContext.Car.Where((car) => car.UserId == userId).CountAsync();
+            return await _dbContext.Car.Where((car) => car.UserId == userId && !car.IsDeleted).CountAsync();
         }
 
         public async Task<Car?> GetByIdAsync(int id, int userId)
@@ -41,6 +41,7 @@ namespace Carpool.Infrastructure.Repositories
                 Maker = domainObject.Maker,
                 Model = domainObject.Model,
                 Year = domainObject.Year,
+                Color = domainObject.Color,
                 UserId = domainObject.UserId,
             };
 

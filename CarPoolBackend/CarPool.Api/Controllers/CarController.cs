@@ -42,6 +42,7 @@ public class CarController(ICarService carService, IUserTokenService userTokenSe
             Maker = carSaveDto.Maker,
             Model = carSaveDto.Model,
             Year = carSaveDto.Year,
+            Color = carSaveDto.Color,
             UserId = _userTokenService.UserId,
         };
 
@@ -65,6 +66,7 @@ public class CarController(ICarService carService, IUserTokenService userTokenSe
                 Maker = q.Maker,
                 Model = q.Model,
                 Year = q.Year,
+                Color = q.Color,
             })
             .ToList();
 
