@@ -42,15 +42,17 @@ namespace Carpool.Infrastructure.Repositories
                 )
                 .Select(m => new { m.ConversationId, LastMessage = m });
 
-            // Step 3: Fetch paginated conversation data with latest messages
+            // Step 3: Fetch paginated conversation data with latest messages and other participants
             var conversationsQuery =
                 from cp in _context.ConversationParticipant
+                join otherCp in _context.ConversationParticipant
+                    on cp.ConversationId equals otherCp.ConversationId
                 join lm in latestMessagesQuery
                     on cp.ConversationId equals lm.ConversationId
                     into lmGroup
                 from lm in lmGroup.DefaultIfEmpty() // Use LEFT JOIN
-                where cp.UserId == conversationFilter.UserId
-                select new ConversationListItemDto
+                where cp.UserId == conversationFilter.UserId && otherCp.UserId != conversationFilter.UserId
+                select new
                 {
                     LastMessage =
                         lm != null
@@ -65,26 +67,28 @@ namespace Carpool.Infrastructure.Repositories
                             : null,
                     ConversationId = cp.ConversationId,
                     IsSeen = lm != null && cp.LastReadMessageId >= lm.LastMessage.Id,
+                    OtherParticipantId = otherCp.UserId
                 };
 
-            var data = await conversationsQuery
+            var tempData = await conversationsQuery
                 .Skip((conversationFilter.CurrentPage - 1) * conversationFilter.PageSize)
                 .Take(conversationFilter.PageSize)
                 .ToListAsync();
 
-            List<int> userIds = data.Where(q => q.LastMessage != null)
-                .Select(q => q.LastMessage!.SenderId)
-                .ToList();
+            List<int> otherParticipantIds = tempData.Select(q => q.OtherParticipantId).ToList();
             Dictionary<int, UserPreviewDto> previews = _context
                 .User.Include(q => q.Info)
-                .Where(q => userIds.Contains(q.Id))
+                .Where(q => otherParticipantIds.Contains(q.Id))
                 .Select(q => UserPreviewFactory.Create(q))
                 .ToDictionary(k => k.Id, v => v);
 
-            foreach (var item in data)
+            var data = tempData.Select(item => new ConversationListItemDto
             {
-                item.UserPreview = previews[item.LastMessage!.SenderId];
-            }
+                ConversationId = item.ConversationId,
+                LastMessage = item.LastMessage,
+                IsSeen = item.IsSeen,
+                UserPreview = previews.ContainsKey(item.OtherParticipantId) ? previews[item.OtherParticipantId] : null!
+            }).ToList();
 
             return new PagedListDto<ConversationListItemDto>
             {
