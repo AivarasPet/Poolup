@@ -51,11 +51,16 @@ namespace CarPool.Api.Controllers
                 return BadRequest(ErrorResponseFactory.Get(result.ErrorCode.Value));
             }
 
+            if (result.Result!.Status != ReservationStatus.Pending)
+            {
+                return StatusCode(500, "Reservation status should be Pending after creation");
+            }
+
             TripReservationDto tripReservationDto = new()
             {
                 Id = result.Result!.Id,
-                Status = tripReservation.Status,
-                Seats = tripReservation.Seats,
+                Status = result.Result.Status,
+                Seats = result.Result.Seats,
             };
 
             return Ok(tripReservationDto);
@@ -78,18 +83,6 @@ namespace CarPool.Api.Controllers
                 .ToList();
 
             return Ok(list);
-        }
-
-        [HttpGet("view/{id}")]
-        public async Task<ActionResult<TripReservationViewDto>> GetViewById(int id)
-        {
-            TripReservationViewDto? tripReservation = await _tripReservationService.GetViewByIdAsync(id);
-            if (tripReservation == null)
-            {
-                return NotFound();
-            }
-
-            return Ok(tripReservation);
         }
 
         [HttpPost("{id}/revoke")]

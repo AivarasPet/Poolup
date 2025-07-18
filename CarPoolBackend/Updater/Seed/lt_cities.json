@@ -1,0 +1,470 @@
+[
+  {
+    "id": 1,
+    "name": "Vilnius",
+    "latitude": 54.6872,
+    "longitude": 25.2797
+  },
+  {
+    "id": 2,
+    "name": "Kaunas",
+    "latitude": 54.8985,
+    "longitude": 23.9036
+  },
+  {
+    "id": 3,
+    "name": "Klaipėda",
+    "latitude": 55.7033,
+    "longitude": 21.1443
+  },
+  {
+    "id": 4,
+    "name": "Akmenė",
+    "latitude": 56.2469,
+    "longitude": 22.7469
+  },
+  {
+    "id": 5,
+    "name": "Alytus",
+    "latitude": 54.3963,
+    "longitude": 24.0455
+  },
+  {
+    "id": 6,
+    "name": "Anykščiai",
+    "latitude": 55.5281,
+    "longitude": 25.1031
+  },
+  {
+    "id": 7,
+    "name": "Ariogala",
+    "latitude": 55.2886,
+    "longitude": 23.3847
+  },
+  {
+    "id": 8,
+    "name": "Baltoji Vokė",
+    "latitude": 54.5967,
+    "longitude": 25.1958
+  },
+  {
+    "id": 9,
+    "name": "Birštonas",
+    "latitude": 54.6200,
+    "longitude": 24.0256
+  },
+  {
+    "id": 10,
+    "name": "Biržai",
+    "latitude": 56.2019,
+    "longitude": 24.7500
+  },
+  {
+    "id": 11,
+    "name": "Daugai",
+    "latitude": 54.0789,
+    "longitude": 24.6669
+  },
+  {
+    "id": 12,
+    "name": "Druskininkai",
+    "latitude": 54.0167,
+    "longitude": 23.9706
+  },
+  {
+    "id": 13,
+    "name": "Dūkštas",
+    "latitude": 55.5147,
+    "longitude": 26.2850
+  },
+  {
+    "id": 14,
+    "name": "Dusetos",
+    "latitude": 55.8547,
+    "longitude": 25.9431
+  },
+  {
+    "id": 15,
+    "name": "Eišiškės",
+    "latitude": 54.1742,
+    "longitude": 24.7378
+  },
+  {
+    "id": 16,
+    "name": "Elektrėnai",
+    "latitude": 54.7831,
+    "longitude": 24.6600
+  },
+  {
+    "id": 17,
+    "name": "Ežerėlis",
+    "latitude": 54.5806,
+    "longitude": 25.5181
+  },
+  {
+    "id": 18,
+    "name": "Gargždai",
+    "latitude": 55.7131,
+    "longitude": 21.3933
+  },
+  {
+    "id": 19,
+    "name": "Garliava",
+    "latitude": 54.8356,
+    "longitude": 23.8736
+  },
+  {
+    "id": 20,
+    "name": "Gelgaudiškis",
+    "latitude": 54.4833,
+    "longitude": 23.6833
+  },
+  {
+    "id": 21,
+    "name": "Grigiškės",
+    "latitude": 54.6456,
+    "longitude": 25.0872
+  },
+  {
+    "id": 22,
+    "name": "Ignalina",
+    "latitude": 55.3397,
+    "longitude": 26.1664
+  },
+  {
+    "id": 23,
+    "name": "Jieznas",
+    "latitude": 54.6000,
+    "longitude": 24.1833
+  },
+  {
+    "id": 24,
+    "name": "Jonava",
+    "latitude": 55.0778,
+    "longitude": 24.2817
+  },
+  {
+    "id": 25,
+    "name": "Joniškėlis",
+    "latitude": 56.2439,
+    "longitude": 23.6189
+  },
+  {
+    "id": 26,
+    "name": "Joniškis",
+    "latitude": 56.2431,
+    "longitude": 23.6189
+  },
+  {
+    "id": 27,
+    "name": "Jurbarkas",
+    "latitude": 55.0764,
+    "longitude": 22.7664
+  },
+  {
+    "id": 28,
+    "name": "Kaišiadorys",
+    "latitude": 54.8667,
+    "longitude": 24.4500
+  },
+  {
+    "id": 29,
+    "name": "Kalvarija",
+    "latitude": 54.4081,
+    "longitude": 23.2264
+  },
+  {
+    "id": 30,
+    "name": "Kėdainiai",
+    "latitude": 55.2881,
+    "longitude": 23.9742
+  },
+  {
+    "id": 31,
+    "name": "Kelmė",
+    "latitude": 55.6344,
+    "longitude": 22.9275
+  },
+  {
+    "id": 32,
+    "name": "Kybartai",
+    "latitude": 54.6383,
+    "longitude": 22.7578
+  },
+  {
+    "id": 33,
+    "name": "Kretinga",
+    "latitude": 55.8889,
+    "longitude": 21.2444
+  },
+  {
+    "id": 34,
+    "name": "Kudirkos Naumiestis",
+    "latitude": 54.7600,
+    "longitude": 22.8575
+  },
+  {
+    "id": 35,
+    "name": "Kupiškis",
+    "latitude": 55.8431,
+    "longitude": 24.9736
+  },
+  {
+    "id": 36,
+    "name": "Kuršėnai",
+    "latitude": 56.0047,
+    "longitude": 22.9378
+  },
+  {
+    "id": 37,
+    "name": "Lazdijai",
+    "latitude": 54.2328,
+    "longitude": 23.5139
+  },
+  {
+    "id": 38,
+    "name": "Lentvaris",
+    "latitude": 54.6436,
+    "longitude": 25.2036
+  },
+  {
+    "id": 39,
+    "name": "Linkuva",
+    "latitude": 56.0856,
+    "longitude": 24.0806
+  },
+  {
+    "id": 40,
+    "name": "Marijampolė",
+    "latitude": 54.5597,
+    "longitude": 23.3542
+  },
+  {
+    "id": 41,
+    "name": "Mažeikiai",
+    "latitude": 56.3072,
+    "longitude": 22.3419
+  },
+  {
+    "id": 42,
+    "name": "Molėtai",
+    "latitude": 55.2306,
+    "longitude": 25.4197
+  },
+  {
+    "id": 43,
+    "name": "Naujoji Akmenė",
+    "latitude": 56.3167,
+    "longitude": 22.9000
+  },
+  {
+    "id": 44,
+    "name": "Nemenčinė",
+    "latitude": 54.8539,
+    "longitude": 25.4711
+  },
+  {
+    "id": 45,
+    "name": "Neringa",
+    "latitude": 55.3833,
+    "longitude": 21.0167
+  },
+  {
+    "id": 46,
+    "name": "Obeliai",
+    "latitude": 55.9667,
+    "longitude": 25.1500
+  },
+  {
+    "id": 47,
+    "name": "Pabradė",
+    "latitude": 55.1892,
+    "longitude": 25.7628
+  },
+  {
+    "id": 48,
+    "name": "Pagėgiai",
+    "latitude": 55.1375,
+    "longitude": 21.9072
+  },
+  {
+    "id": 49,
+    "name": "Pakruojis",
+    "latitude": 55.9706,
+    "longitude": 23.8708
+  },
+  {
+    "id": 50,
+    "name": "Palanga",
+    "latitude": 55.9175,
+    "longitude": 21.0686
+  },
+  {
+    "id": 51,
+    "name": "Panevėžys",
+    "latitude": 55.7350,
+    "longitude": 24.3603
+  },
+  {
+    "id": 52,
+    "name": "Pasvalys",
+    "latitude": 56.0594,
+    "longitude": 24.4044
+  },
+  {
+    "id": 53,
+    "name": "Plungė",
+    "latitude": 55.9133,
+    "longitude": 21.8444
+  },
+  {
+    "id": 54,
+    "name": "Prienai",
+    "latitude": 54.6378,
+    "longitude": 23.9481
+  },
+  {
+    "id": 55,
+    "name": "Radviliškis",
+    "latitude": 55.8117,
+    "longitude": 23.5456
+  },
+  {
+    "id": 56,
+    "name": "Raseiniai",
+    "latitude": 55.3731,
+    "longitude": 23.1197
+  },
+  {
+    "id": 57,
+    "name": "Rietavas",
+    "latitude": 55.7233,
+    "longitude": 21.9333
+  },
+  {
+    "id": 58,
+    "name": "Rokiškis",
+    "latitude": 55.9594,
+    "longitude": 25.5906
+  },
+  {
+    "id": 59,
+    "name": "Šakiai",
+    "latitude": 54.9550,
+    "longitude": 23.0381
+  },
+  {
+    "id": 60,
+    "name": "Šalčininkai",
+    "latitude": 54.3047,
+    "longitude": 25.3856
+  },
+  {
+    "id": 61,
+    "name": "Šančiai",
+    "latitude": 54.9167,
+    "longitude": 23.9333
+  },
+  {
+    "id": 62,
+    "name": "Šeduva",
+    "latitude": 55.7683,
+    "longitude": 23.7544
+  },
+  {
+    "id": 63,
+    "name": "Šiauliai",
+    "latitude": 55.9349,
+    "longitude": 23.3131
+  },
+  {
+    "id": 64,
+    "name": "Šilalė",
+    "latitude": 55.4900,
+    "longitude": 22.1819
+  },
+  {
+    "id": 65,
+    "name": "Šilutė",
+    "latitude": 55.3472,
+    "longitude": 21.4847
+  },
+  {
+    "id": 66,
+    "name": "Širvintos",
+    "latitude": 55.0478,
+    "longitude": 24.9528
+  },
+  {
+    "id": 67,
+    "name": "Švenčionys",
+    "latitude": 55.1369,
+    "longitude": 26.1647
+  },
+  {
+    "id": 68,
+    "name": "Tauragė",
+    "latitude": 55.2522,
+    "longitude": 22.2906
+  },
+  {
+    "id": 69,
+    "name": "Telšiai",
+    "latitude": 55.9814,
+    "longitude": 22.2472
+  },
+  {
+    "id": 70,
+    "name": "Trakai",
+    "latitude": 54.6378,
+    "longitude": 24.9342
+  },
+  {
+    "id": 71,
+    "name": "Ukmergė",
+    "latitude": 55.2497,
+    "longitude": 24.7597
+  },
+  {
+    "id": 72,
+    "name": "Utena",
+    "latitude": 55.4978,
+    "longitude": 25.5994
+  },
+  {
+    "id": 73,
+    "name": "Vabalninkas",
+    "latitude": 55.9781,
+    "longitude": 24.7531
+  },
+  {
+    "id": 74,
+    "name": "Varėna",
+    "latitude": 54.2178,
+    "longitude": 24.5711
+  },
+  {
+    "id": 75,
+    "name": "Vievis",
+    "latitude": 54.7669,
+    "longitude": 24.8133
+  },
+  {
+    "id": 76,
+    "name": "Vilkaviškis",
+    "latitude": 54.6531,
+    "longitude": 23.0322
+  },
+  {
+    "id": 77,
+    "name": "Visaginas",
+    "latitude": 55.5969,
+    "longitude": 26.4242
+  },
+  {
+    "id": 78,
+    "name": "Zarasai",
+    "latitude": 55.7331,
+    "longitude": 26.2456
+  }
+]

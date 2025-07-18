@@ -43,12 +43,13 @@ namespace Carpool.Infrastructure.Factories
 
         public static TripListItemDto CreateListItem(ActiveTripEntity entity)
         {
-            List<TripLocationDto> tripLocations = entity.TripLocations.Select(q => new TripLocationDto()
-            {
-                Id = q.LocationId,
-                Name = q.Location.Name,
-                Priority = q.Priority,
-            }).ToList();
+            List<TripLocationDto> tripLocations = entity.TripLocations
+                .OrderBy(q => q.Priority)
+                .Select(q => new TripLocationDto()
+                {
+                    Id = q.LocationId,
+                    Name = q.Location.Name,
+                }).ToList();
 
             List<AmenityDto> tripAmenities = entity.TripAmenities.Select(q => new AmenityDto()
             {

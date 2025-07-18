@@ -1,4 +1,5 @@
 ﻿using Carpool.Application.Interfaces;
+using Carpool.Application.Interfaces.Services;
 using Carpool.Domain.DomainObjects;
 using Carpool.Domain.Dto;
 using Carpool.Domain.Dto.Trips;
@@ -18,17 +19,39 @@ namespace CarPool.Api.Controllers
         private readonly ITripService _tripService;
         private readonly IArchivedTripService _archivedTripService;
         private readonly IUserTokenService _userTokenService;
+        private readonly IWebCache _webCache;
 
-        public TripController(ITripService inquiriesService, IArchivedTripService archivedTripService, IUserTokenService userTokenService)
+        public TripController(ITripService inquiriesService, IArchivedTripService archivedTripService, IUserTokenService userTokenService, IWebCache webCache)
         {
             _tripService = inquiriesService;
             _archivedTripService = archivedTripService;
             _userTokenService = userTokenService;
+            _webCache = webCache;
         }
 
         [HttpPost]
         public async Task<IActionResult> Save([FromBody] TripSaveDto tripSaveDto)
         {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            if (tripSaveDto.Locations == null || !tripSaveDto.Locations.Any())
+            {
+                return BadRequest("At least two locations must be provided.");
+            }
+
+            if (tripSaveDto.Locations.Count < 2)
+            {
+                return BadRequest("At least two locations (origin and destination) must be provided.");
+            }
+
+            if (tripSaveDto.AmenityValueIds == null || !tripSaveDto.AmenityValueIds.Any())
+            {
+                return BadRequest("At least one amenity value must be provided.");
+            }
+
             List<TripLocation> tripLocations = tripSaveDto.Locations
                .Select((locationId, index) => new TripLocation()
                {
@@ -36,10 +59,43 @@ namespace CarPool.Api.Controllers
                    Priority =(byte) index
                }).ToList();
 
-            List<TripAmenity> tripAmenities = tripSaveDto.Amenities.Select(amenityValueId => new TripAmenity()
+            // Validate and create amenity objects from user-selected values
+            List<TripAmenity> tripAmenities = new List<TripAmenity>();
+            
+            foreach (var valueId in tripSaveDto.AmenityValueIds)
             {
-                AmenityValueId = amenityValueId,
-            }).ToList();
+                // Find the amenity value across all amenities
+                var amenityValue = _webCache.Amenities
+                    .SelectMany(a => a.Values.Select(v => new { Amenity = a, Value = v }))
+                    .FirstOrDefault(av => av.Value.Id == valueId);
+                
+                if (amenityValue == null)
+                {
+                    return BadRequest($"Invalid amenity value ID: {valueId}");
+                }
+                
+                tripAmenities.Add(new TripAmenity()
+                {
+                    AmenityValueId = valueId,
+                    AmenityId = (int)amenityValue.Amenity.Id,
+                    Value = amenityValue.Value.Value,
+                    Name = amenityValue.Amenity.Name,
+                    ValueName = amenityValue.Value.Name,
+                    IsBoolean = amenityValue.Amenity.IsBoolean
+                });
+            }
+            
+            // Validate no duplicate amenities (user can't select multiple values for same amenity)
+            var duplicateAmenities = tripAmenities
+                .GroupBy(ta => ta.AmenityId)
+                .Where(g => g.Count() > 1)
+                .Select(g => g.Key)
+                .ToList();
+                
+            if (duplicateAmenities.Any())
+            {
+                return BadRequest($"Cannot select multiple values for the same amenity. Duplicate amenity IDs: {string.Join(", ", duplicateAmenities)}");
+            }
 
             Trip trip =
                 tripSaveDto.Id > 0
@@ -56,7 +112,7 @@ namespace CarPool.Api.Controllers
             trip.CarId = tripSaveDto.CarId;
             trip.Price = tripSaveDto.Price;
             trip.TotalSeats = tripSaveDto.TotalSeats;
-
+            trip.Description = tripSaveDto.Description;
             trip.DriverId = _userTokenService.UserId;
             var result = await _tripService.SaveAsync(trip);
 

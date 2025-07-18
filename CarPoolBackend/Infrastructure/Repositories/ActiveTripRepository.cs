@@ -201,6 +201,7 @@ namespace Infrastructure.Repositories
                 Name = q.Name,
                 Values = q.Values.Select(z => new AmenityValue()
                 {
+                    Id = z.Id,
                     Name = z.Name,
                     Value = z.Value
                 }).ToList()
@@ -243,12 +244,13 @@ namespace Infrastructure.Repositories
                     Price = t.Price,
                     TotalSeats = t.TotalSeats,
                     TakenSeats = t.TakenSeats,
-                    Locations = t.TripLocations.Select(tl => new TripLocationDto()
-                    {
-                        Id = tl.LocationId,
-                        Name = tl.Location.Name,
-                        Priority = tl.Priority,
-                    }).OrderBy(l => l.Priority).ToList(),
+                    Locations = t.TripLocations
+                        .OrderBy(tl => tl.Priority)
+                        .Select(tl => new TripLocationDto()
+                        {
+                            Id = tl.LocationId,
+                            Name = tl.Location.Name,
+                        }).ToList(),
                     IsDriver = true,
                     ReservationId = null,
                     ReservedSeats = null,
@@ -287,12 +289,13 @@ namespace Infrastructure.Repositories
                     Price = r.Trip.Price,
                     TotalSeats = r.Trip.TotalSeats,
                     TakenSeats = r.Trip.TakenSeats,
-                    Locations = r.Trip.TripLocations.Select(tl => new TripLocationDto()
-                    {
-                        Id = tl.LocationId,
-                        Name = tl.Location.Name,
-                        Priority = tl.Priority,
-                    }).OrderBy(l => l.Priority).ToList(),
+                    Locations = r.Trip.TripLocations
+                        .OrderBy(tl => tl.Priority)
+                        .Select(tl => new TripLocationDto()
+                        {
+                            Id = tl.LocationId,
+                            Name = tl.Location.Name,
+                        }).ToList(),
                     IsDriver = false,
                     ReservationId = r.Id,
                     ReservedSeats = r.Seats,

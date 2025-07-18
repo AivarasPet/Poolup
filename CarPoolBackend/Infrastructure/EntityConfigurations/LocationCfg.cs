@@ -16,8 +16,16 @@ namespace Carpool.Infrastructure.EntityConfigurations
 
             builder.Property(c => c.Name).IsRequired().HasMaxLength(50).IsUnicode(true);
 
+            // Coordinate properties
+            builder.Property(c => c.Latitude).IsRequired().HasPrecision(18, 6);
+            builder.Property(c => c.Longitude).IsRequired().HasPrecision(18, 6);
+
             // Index on FriendlyName
             builder.HasIndex(c => c.FriendlyName);
+            
+            // Case-insensitive index on Name for Lithuanian character searches
+            builder.HasIndex(c => c.Name)
+                .HasDatabaseName("idx_location_name_ci");
         }
     }
 }

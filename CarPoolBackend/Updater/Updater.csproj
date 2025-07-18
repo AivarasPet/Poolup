@@ -22,4 +22,10 @@
     <ProjectReference Include="..\Infrastructure\Carpool.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="Seed\lt_cities.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
 </Project>

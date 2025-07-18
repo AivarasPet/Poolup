@@ -90,6 +90,7 @@ namespace Carpool.Application.Services
             else
             {
                 domainObject.UserId = _userTokenService.UserId;
+                domainObject.Status = ReservationStatus.Pending;
             }
 
             Trip? trip = await _activeTripRepository.GetByIdAsync(domainObject.TripId);

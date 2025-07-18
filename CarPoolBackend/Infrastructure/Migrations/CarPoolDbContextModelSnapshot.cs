@@ -71,7 +71,11 @@ namespace Carpool.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("AmenityId")
-                        .HasDatabaseName("ix_amenity_value_amenity_id");
+                        .HasDatabaseName("idx_amenity_value_amenity_id");
+
+                    b.HasIndex("AmenityId", "Value")
+                        .IsUnique()
+                        .HasDatabaseName("idx_amenity_value_unique");
 
                     b.ToTable("amenity_value");
                 });
@@ -184,6 +188,16 @@ namespace Carpool.Infrastructure.Migrations
                         .HasColumnType("character varying(50)")
                         .HasColumnName("friendly_name");
 
+                    b.Property<double>("Latitude")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("double precision")
+                        .HasColumnName("latitude");
+
+                    b.Property<double>("Longitude")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("double precision")
+                        .HasColumnName("longitude");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -194,6 +208,9 @@ namespace Carpool.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("FriendlyName");
+
+                    b.HasIndex("Name")
+                        .HasDatabaseName("idx_location_name_ci");
 
                     b.ToTable("location");
                 });
