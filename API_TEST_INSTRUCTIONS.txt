@@ -1,0 +1,292 @@
+CARPOOL API TESTING INSTRUCTIONS
+=====================================
+
+This document provides step-by-step instructions for testing the CarPool API using Swagger UI.
+
+## Prerequisites
+- API is running on: http://localhost:5248
+- Swagger UI available at: http://localhost:5248/swagger
+- Database has been reset and seeded with test data
+- **IMPORTANT**: API must be restarted after seeding to load amenities cache
+- Use OTP code "1111" for phone verification
+
+## Testing Workflow
+
+### PHASE 1: USER AUTHENTICATION AND SETUP
+
+#### Step 1: Create User 1
+1. Go to Auth Controller → POST /api/auth/request-otp
+2. Request Body:
+   ```json
+   {
+     "phoneNumber": "+37060000001"
+   }
+   ```
+3. Execute request (should return 200 OK)
+
+4. Go to Auth Controller → POST /api/auth/verify-otp  
+5. Request Body:
+   ```json
+   {
+     "phoneNumber": "+37060000001",
+     "code": "1111"
+   }
+   ```
+6. Execute request (should return JWT token)
+7. **SAVE THE JWT TOKEN** - copy the "token" field from response
+
+#### Step 2: Create User 2
+1. Repeat steps 1-6 above with phone number "+37060000002"
+2. **SAVE THE SECOND JWT TOKEN** 
+
+#### Step 3: Setup User Information for User 1
+1. Click "Authorize" button in Swagger UI
+2. Enter: `Bearer {USER1_JWT_TOKEN}` (replace with actual token from Step 1)
+3. Go to User Controller → PUT /api/user/info
+4. Request Body:
+   ```json
+   {
+     "firstName": "Jonas",
+     "lastName": "Jonaitis", 
+     "birthDate": "1990-05-15",
+     "gender": "Male"
+   }
+   ```
+5. Execute request
+
+#### Step 4: Setup User Information for User 2  
+1. Update authorization with User 2's token: `Bearer {USER2_JWT_TOKEN}`
+2. Go to User Controller → PUT /api/user/info
+3. Request Body:
+   ```json
+   {
+     "firstName": "Ona",
+     "lastName": "Onaitė",
+     "birthDate": "1985-08-22", 
+     "gender": "Female"
+   }
+   ```
+4. Execute request
+
+### PHASE 2: CAR MANAGEMENT
+
+#### Step 5: Create Car for User 1
+1. Ensure authorization is set to User 1's token
+2. Go to Car Controller → POST /api/cars
+3. Request Body:
+   ```json
+   {
+     "maker": "Toyota",
+     "model": "Corolla",
+     "year": 2020,
+     "color": "White",
+     "licenseNumber": "ABC123"
+   }
+   ```
+4. Execute request
+5. **SAVE THE CAR ID** from response
+
+### PHASE 3: TRIP CREATION AND MANAGEMENT
+
+#### Step 6: Create Trip (User 1 as Driver)
+1. Ensure authorization is set to User 1's token
+2. Go to Trip Controller → POST /api/trips
+3. Request Body:
+   ```json
+   {
+     "id": 0,
+     "description": "Comfortable ride to work, no smoking please",
+     "departureDate": "2025-07-20T10:00:00Z",
+     "price": 15.50,
+     "carId": {CAR_ID_FROM_STEP_5},
+     "totalSeats": 3,
+     "amenityValueIds": [1, 3, 5],
+     "locations": [1, 2]
+   }
+   ```
+4. Execute request  
+5. **SAVE THE TRIP ID** from response
+
+#### Step 7: Search for Trips (User 2 as Passenger)
+1. Update authorization to User 2's token
+2. Go to Trip Controller → GET /api/trips
+3. Query Parameters:
+   - fromLocationId: 1
+   - toLocationId: 2
+   - departureDate: 2025-07-20
+4. Execute request
+5. Verify the trip from Step 6 appears in results
+
+### PHASE 4: TRIP RESERVATION
+
+#### Step 8: Reserve Trip (User 2 reserves User 1's trip)
+1. Ensure authorization is set to User 2's token
+2. Go to TripReservation Controller → POST /api/trip-reservation
+3. Request Body:
+   ```json
+   {
+     "tripId": {TRIP_ID_FROM_STEP_6},
+     "passengerCount": 1,
+     "message": "Hi! I would like to join your trip. Is it still available?"
+   }
+   ```
+4. Execute request
+5. **SAVE THE RESERVATION ID** from response
+
+#### Step 9: Accept Reservation (User 1 accepts User 2's reservation)
+1. Update authorization to User 1's token  
+2. Go to TripReservation Controller → PUT /api/trip-reservation/{reservationId}/status
+3. Path Parameter: reservationId = {RESERVATION_ID_FROM_STEP_8}
+4. Request Body:
+   ```json
+   {
+     "status": "Accepted"
+   }
+   ```
+5. Execute request
+
+### PHASE 5: MESSAGING AND CONVERSATIONS
+
+#### Step 10: Check if Conversation Exists (User 1)
+1. Ensure authorization is set to User 1's token
+2. Go to Conversation Controller → GET /api/conversation
+3. Execute request
+4. Verify a conversation exists between the two users
+5. **SAVE THE CONVERSATION ID** from response
+
+#### Step 11: Send Message (User 1 to User 2)
+1. Ensure authorization is set to User 1's token
+2. Go to Message Controller → POST /api/message
+3. Request Body:
+   ```json
+   {
+     "conversationId": {CONVERSATION_ID_FROM_STEP_10},
+     "content": "Hi! Thanks for booking my trip. Looking forward to the ride!"
+   }
+   ```
+4. Execute request
+
+#### Step 12: Send Reply Message (User 2 to User 1)
+1. Update authorization to User 2's token
+2. Go to Message Controller → POST /api/message
+3. Request Body:
+   ```json
+   {
+     "conversationId": {CONVERSATION_ID_FROM_STEP_10},
+     "content": "Thank you! I'll be ready at 10 AM sharp. See you then!"
+   }
+   ```
+4. Execute request
+
+#### Step 13: Retrieve Messages (Both Users)
+1. With User 1's token:
+   - Go to Message Controller → GET /api/message/{conversationId}
+   - Path Parameter: conversationId = {CONVERSATION_ID_FROM_STEP_10}
+   - Execute request
+   - Verify both messages appear
+
+2. With User 2's token:
+   - Repeat the same request
+   - Verify both messages appear for User 2 as well
+
+### PHASE 6: VERIFICATION AND TESTING
+
+#### Step 14: Verify Conversation for Both Users
+1. With User 1's token:
+   - Go to Conversation Controller → GET /api/conversation
+   - Verify conversation shows User 2's details
+
+2. With User 2's token:  
+   - Go to Conversation Controller → GET /api/conversation
+   - Verify conversation shows User 1's details
+
+#### Step 15: Check Trip Reservations
+1. With User 1's token (Driver):
+   - Go to TripReservation Controller → GET /api/trip-reservation
+   - Verify the accepted reservation appears
+
+2. With User 2's token (Passenger):
+   - Go to TripReservation Controller → GET /api/trip-reservation  
+   - Verify their reservation shows as "Accepted"
+
+## Expected Results
+
+After completing all steps:
+- ✅ Two users created and authenticated
+- ✅ User information set for both users
+- ✅ Car created for User 1
+- ✅ Trip created by User 1
+- ✅ Trip reservation made by User 2
+- ✅ Reservation accepted by User 1  
+- ✅ Conversation automatically created between users
+- ✅ Messages exchanged between users
+- ✅ Both users can see conversation and messages
+
+## Available Amenity Values
+
+The amenityValueIds in the request correspond to these options:
+- **1**: Pets allowed - Yes
+- **2**: Pets allowed - No  
+- **3**: Music - Yes
+- **4**: Music - No
+- **5**: Talking - Yes
+- **6**: Talking - No
+- **7**: Smoking - Yes
+- **8**: Smoking - No
+- **9**: Gender Preference - Any
+- **10**: Gender Preference - Women only
+- **11**: Gender Preference - Men only
+- **12**: Luggage - Yes
+- **13**: Luggage - No
+
+## Troubleshooting
+
+**Authentication Issues:**
+- Ensure JWT token is properly formatted with "Bearer " prefix
+- Tokens expire after some time, create new ones if needed
+- Always use OTP code "1111" for verification
+
+**Missing Data:**
+- If locations are missing, check if seeder ran successfully
+- Car ID, Trip ID, and Reservation ID must be saved from responses
+- Conversation ID is generated automatically after reservation acceptance
+
+**API Errors:**
+- Check that all required fields are provided in request bodies
+- Verify authorization token is set correctly
+- Ensure the API is running on http://localhost:5248
+
+**Cache Issues:**
+- If you get "Invalid amenity value ID" errors, restart the API
+- The amenities cache must be loaded after database seeding
+
+## API Endpoints Summary
+
+**Authentication:**
+- POST /api/auth/request-otp - Request verification code
+- POST /api/auth/verify-otp - Verify code and get JWT token
+
+**User Management:**
+- PUT /api/user/info - Set user information
+- GET /api/user/me - Get current user details
+
+**Car Management:**
+- POST /api/cars - Create car
+- GET /api/cars - Get user's cars
+
+**Trip Management:**
+- POST /api/trips - Create trip
+- GET /api/trips - Search available trips
+
+**Reservations:**
+- POST /api/trip-reservation - Create reservation
+- PUT /api/trip-reservation/{id}/status - Update reservation status
+- GET /api/trip-reservation - Get user's reservations
+
+**Messaging:**
+- GET /api/conversation - Get user's conversations
+- POST /api/message - Send message
+- GET /api/message/{conversationId} - Get conversation messages
+
+---
+Generated for CarPool API Testing - Use OTP code "1111" for all verifications

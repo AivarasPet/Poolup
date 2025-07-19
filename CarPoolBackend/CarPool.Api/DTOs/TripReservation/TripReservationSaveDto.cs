@@ -9,5 +9,6 @@ namespace CarPool.Api.DTOs.TripReservation
         public int TripId { get; set; }
         [Range(1, 4)]
         public int Seats { get; set; }
+        public string? Message { get; set; }
     }
 }

@@ -27,6 +27,6 @@ namespace Carpool.Domain.DomainObjects
         public int Seats { get; set; }
         public DateTime ReservationDate { get; set; }
         public ReservationStatus Status { get; set; }
-        public Guid MessageId { get; set; }
+        public long MessageId { get; set; }
     }
 }

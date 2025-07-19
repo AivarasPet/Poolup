@@ -49,6 +49,14 @@ namespace CarPool.Api.Mappers
                     CarpoolApiErrorCodes.InvalidReviewData,
                 SystemErrorCodes.TripNotFound =>
                     CarpoolApiErrorCodes.TripNotFound,
+                SystemErrorCodes.OneReservationPerTripOnly =>
+                    CarpoolApiErrorCodes.OneReservationPerTripOnly,
+                SystemErrorCodes.TripReservationUnauthorized =>
+                    CarpoolApiErrorCodes.TripReservationUnauthorized,
+                SystemErrorCodes.CannotUpdateTheSameStatusCode =>
+                    CarpoolApiErrorCodes.CannotUpdateTheSameStatusCode,
+                SystemErrorCodes.FailedToInsertAutoReviewAndRevoke =>
+                    CarpoolApiErrorCodes.FailedToInsertAutoReviewAndRevoke,
                 _ => CarpoolApiErrorCodes.UnknownError,
             };
 

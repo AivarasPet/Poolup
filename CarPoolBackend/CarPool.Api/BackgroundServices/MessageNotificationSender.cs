@@ -22,7 +22,7 @@ namespace CarPool.Api.BackgroundServices
         private ConsumerConfig _config = new ConsumerConfig
         {
             GroupId = GroupId,
-            AutoOffsetReset = AutoOffsetReset.Latest,
+            AutoOffsetReset = AutoOffsetReset.Earliest,
             EnableAutoCommit = true
         };
 

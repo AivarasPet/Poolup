@@ -27,5 +27,9 @@
         UserNotFound = 23,
         InvalidReviewData = 24,
         TripNotFound = 25,
+        OneReservationPerTripOnly = 26,
+        TripReservationUnauthorized = 27,
+        CannotUpdateTheSameStatusCode = 28,
+        FailedToInsertAutoReviewAndRevoke = 29,
     }
 }

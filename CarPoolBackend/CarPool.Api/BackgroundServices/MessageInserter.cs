@@ -30,7 +30,7 @@
         private ConsumerConfig _config = new ConsumerConfig
         {
             GroupId = GroupId,
-            AutoOffsetReset = AutoOffsetReset.Latest,
+            AutoOffsetReset = AutoOffsetReset.Earliest,
             EnableAutoCommit = false
         };
 
@@ -102,10 +102,18 @@
             {
                 if (messageQueue.Count > 0)
                 {
+                    _logger.LogInformation($"Starting to insert {messages.Count} messages into database");
+                    foreach (var msg in messages)
+                    {
+                        _logger.LogInformation($"Message: Id={msg.Id}, Content='{msg.Content}', SenderId={msg.SenderId}, ConversationId={msg.ConversationId}, MessageType={msg.MessageType}");
+                    }
+
                     await unitOfWork.BeginTransactionAsync();
                     await messageRepository.InsertMessagesAsync(messages);
                     await messageRepository.UpdateSenderLastReadStatusAsync(messages);
                     await unitOfWork.CommitTransactionAsync();
+                    
+                    _logger.LogInformation($"Successfully inserted {messages.Count} messages into database");
                 }
 
                 var externalEventProducer = scope.ServiceProvider.GetRequiredService<IExternalEventProducer<Message>>();
@@ -121,7 +129,8 @@
                 {
                     await unitOfWork.RollbackTransactionAsync();
                 }
-                _logger.LogError(ex, "Error inserting messages into repository.");
+                _logger.LogError(ex, "Error inserting messages into repository. Exception: {ExceptionType}, Message: {ExceptionMessage}, StackTrace: {StackTrace}, InnerException: {InnerException}", 
+                    ex.GetType().Name, ex.Message, ex.StackTrace, ex.InnerException?.ToString());
             }
             finally
             {

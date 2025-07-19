@@ -183,6 +183,10 @@ namespace CarPool
             builder.Services.Configure<TripArchivalOptions>(
                 builder.Configuration.GetSection(TripArchivalOptions.SectionName));
 
+            // Configure Kafka options
+            builder.Services.Configure<KafkaOptions>(
+                builder.Configuration.GetSection("Kafka"));
+
             // Register background services
             builder.Services.AddBackgroundServices(builder.Configuration);
 

@@ -27,77 +27,135 @@ namespace Carpool.Infrastructure.Repositories
             ConversationFilter conversationFilter
         )
         {
-            // Step 1: Get total count first, without latest message join
-            var totalCount = await _context
-                .ConversationParticipant.Where(cp => cp.UserId == conversationFilter.UserId)
-                .CountAsync();
+            try
+            {
+                // Step 1: Get user's conversation IDs first
+                var userConversationIds = await _context
+                    .ConversationParticipant
+                    .Where(cp => cp.UserId == conversationFilter.UserId)
+                    .Select(cp => cp.ConversationId)
+                    .ToListAsync();
 
-            // Step 2: Get latest messages separately
-            var latestMessagesQuery = _context
-                .Message.Where(m =>
-                    m.Timestamp
-                    == _context
-                        .Message.Where(m2 => m2.ConversationId == m.ConversationId)
-                        .Max(m2 => m2.Timestamp)
-                )
-                .Select(m => new { m.ConversationId, LastMessage = m });
-
-            // Step 3: Fetch paginated conversation data with latest messages and other participants
-            var conversationsQuery =
-                from cp in _context.ConversationParticipant
-                join otherCp in _context.ConversationParticipant
-                    on cp.ConversationId equals otherCp.ConversationId
-                join lm in latestMessagesQuery
-                    on cp.ConversationId equals lm.ConversationId
-                    into lmGroup
-                from lm in lmGroup.DefaultIfEmpty() // Use LEFT JOIN
-                where cp.UserId == conversationFilter.UserId && otherCp.UserId != conversationFilter.UserId
-                select new
+                if (!userConversationIds.Any())
                 {
-                    LastMessage =
-                        lm != null
-                            ? new MessageDto
-                            {
-                                Id = lm.LastMessage.Id,
-                                Content = lm.LastMessage.Content,
-                                SenderId = lm.LastMessage.SenderId,
-                                MessageType = lm.LastMessage.MessageType,
-                                Timestamp = lm.LastMessage.Timestamp,
-                            }
-                            : null,
-                    ConversationId = cp.ConversationId,
-                    IsSeen = lm != null && cp.LastReadMessageId >= lm.LastMessage.Id,
-                    OtherParticipantId = otherCp.UserId
+                    return new PagedListDto<ConversationListItemDto>
+                    {
+                        CurrentPage = conversationFilter.CurrentPage,
+                        PageSize = 0,
+                        TotalCount = 0,
+                        TotalPages = 0,
+                        Data = new List<ConversationListItemDto>()
+                    };
+                }
+
+                // Step 2: Get other participants for these conversations
+                var conversationParticipants = await _context
+                    .ConversationParticipant
+                    .Where(cp => userConversationIds.Contains(cp.ConversationId) && cp.UserId != conversationFilter.UserId)
+                    .Select(cp => new { cp.ConversationId, cp.UserId })
+                    .ToListAsync();
+
+                // Step 3: Get user's participant info for LastReadMessageId
+                var userParticipantInfo = await _context
+                    .ConversationParticipant
+                    .Where(cp => cp.UserId == conversationFilter.UserId && userConversationIds.Contains(cp.ConversationId))
+                    .ToDictionaryAsync(cp => cp.ConversationId, cp => cp.LastReadMessageId);
+
+                // Step 4: Get latest messages for each conversation
+                var latestMessages = new Dictionary<int, MessageDto>();
+                foreach (var conversationId in userConversationIds)
+                {
+                    var latestMessage = await _context.Message
+                        .Where(m => m.ConversationId == conversationId)
+                        .OrderByDescending(m => m.Timestamp)
+                        .FirstOrDefaultAsync();
+
+                    if (latestMessage != null)
+                    {
+                        latestMessages[conversationId] = new MessageDto
+                        {
+                            Id = latestMessage.Id,
+                            Content = latestMessage.Content ?? string.Empty,
+                            SenderId = latestMessage.SenderId,
+                            MessageType = latestMessage.MessageType,
+                            Timestamp = latestMessage.Timestamp
+                        };
+                    }
+                }
+
+                // Step 5: Build conversation list items
+                var conversationItems = new List<ConversationListItemDto>();
+                
+                foreach (var participant in conversationParticipants)
+                {
+                    var lastMessage = latestMessages.ContainsKey(participant.ConversationId) 
+                        ? latestMessages[participant.ConversationId] 
+                        : null;
+
+                    var lastReadMessageId = userParticipantInfo.ContainsKey(participant.ConversationId)
+                        ? userParticipantInfo[participant.ConversationId]
+                        : 0L;
+
+                    var isSeen = lastMessage != null && lastReadMessageId >= lastMessage.Id;
+
+                    conversationItems.Add(new ConversationListItemDto
+                    {
+                        ConversationId = participant.ConversationId,
+                        LastMessage = lastMessage,
+                        IsSeen = isSeen,
+                        UserPreview = null! // Will be populated below
+                    });
+                }
+
+                // Step 6: Get user previews
+                var otherUserIds = conversationParticipants.Select(cp => cp.UserId).Distinct().ToList();
+                var userPreviews = await _context
+                    .User
+                    .Include(u => u.Info)
+                    .Where(u => otherUserIds.Contains(u.Id))
+                    .Select(u => UserPreviewFactory.Create(u))
+                    .ToDictionaryAsync(up => up.Id);
+
+                // Step 7: Populate user previews
+                foreach (var item in conversationItems)
+                {
+                    var otherUserId = conversationParticipants.First(cp => cp.ConversationId == item.ConversationId).UserId;
+                    if (userPreviews.ContainsKey(otherUserId))
+                    {
+                        item.UserPreview = userPreviews[otherUserId];
+                    }
+                }
+
+                // Step 8: Apply pagination
+                var totalCount = conversationItems.Count;
+                var paginatedData = conversationItems
+                    .Skip((conversationFilter.CurrentPage - 1) * conversationFilter.PageSize)
+                    .Take(conversationFilter.PageSize)
+                    .ToList();
+
+                return new PagedListDto<ConversationListItemDto>
+                {
+                    CurrentPage = conversationFilter.CurrentPage,
+                    PageSize = paginatedData.Count,
+                    TotalCount = totalCount,
+                    TotalPages = (int)Math.Ceiling(totalCount / (double)conversationFilter.PageSize),
+                    Data = paginatedData
                 };
-
-            var tempData = await conversationsQuery
-                .Skip((conversationFilter.CurrentPage - 1) * conversationFilter.PageSize)
-                .Take(conversationFilter.PageSize)
-                .ToListAsync();
-
-            List<int> otherParticipantIds = tempData.Select(q => q.OtherParticipantId).ToList();
-            Dictionary<int, UserPreviewDto> previews = _context
-                .User.Include(q => q.Info)
-                .Where(q => otherParticipantIds.Contains(q.Id))
-                .Select(q => UserPreviewFactory.Create(q))
-                .ToDictionary(k => k.Id, v => v);
-
-            var data = tempData.Select(item => new ConversationListItemDto
+            }
+            catch (Exception ex)
             {
-                ConversationId = item.ConversationId,
-                LastMessage = item.LastMessage,
-                IsSeen = item.IsSeen,
-                UserPreview = previews.ContainsKey(item.OtherParticipantId) ? previews[item.OtherParticipantId] : null!
-            }).ToList();
-
-            return new PagedListDto<ConversationListItemDto>
-            {
-                CurrentPage = conversationFilter.CurrentPage,
-                PageSize = data.Count,
-                TotalCount = totalCount,
-                TotalPages = (int)Math.Ceiling(totalCount / (double)conversationFilter.PageSize),
-                Data = data,
-            };
+                _logger.LogError(ex, "Error getting conversations for user {UserId}", conversationFilter.UserId);
+                
+                // Return empty result on error
+                return new PagedListDto<ConversationListItemDto>
+                {
+                    CurrentPage = conversationFilter.CurrentPage,
+                    PageSize = 0,
+                    TotalCount = 0,
+                    TotalPages = 0,
+                    Data = new List<ConversationListItemDto>()
+                };
+            }
         }
 
         public async Task<int> GetOrCreateConversationAsync(int userId, int recipientId)

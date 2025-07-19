@@ -68,7 +68,7 @@ namespace Carpool.Infrastructure.Repositories
 
         public async Task<bool> InsertMessagesAsync(IEnumerable<Message> messages)
         {
-            await _context.Message.AddRangeAsync(messages.Select(q => new MessageEntity()
+            var messageEntities = messages.Select(q => new MessageEntity()
             {
                 Id = q.Id,
                 Content = q.Content,
@@ -76,8 +76,9 @@ namespace Carpool.Infrastructure.Repositories
                 SenderId = q.SenderId,
                 MessageType = q.MessageType,
                 Timestamp = q.Timestamp,
-            }));
+            });
 
+            _context.Message.AddRange(messageEntities);
             await _context.SaveChangesAsync();
 
             return true;
