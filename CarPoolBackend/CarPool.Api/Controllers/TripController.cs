@@ -121,8 +121,37 @@ namespace CarPool.Api.Controllers
                 return BadRequest(ErrorResponseFactory.Get(result.ErrorCode!.Value));
             }
 
-            tripSaveDto.Id = trip.Id;
-            return Ok(tripSaveDto);
+            // Return the saved trip with populated locations and amenities
+            var savedTrip = result.Result!;
+            var tripDto = new TripDto
+            {
+                Id = savedTrip.Id,
+                Description = savedTrip.Description,
+                CreationDate = savedTrip.CreationDate,
+                DriverId = savedTrip.DriverId,
+                DepartureDate = savedTrip.DepartureDate,
+                Price = savedTrip.Price,
+                CarId = savedTrip.CarId,
+                TotalSeats = savedTrip.TotalSeats,
+                TakenSeats = savedTrip.TakenSeats,
+                Status = savedTrip.Status,
+                Amenities = savedTrip.TripAmenities.Select(ta => new AmenityDto
+                {
+                    Id = ta.AmenityId,
+                    Name = ta.Name,
+                    Value = ta.Value,
+                    IsBoolean = ta.IsBoolean,
+                    ValueName = ta.ValueName,
+                    AmenityValueId = ta.AmenityValueId
+                }).ToList(),
+                Locations = savedTrip.TripLocations.OrderBy(tl => tl.Priority).Select(tl => new TripLocationDto
+                {
+                    Id = tl.Id,
+                    Name = tl.Name
+                }).ToList()
+            };
+
+            return Ok(tripDto);
         }
 
         [HttpGet]
