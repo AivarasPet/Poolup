@@ -1,6 +1,5 @@
 ﻿namespace CarPool.Api.BackgroundServices
 {
-    using Carpool.Application.Interfaces;
     using Carpool.Application.Interfaces.Repositories;
     using Carpool.Application.Interfaces.Services;
     using Carpool.Application.Objects;
@@ -94,7 +93,6 @@
 
             using var scope = _serviceScopeFactory.CreateScope();
             var messageRepository = scope.ServiceProvider.GetRequiredService<IMessageRepository>();
-            var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
             var messages = DeserializeMessages(messageQueue);
 
@@ -102,35 +100,19 @@
             {
                 if (messageQueue.Count > 0)
                 {
-                    _logger.LogInformation($"Starting to insert {messages.Count} messages into database");
-                    foreach (var msg in messages)
-                    {
-                        _logger.LogInformation($"Message: Id={msg.Id}, Content='{msg.Content}', SenderId={msg.SenderId}, ConversationId={msg.ConversationId}, MessageType={msg.MessageType}");
-                    }
-
-                    await unitOfWork.BeginTransactionAsync();
                     await messageRepository.InsertMessagesAsync(messages);
-                    await messageRepository.UpdateSenderLastReadStatusAsync(messages);
-                    await unitOfWork.CommitTransactionAsync();
-                    
-                    _logger.LogInformation($"Successfully inserted {messages.Count} messages into database");
                 }
 
                 var externalEventProducer = scope.ServiceProvider.GetRequiredService<IExternalEventProducer<Message>>();
 
-                foreach(var message in messages)
+                foreach (var message in messages)
                     await externalEventProducer.ProduceEventAsync(ExternalEvent.MessageNotification, message);
 
                 consumer.Commit(messageQueue[^1]); // Commit only the last offset in the batch
             }
             catch (Exception ex)
             {
-                if (messageQueue.Count > 0)
-                {
-                    await unitOfWork.RollbackTransactionAsync();
-                }
-                _logger.LogError(ex, "Error inserting messages into repository. Exception: {ExceptionType}, Message: {ExceptionMessage}, StackTrace: {StackTrace}, InnerException: {InnerException}", 
-                    ex.GetType().Name, ex.Message, ex.StackTrace, ex.InnerException?.ToString());
+                _logger.LogError(ex, "Error inserting messages into repository.");
             }
             finally
             {

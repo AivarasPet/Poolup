@@ -73,7 +73,7 @@ namespace Infrastructure.Repositories
 
         public async Task<IEnumerable<TripReservation>> SearchAsync(TripReservationFilter predicate)
         {
-            var query = _dbContext.ActiveTripReservation.AsQueryable();
+            var query = _dbContext.ActiveTripReservation.AsNoTracking().AsQueryable();
 
             if (predicate.TripId != null)
             {

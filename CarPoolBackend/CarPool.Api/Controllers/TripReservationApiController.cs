@@ -36,7 +36,7 @@ namespace CarPool.Api.Controllers
                 UserId = _userTokenService.UserId
             };
 
-            var result = await _tripReservationService.AddTripReservationWithMessage(tripReservation, request.Message ?? "");
+            var result = await _tripReservationService.AddTripReservationWithMessage(tripReservation, "");
 
             if (result.ErrorCode != null)
             {

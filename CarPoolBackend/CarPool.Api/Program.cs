@@ -134,8 +134,10 @@ namespace CarPool
 
             // Configure the DbContext
             builder.Services.AddDbContext<CarPoolDbContext>(options =>
-                options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"))
-            );
+            {
+                options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"));
+                options.UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking);
+            });
 
             builder.Services.AddHealthChecks();
 

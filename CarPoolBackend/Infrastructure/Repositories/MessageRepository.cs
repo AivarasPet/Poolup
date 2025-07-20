@@ -54,7 +54,7 @@ namespace Carpool.Infrastructure.Repositories
             }
 
 
-            PagedListDto<MessageDto> toReturn =  new()
+            PagedListDto<MessageDto> toReturn = new()
             {
                 CurrentPage = messageFilter.CurrentPage,
                 PageSize = data.Count,
@@ -76,9 +76,43 @@ namespace Carpool.Infrastructure.Repositories
                 SenderId = q.SenderId,
                 MessageType = q.MessageType,
                 Timestamp = q.Timestamp,
-            });
+            }).ToList();
 
             _context.Message.AddRange(messageEntities);
+
+            var senderUpdates = messages
+              .GroupBy(m => new { m.SenderId, m.ConversationId })
+              .ToDictionary(
+                  g => (g.Key.SenderId, g.Key.ConversationId),
+                  g => g.Max(m => m.Id)
+              );
+
+            if (senderUpdates.Any())
+            {
+                var senderIds = senderUpdates.Keys.Select(k => k.SenderId).Distinct().ToList();
+                var conversationIds = senderUpdates.Keys.Select(k => k.ConversationId).Distinct().ToList();
+
+                var participants = await _context.ConversationParticipant
+                    .Where(cp => senderIds.Contains(cp.UserId) && conversationIds.Contains(cp.ConversationId))
+                    .ToListAsync();
+
+                foreach (var participant in participants)
+                {
+                    var key = (participant.UserId, participant.ConversationId);
+                    if (senderUpdates.TryGetValue(key, out var maxMessageId))
+                    {
+                        // Always update or force EF to recognize the change
+                        if (participant.LastReadMessageId != maxMessageId)
+                        {
+                            participant.LastReadMessageId = maxMessageId;
+                            _context.Entry(participant).Property(p => p.LastReadMessageId).IsModified = true;
+                        }
+                    }
+                }
+            }
+
+
+            // Save both messages and conversation participant updates in one transaction
             await _context.SaveChangesAsync();
 
             return true;
@@ -86,22 +120,37 @@ namespace Carpool.Infrastructure.Repositories
 
         public async Task UpdateSenderLastReadStatusAsync(IEnumerable<Message> messages)
         {
-            // Group messages by sender and conversation, taking the max message ID for each group
             var senderUpdates = messages
                 .GroupBy(m => new { m.SenderId, m.ConversationId })
-                .Select(g => new { 
-                    SenderId = g.Key.SenderId, 
-                    ConversationId = g.Key.ConversationId,
-                    MaxMessageId = g.Max(m => m.Id)
-                });
+                .ToDictionary(
+                    g => (g.Key.SenderId, g.Key.ConversationId),
+                    g => g.Max(m => m.Id)
+                );
 
-            foreach (var update in senderUpdates)
+            if (!senderUpdates.Any())
+                return;
+
+            // Get the distinct sender/conversation pairs
+            var senderIds = senderUpdates.Keys.Select(k => k.SenderId).Distinct().ToList();
+            var conversationIds = senderUpdates.Keys.Select(k => k.ConversationId).Distinct().ToList();
+
+            // Query participants where both SenderId and ConversationId are in the required sets
+            var participants = await _context.ConversationParticipant
+                .Where(cp => senderIds.Contains(cp.UserId) && conversationIds.Contains(cp.ConversationId))
+                .ToListAsync();
+
+            // Update in-memory tracked entities
+            foreach (var participant in participants)
             {
-                await _context.ConversationParticipant
-                    .Where(cp => cp.ConversationId == update.ConversationId && cp.UserId == update.SenderId)
-                    .ExecuteUpdateAsync(setters => setters
-                        .SetProperty(cp => cp.LastReadMessageId, update.MaxMessageId));
+                var key = (participant.UserId, participant.ConversationId);
+                if (senderUpdates.TryGetValue(key, out var maxMessageId))
+                {
+                    participant.LastReadMessageId = maxMessageId;
+                }
             }
+
+            // Save conversation participant updates
+            await _context.SaveChangesAsync();
         }
     }
 }
