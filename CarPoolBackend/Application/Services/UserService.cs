@@ -1,6 +1,7 @@
 ﻿using Carpool.Application.Interfaces;
 using Carpool.Application.Interfaces.Repositories;
 using Carpool.Domain.DomainObjects;
+using Carpool.Domain.Dto;
 using Carpool.Domain.Filters;
 
 namespace Carpool.Application.Services
@@ -31,5 +32,8 @@ namespace Carpool.Application.Services
 
         public async Task<bool> UpdateDeviceTokenAsync(int userId, string deviceToken, string deviceType)
             => await _userRepository.UpdateDeviceTokenAsync(userId, deviceToken, deviceType);
+
+        public async Task<UserPreviewDto?> GetUserPreviewAsync(int userId)
+            => await _userRepository.GetUserPreviewAsync(userId);
     }
 }

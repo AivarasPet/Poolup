@@ -152,5 +152,23 @@ namespace Carpool.Infrastructure.Repositories
             // Save conversation participant updates
             await _context.SaveChangesAsync();
         }
+
+        public async Task<Message?> GetByIdAsync(long messageId)
+        {
+            var messageEntity = await _context.Message
+                .FirstOrDefaultAsync(m => m.Id == messageId);
+
+            if (messageEntity == null)
+                return null;
+
+            return new Message(messageEntity.Id)
+            {
+                Content = messageEntity.Content,
+                ConversationId = messageEntity.ConversationId,
+                SenderId = messageEntity.SenderId,
+                MessageType = messageEntity.MessageType,
+                Timestamp = messageEntity.Timestamp
+            };
+        }
     }
 }

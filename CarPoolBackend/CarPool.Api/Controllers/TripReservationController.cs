@@ -51,6 +51,7 @@ namespace CarPool.Api.Controllers
                 return BadRequest(ErrorResponseFactory.Get(result.ErrorCode.Value));
             }
 
+            // TODO: return properly
             if (result.Result!.Status != ReservationStatus.Pending)
             {
                 return StatusCode(500, "Reservation status should be Pending after creation");
@@ -64,25 +65,6 @@ namespace CarPool.Api.Controllers
             };
 
             return Ok(tripReservationDto);
-        }
-
-        [HttpGet]
-        public async Task<ActionResult<List<TripListItemDto>>> List(
-            [FromQuery] TripSearchDto tripSearchDto
-        )
-        {
-            IEnumerable<TripReservation> fetchedItems = await _tripReservationService.SearchAsync(
-                new TripReservationFilter() { TripId = tripSearchDto.TripId }
-            );
-
-            List<TripReservationListItemDto> list = fetchedItems
-                .Select(q => new TripReservationListItemDto()
-                {
-                    Id = q.Id,
-                })
-                .ToList();
-
-            return Ok(list);
         }
 
         [HttpPost("{id}/revoke")]

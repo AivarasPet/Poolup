@@ -1,4 +1,5 @@
 ﻿using Carpool.Domain.DomainObjects;
+using Carpool.Domain.Dto;
 using Carpool.Domain.Filters;
 
 namespace Carpool.Application.Interfaces
@@ -10,5 +11,6 @@ namespace Carpool.Application.Interfaces
         Task<User> GetByIdAsync(int id);
         Task<UserInfo> SaveInfoAsync(UserInfo userInfo);
         Task<bool> UpdateDeviceTokenAsync(int userId, string deviceToken, string deviceType);
+        Task<UserPreviewDto?> GetUserPreviewAsync(int userId);
     }
 }

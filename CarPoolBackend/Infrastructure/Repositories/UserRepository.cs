@@ -1,5 +1,6 @@
 ﻿using Carpool.Application.Interfaces.Repositories;
 using Carpool.Domain.DomainObjects;
+using Carpool.Domain.Dto;
 using Carpool.Domain.Filters;
 using Infrastructure.BaseDbContexts;
 using Infrastructure.Entities;
@@ -155,6 +156,32 @@ namespace Infrastructure.Repositories
                             : null,
                 })
                 .ToListAsync();
+        }
+
+        public async Task<UserPreviewDto?> GetUserPreviewAsync(int userId)
+        {
+            var userEntity = await _dbContext.User
+                .Include(u => u.Info)
+                .FirstOrDefaultAsync(u => u.Id == userId);
+
+            if (userEntity == null || userEntity.Info == null)
+                return null;
+
+            return new UserPreviewDto(
+                userEntity.Id,
+                new UserInfoDto
+                {
+                    FirstName = userEntity.Info.FirstName,
+                    LastName = userEntity.Info.LastName,
+                    ProfileUrl = userEntity.Info.ProfileUrl,
+                    BirthDate = userEntity.Info.BirthDate
+                },
+                new UserRatingDto
+                {
+                    Average = userEntity.Rating,
+                    Count = userEntity.RatingCount
+                }
+            );
         }
     }
 }

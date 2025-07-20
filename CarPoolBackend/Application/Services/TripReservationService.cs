@@ -106,11 +106,13 @@ namespace Carpool.Application.Services
             await _unitOfWork.BeginTransactionAsync();
             try
             {
+                long messageId = _bigIntIdGenerator.CreateId();
+                domainObject.MessageId = messageId;
                 domainObject = await _activeTripReservationRepository.SaveAsync(domainObject);
 
                 int conversationId = await _conversationRepository.GetOrCreateConversationForTripReservationAsync(_userTokenService.UserId, domainObject.TripId);
 
-                Message message = new(_bigIntIdGenerator.CreateId())
+                Message message = new(messageId)
                 {
                     ConversationId = conversationId,
                     Content = "",
@@ -133,104 +135,6 @@ namespace Carpool.Application.Services
             return ServiceResult<TripReservation>.Success(domainObject);
         }
 
-        public async Task<ServiceResult<TripReservation>> AddTripReservationWithMessage(TripReservation domainObject, string message)
-        {
-            List<TripReservation> reservations = (
-                await _activeTripReservationRepository.SearchAsync(
-                    new TripReservationFilter()
-                    {
-                        TripId = domainObject.TripId,
-                        UserId = domainObject.UserId,
-                    }
-                )
-            ).ToList();
-
-            if (reservations.Count > 0 && domainObject.Id != reservations[0].TripId)
-            {
-                return new ServiceResult<TripReservation>
-                {
-                    ErrorCode = SystemErrorCodes.OneReservationPerTripOnly
-                };
-            }
-
-            if (!domainObject.IsNew && domainObject.Id > 0)
-            {
-                TripReservation? tripReservation = await _activeTripReservationRepository.GetByIdAsync(
-                    domainObject.Id
-                );
-                if (tripReservation == null)
-                {
-                    return new ServiceResult<TripReservation>
-                    {
-                        ErrorCode = SystemErrorCodes.TripReservationUnauthorized
-                    };
-                }
-                if (tripReservation.UserId != _userTokenService.UserId)
-                {
-                    return new ServiceResult<TripReservation>
-                    {
-                        ErrorCode = SystemErrorCodes.TripReservationUnauthorized
-                    };
-                }
-            }
-            else
-            {
-                domainObject.UserId = _userTokenService.UserId;
-                domainObject.Status = ReservationStatus.Pending;
-            }
-
-            Trip? trip = await _activeTripRepository.GetByIdAsync(domainObject.TripId);
-            if (trip == null)
-            {
-                return new ServiceResult<TripReservation>
-                {
-                    ErrorCode = SystemErrorCodes.TripNotFound
-                };
-            }
-            domainObject.TripId = trip.Id;
-
-            await _unitOfWork.BeginTransactionAsync();
-            try
-            {
-                int conversationId = await _conversationRepository.GetOrCreateConversationForTripReservationAsync(_userTokenService.UserId, domainObject.TripId);
-
-                // Create message with proper content and assign ID to reservation
-                long messageId = _bigIntIdGenerator.CreateId();
-                domainObject.MessageId = messageId;
-
-                Message reservationMessage = new(messageId)
-                {
-                    ConversationId = conversationId,
-                    Content = message, // Use the actual message content
-                    MessageType = MessageType.TripReservation,
-                    SenderId = _userTokenService.UserId,
-                    Timestamp = DateTime.UtcNow,
-                };
-
-                // Save the reservation with the message ID
-                domainObject = await _activeTripReservationRepository.SaveAsync(domainObject);
-
-                // Produce the message to Kafka for insertion
-                await _externalEventProducer.ProduceEventAsync(ExternalEvent.UserMessage, reservationMessage);
-
-                await _unitOfWork.CommitTransactionAsync();
-            }
-            catch (Exception ex)
-            {
-                await _unitOfWork.RollbackTransactionAsync();
-                _logger.LogError(ex, "Failed to save trip reservation with message");
-                return ServiceResult<TripReservation>.Error(SystemErrorCodes.FailedToAddTripReservation);
-            }
-
-            return ServiceResult<TripReservation>.Success(domainObject);
-        }
-
-        public async Task<IEnumerable<TripReservation>> SearchAsync(
-            TripReservationFilter predicate
-        )
-        {
-            return await _activeTripReservationRepository.SearchAsync(predicate);
-        }
 
         public async Task<ServiceResult<TripReservation>> UpdateStatus(TripReservationStatueUpdate tripStatusUpdate, int userId)
         {
@@ -317,8 +221,6 @@ namespace Carpool.Application.Services
             return ServiceResult<TripReservation>.Success(tripReservation);
         }
 
-        public async Task<TripReservationViewDto?> GetViewByIdAsync(int id)
-            => await _activeTripReservationRepository.GetViewByIdAsync(id);
 
         public async Task<TripReservation?> GetMostRecentValidReservationForConversationAsync(int conversationId, int userId)
             => await _activeTripReservationRepository.GetMostRecentValidReservationForConversationAsync(conversationId, userId);

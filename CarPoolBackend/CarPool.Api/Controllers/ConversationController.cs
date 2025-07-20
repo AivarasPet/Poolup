@@ -87,14 +87,29 @@ namespace CarPool.Api.Controllers
                 return Ok(null);
             }
 
+            // Get the message content if MessageId is set
+            string? messageContent = null;
+            if (reservation.MessageId > 0)
+            {
+                var messageRepository = HttpContext.RequestServices.GetRequiredService<Carpool.Application.Interfaces.Repositories.IMessageRepository>();
+                var message = await messageRepository.GetByIdAsync(reservation.MessageId);
+                messageContent = message?.Content;
+            }
+
             return Ok(new MostRecentValidReservationDto
             {
-                DepartureDate = tripView.Preview.DepartureDate,
-                Price = tripView.Preview.Price,
-                Locations = tripView.Preview.Locations,
-                TripId = tripView.Preview.Id,
+                Id = reservation.Id,
+                Trip = new TripInfoDto
+                {
+                    Id = tripView.Preview.Id,
+                    Price = tripView.Preview.Price,
+                    Locations = tripView.Preview.Locations,
+                    DepartureTime = tripView.Preview.DepartureDate
+                },
                 Seats = reservation.Seats,
-                Status = reservation.Status
+                Message = messageContent,
+                Status = reservation.Status,
+                CreatedAt = reservation.ReservationDate
             });
         }
 

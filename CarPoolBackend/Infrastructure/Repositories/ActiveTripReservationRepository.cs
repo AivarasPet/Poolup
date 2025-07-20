@@ -130,7 +130,6 @@ namespace Infrastructure.Repositories
 
         public async Task<TripReservation?> GetMostRecentValidReservationForConversationAsync(int conversationId, int userId)
         {
-            var twoHoursAgo = DateTime.UtcNow.AddHours(-2);
             
             // Get conversation participants once
             var conversationUserIds = await _dbContext.ConversationParticipant
@@ -142,7 +141,6 @@ namespace Infrastructure.Repositories
             var reservation = await _dbContext.ActiveTripReservation
                 .Include(r => r.Trip) // Only include trip for departure date check
                 .Where(r => r.Status != ReservationStatus.Declined && r.Status != ReservationStatus.Revoked)
-                .Where(r => r.Trip.DepartureDate > twoHoursAgo)
                 .Where(r => conversationUserIds.Contains(r.UserId) || conversationUserIds.Contains(r.Trip.DriverId))
                 .Where(r => r.UserId == userId || r.Trip.DriverId == userId)
                 .OrderByDescending(r => r.ReservationDate)
