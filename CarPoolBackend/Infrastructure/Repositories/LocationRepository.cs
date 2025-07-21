@@ -15,9 +15,11 @@ namespace Carpool.Infrastructure.Repositories
             {
                 Id = q.Id,
                 Name = q.Name,
-                FriendlyName = q.FriendlyName,
-                Latitude = q.Latitude,
-                Longitude = q.Longitude
+                Coordinates = new CoordinatesDto
+                {
+                    Latitude = q.Latitude,
+                    Longitude = q.Longitude
+                }
             }).ToListAsync();
         }
     }

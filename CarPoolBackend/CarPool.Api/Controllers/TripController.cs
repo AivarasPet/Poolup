@@ -34,22 +34,30 @@ namespace CarPool.Api.Controllers
         {
             if (!ModelState.IsValid)
             {
-                return BadRequest(ModelState);
+                return BadRequest(ErrorResponseFactory.Get(
+                    Enum.CarpoolApiErrorCodes.InvalidModel, 
+                    ModelState?.ToString() ?? "Invalid request data"));
             }
 
             if (tripSaveDto.Locations == null || !tripSaveDto.Locations.Any())
             {
-                return BadRequest("At least two locations must be provided.");
+                return BadRequest(ErrorResponseFactory.Get(
+                    Enum.CarpoolApiErrorCodes.InvalidTripLocations, 
+                    "At least two locations must be provided"));
             }
 
             if (tripSaveDto.Locations.Count < 2)
             {
-                return BadRequest("At least two locations (origin and destination) must be provided.");
+                return BadRequest(ErrorResponseFactory.Get(
+                    Enum.CarpoolApiErrorCodes.InvalidTripLocations, 
+                    "At least two locations (origin and destination) must be provided"));
             }
 
             if (tripSaveDto.AmenityValueIds == null || !tripSaveDto.AmenityValueIds.Any())
             {
-                return BadRequest("At least one amenity value must be provided.");
+                return BadRequest(ErrorResponseFactory.Get(
+                    Enum.CarpoolApiErrorCodes.InvalidModel, 
+                    "At least one amenity value must be provided"));
             }
 
             List<TripLocation> tripLocations = tripSaveDto.Locations
@@ -71,7 +79,9 @@ namespace CarPool.Api.Controllers
                 
                 if (amenityValue == null)
                 {
-                    return BadRequest($"Invalid amenity value ID: {valueId}");
+                    return BadRequest(ErrorResponseFactory.Get(
+                        Enum.CarpoolApiErrorCodes.InvalidModel, 
+                        $"Invalid amenity value ID: {valueId}"));
                 }
                 
                 tripAmenities.Add(new TripAmenity()
@@ -94,7 +104,9 @@ namespace CarPool.Api.Controllers
                 
             if (duplicateAmenities.Any())
             {
-                return BadRequest($"Cannot select multiple values for the same amenity. Duplicate amenity IDs: {string.Join(", ", duplicateAmenities)}");
+                return BadRequest(ErrorResponseFactory.Get(
+                    Enum.CarpoolApiErrorCodes.AmenitiesMustBeDistinct, 
+                    $"Cannot select multiple values for the same amenity. Duplicate amenity IDs: {string.Join(", ", duplicateAmenities)}"));
             }
 
             Trip trip =
@@ -121,21 +133,30 @@ namespace CarPool.Api.Controllers
                 return BadRequest(ErrorResponseFactory.Get(result.ErrorCode!.Value));
             }
 
-            // Return the saved trip with populated locations and amenities
-            var savedTrip = result.Result!;
+            // Get the fully populated trip data with locations and amenities
+            var savedTripId = result.Result!.Id;
+            var fullTripData = await _tripService.GetByIdAsync(savedTripId);
+            
+            if (fullTripData == null)
+            {
+                return BadRequest(ErrorResponseFactory.Get(
+                    Enum.CarpoolApiErrorCodes.TripNotFound, 
+                    "Failed to retrieve saved trip data"));
+            }
+
             var tripDto = new TripDto
             {
-                Id = savedTrip.Id,
-                Description = savedTrip.Description,
-                CreationDate = savedTrip.CreationDate,
-                DriverId = savedTrip.DriverId,
-                DepartureDate = savedTrip.DepartureDate,
-                Price = savedTrip.Price,
-                CarId = savedTrip.CarId,
-                TotalSeats = savedTrip.TotalSeats,
-                TakenSeats = savedTrip.TakenSeats,
-                Status = savedTrip.Status,
-                Amenities = savedTrip.TripAmenities.Select(ta => new AmenityDto
+                Id = fullTripData.Id,
+                Description = fullTripData.Description,
+                CreationDate = fullTripData.CreationDate,
+                DriverId = fullTripData.DriverId,
+                DepartureDate = fullTripData.DepartureDate,
+                Price = fullTripData.Price,
+                CarId = fullTripData.CarId,
+                TotalSeats = fullTripData.TotalSeats,
+                TakenSeats = fullTripData.TakenSeats,
+                Status = fullTripData.Status,
+                Amenities = fullTripData.TripAmenities.Select(ta => new AmenityDto
                 {
                     Id = ta.AmenityId,
                     Name = ta.Name,
@@ -144,10 +165,11 @@ namespace CarPool.Api.Controllers
                     ValueName = ta.ValueName,
                     AmenityValueId = ta.AmenityValueId
                 }).ToList(),
-                Locations = savedTrip.TripLocations.OrderBy(tl => tl.Priority).Select(tl => new TripLocationDto
+                Locations = fullTripData.TripLocations.OrderBy(tl => tl.Priority).Select(tl => new TripLocationDto
                 {
                     Id = tl.Id,
-                    Name = tl.Name
+                    Name = tl.Name,
+                    Coordinates = tl.Coordinates ?? new CoordinatesDto { Latitude = 0.0, Longitude = 0.0 }
                 }).ToList()
             };
 

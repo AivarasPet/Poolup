@@ -14,6 +14,11 @@ namespace Carpool.Infrastructure.Factories
                 Id = q.LocationId,
                 Name = q.Location.Name,
                 Priority = q.Priority,
+                Coordinates = new CoordinatesDto
+                {
+                    Latitude = q.Location.Latitude,
+                    Longitude = q.Location.Longitude
+                }
             }).ToList();
 
             List<TripAmenity> tripAmenities = entity.TripAmenities.Select(q => new TripAmenity()
@@ -49,6 +54,11 @@ namespace Carpool.Infrastructure.Factories
                 {
                     Id = q.LocationId,
                     Name = q.Location.Name,
+                    Coordinates = new CoordinatesDto
+                    {
+                        Latitude = q.Location.Latitude,
+                        Longitude = q.Location.Longitude
+                    }
                 }).ToList();
 
             List<AmenityDto> tripAmenities = entity.TripAmenities.Select(q => new AmenityDto()

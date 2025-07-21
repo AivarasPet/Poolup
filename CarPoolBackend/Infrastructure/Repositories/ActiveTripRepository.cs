@@ -83,23 +83,24 @@ namespace Infrastructure.Repositories
                     TotalSeats = domainObject.TotalSeats,
                 };
 
+                // Add trip and related entities in a single transaction
                 _dbContext.ActiveTrip.Add(entity);
-                await _dbContext.SaveChangesAsync();
 
-                // Add related entities
+                // Add amenities with navigation property
                 var newAmenities = domainObject.TripAmenities
                     .Select(a => new ActiveTripAmenityEntity
                     {
-                        TripId = entity.Id,
+                        Trip = entity, // Use navigation property instead of TripId
                         AmenityValueId = a.AmenityValueId,
                     })
                     .ToList();
                 _dbContext.ActiveTripAmenity.AddRange(newAmenities);
 
+                // Add locations with navigation property  
                 var newLocations = domainObject.TripLocations
                     .Select(a => new ActiveTripLocationEntity
                     {
-                        TripId = entity.Id, 
+                        Trip = entity, // Use navigation property instead of TripId
                         LocationId = a.Id,
                         Priority = a.Priority,
                     })
@@ -250,6 +251,11 @@ namespace Infrastructure.Repositories
                         {
                             Id = tl.LocationId,
                             Name = tl.Location.Name,
+                            Coordinates = new CoordinatesDto
+                            {
+                                Latitude = tl.Location.Latitude,
+                                Longitude = tl.Location.Longitude
+                            }
                         }).ToList(),
                     IsDriver = true,
                     ReservationId = null,
@@ -295,6 +301,11 @@ namespace Infrastructure.Repositories
                         {
                             Id = tl.LocationId,
                             Name = tl.Location.Name,
+                            Coordinates = new CoordinatesDto
+                            {
+                                Latitude = tl.Location.Latitude,
+                                Longitude = tl.Location.Longitude
+                            }
                         }).ToList(),
                     IsDriver = false,
                     ReservationId = r.Id,

@@ -51,6 +51,11 @@ namespace Infrastructure.Repositories
                         {
                             Id = tl.LocationId,
                             Name = tl.Location.Name,
+                            Coordinates = new CoordinatesDto
+                            {
+                                Latitude = tl.Location.Latitude,
+                                Longitude = tl.Location.Longitude
+                            }
                         }).ToList(),
                     IsDriver = true,
                     ReservationId = null,
@@ -94,6 +99,11 @@ namespace Infrastructure.Repositories
                         {
                             Id = tl.LocationId,
                             Name = tl.Location.Name,
+                            Coordinates = new CoordinatesDto
+                            {
+                                Latitude = tl.Location.Latitude,
+                                Longitude = tl.Location.Longitude
+                            }
                         }).ToList(),
                     IsDriver = false,
                     ReservationId = r.Id,
