@@ -7,6 +7,7 @@ namespace Carpool.Domain.DomainObjects
         public required string FirstName { get; set; }
         public required string LastName { get; set; }
         public string? ProfileUrl { get; set; }
+        public string? PhotoUrl { get; set; }
         public required DateTime BirthDate 
         {
             get { return _birthDate; }

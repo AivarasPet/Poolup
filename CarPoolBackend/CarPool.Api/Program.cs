@@ -9,6 +9,7 @@ using Carpool.Infrastructure.Services;
 using CarPool.Api.Extensions;
 using CarPool.Api.Middleware;
 using CarPool.Api.Options;
+using CarPool.Api.Seed;
 using CarPool.Api.SignalR;
 using IdGen.DependencyInjection;
 using Infrastructure.BaseDbContexts;
@@ -211,6 +212,9 @@ namespace CarPool
             // Enabling HTTPS Redirection
             app.UseHttpsRedirection();
 
+            // Enable static files for photo serving
+            app.UseStaticFiles();
+
             // Routing and Authentication Middleware
             app.UseRouting();
             app.UseAuthentication();
@@ -233,11 +237,15 @@ namespace CarPool
             // Health Checks
             app.UseHealthChecks("/health");
 
-            // Apply migrations on startup
+            // Apply migrations and seed data on startup
             using (var scope = app.Services.CreateScope())
             {
                 var dbContext = scope.ServiceProvider.GetRequiredService<CarPoolDbContext>();
                 dbContext.Database.Migrate();
+
+                // Seed initial data
+                var seeder = new DatabaseSeeder(dbContext);
+                await seeder.SeedDataAsync();
 
                 var webCache = scope.ServiceProvider.GetRequiredService<IWebCache>();
                 await webCache.Reset();

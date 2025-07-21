@@ -24,7 +24,6 @@ namespace CarPool.Api.Extensions
             services.AddScoped<IUnitOfWork, UnitOfWork>();
             services.AddScoped<ILocationRepository, LocationRepository>();
             services.AddScoped<IUserRepository, UserRepository>();
-            services.AddScoped<IUserPhotoRepository, UserPhotoRepository>();
             services.AddScoped<IUserReviewRepository, UserReviewRepository>();
             services.AddScoped<ICarRepository, CarRepository>();
             services.AddScoped<IMessageRepository, MessageRepository>();
@@ -47,7 +46,7 @@ namespace CarPool.Api.Extensions
         {
             services.AddScoped<ILocationService, LocationService>();
             services.AddScoped<IUserService, UserService>();
-            services.AddScoped<IUserPhotoService, UserPhotoService>();
+            services.AddScoped<IPhotoStorageService, FilePhotoStorageService>();
             services.AddScoped<IUserReviewService, UserReviewService>();
             services.AddScoped<IUserTokenService, UserTokenService>();
             services.AddScoped<ITripService, TripService>();

@@ -31,5 +31,6 @@
         TripReservationUnauthorized = 27,
         CannotUpdateTheSameStatusCode = 28,
         FailedToInsertAutoReviewAndRevoke = 29,
+        PhotoUploadFailed = 30,
     }
 }

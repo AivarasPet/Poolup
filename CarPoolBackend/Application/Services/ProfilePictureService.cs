@@ -9,16 +9,19 @@ namespace Carpool.Application.Services
 {
     public class ProfilePictureService : IProfilePictureService
     {
-        private readonly IUserPhotoService _userPhotoService;
+        private readonly IPhotoStorageService _photoStorageService;
+        private readonly IUserService _userService;
         private readonly HttpClient _httpClient;
         private readonly ILogger<ProfilePictureService> _logger;
 
         public ProfilePictureService(
-            IUserPhotoService userPhotoService,
+            IPhotoStorageService photoStorageService,
+            IUserService userService,
             HttpClient httpClient,
             ILogger<ProfilePictureService> logger)
         {
-            _userPhotoService = userPhotoService;
+            _photoStorageService = photoStorageService;
+            _userService = userService;
             _httpClient = httpClient;
             _logger = logger;
         }
@@ -32,9 +35,9 @@ namespace Carpool.Application.Services
 
             try
             {
-                var existingPhotos = await _userPhotoService.GetUserPhotos(new List<int> { userId });
+                var photoExists = await _photoStorageService.PhotoExistsAsync(userId);
                 
-                if (!ShouldUpdateProfilePicture(existingPhotos))
+                if (!ShouldUpdateProfilePicture(photoExists))
                 {
                     _logger.LogDebug("Skipping profile picture download for user {UserId} - recently updated", userId);
                     return ServiceResult<bool>.Success(false);
@@ -62,13 +65,11 @@ namespace Carpool.Application.Services
             }
         }
 
-        private bool ShouldUpdateProfilePicture(List<UserPhoto> existingPhotos)
+        private bool ShouldUpdateProfilePicture(bool photoExists)
         {
-            if (!existingPhotos.Any())
-                return true;
-
-            var lastPhotoDate = existingPhotos.Max(p => p.UploadDate);
-            return DateTime.UtcNow - lastPhotoDate > TimeSpan.FromDays(7);
+            // For now, always update if we don't have a photo
+            // In the future, we could track last update time in UserInfo entity
+            return !photoExists;
         }
 
         private async Task<ServiceResult<byte[]>> DownloadProfilePictureAsync(string pictureUrl)
@@ -96,21 +97,19 @@ namespace Carpool.Application.Services
         {
             try
             {
-                var userPhoto = new UserPhoto
-                {
-                    UserId = userId,
-                    Photo = imageData,
-                    UploadDate = DateTime.UtcNow
-                };
+                var photoUrl = await _photoStorageService.SavePhotoAsync(userId, imageData);
                 
-                var uploadResult = await _userPhotoService.UploadPhoto(userPhoto);
-                if (uploadResult.IsSuccess)
+                // Update user info with photo URL
+                var user = await _userService.GetByIdAsync(userId);
+                if (user?.Info != null)
                 {
+                    user.Info.PhotoUrl = photoUrl;
+                    await _userService.SaveInfoAsync(user.Info);
                     return ServiceResult<bool>.Success(true);
                 }
                 else
                 {
-                    _logger.LogWarning("Failed to save profile picture for user: {UserId}", userId);
+                    _logger.LogWarning("Failed to get user info for user: {UserId}", userId);
                     return ServiceResult<bool>.Error(SystemErrorCodes.ProfilePictureUploadFailed);
                 }
             }

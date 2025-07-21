@@ -1,10 +1,10 @@
-﻿using Carpool.Infrastructure.Entities;
+using Carpool.Infrastructure.Entities;
 using Infrastructure.BaseDbContexts;
 using Microsoft.EntityFrameworkCore;
 using Carpool.Domain.Enum;
 using System.Text.Json;
 
-namespace Updater.Seed
+namespace CarPool.Api.Seed
 {
     public class CityDto
     {
@@ -14,95 +14,94 @@ namespace Updater.Seed
         public double Longitude { get; set; }
     }
 
-    public class Seeder
+    public class DatabaseSeeder
     {
         private readonly CarPoolDbContext _context;
 
-        public Seeder(CarPoolDbContext context)
+        public DatabaseSeeder(CarPoolDbContext context)
         {
             _context = context;
         }
 
-        public async Task SeedData()
+        public async Task SeedDataAsync()
         {
             await SeedAmenitiesAsync();
             await SeedLocationsAsync(); 
         }
 
-
         public async Task SeedAmenitiesAsync()
         {
             var existingAmenities = await _context.Amenity.Include(a => a.Values).ToListAsync();
             var amenitiesToSeed = new List<AmenityEntity>
-    {
-        new AmenityEntity
-        {
-            Id = (byte)Amenities.PetsAllowed,
-            IsBoolean = true,
-            Name = "Pets allowed",
-            Values = new List<AmenityValueEntity>
             {
-                new() { AmenityId = (byte)Amenities.PetsAllowed, Name = "Yes", Value = 1 },
-                new() { AmenityId = (byte)Amenities.PetsAllowed, Name = "No", Value = 0 },
-            }
-        },
-        new AmenityEntity
-        {
-            Id = (byte)Amenities.Music,
-            IsBoolean = true,
-            Name = "Music",
-            Values = new List<AmenityValueEntity>
-            {
-                new() { AmenityId = (byte)Amenities.Music, Name = "Yes", Value = 1 },
-                new() { AmenityId = (byte)Amenities.Music, Name = "No", Value = 0 },
-            }
-        },
-        new AmenityEntity
-        {
-            Id = (byte)Amenities.Talking,
-            IsBoolean = true,
-            Name = "Talking",
-            Values = new List<AmenityValueEntity>
-            {
-                new() { AmenityId = (byte)Amenities.Talking, Name = "Yes", Value = 1 },
-                new() { AmenityId = (byte)Amenities.Talking, Name = "No", Value = 0 },
-            }
-        },
-        new AmenityEntity
-        {
-            Id = (byte)Amenities.Smoking,
-            IsBoolean = true,
-            Name = "Smoking",
-            Values = new List<AmenityValueEntity>
-            {
-                new() { AmenityId = (byte)Amenities.Smoking, Name = "Yes", Value = 1 },
-                new() { AmenityId = (byte)Amenities.Smoking, Name = "No", Value = 0 },
-            }
-        },
-        new AmenityEntity
-        {
-            Id = (byte)Amenities.GenderPreference,
-            IsBoolean = false,
-            Name = "Gender Preference",
-            Values = new List<AmenityValueEntity>
-            {
-                new() { AmenityId = (byte)Amenities.GenderPreference, Name = "Any", Value = (byte)GenderAmenity.Any },
-                new() { AmenityId = (byte)Amenities.GenderPreference, Name = "Women only", Value = (byte)GenderAmenity.WomenOnly },
-                new() { AmenityId = (byte)Amenities.GenderPreference, Name = "Men only", Value = (byte)GenderAmenity.MenOnly },
-            }
-        },
-        new AmenityEntity
-        {
-            Id = (byte)Amenities.Luggage,
-            IsBoolean = true,
-            Name = "Luggage",
-            Values = new List<AmenityValueEntity>
-            {
-                new() { AmenityId = (byte)Amenities.Luggage, Name = "Yes", Value = 1 },
-                new() { AmenityId = (byte)Amenities.Luggage, Name = "No", Value = 0 },
-            }
-        }
-    };
+                new AmenityEntity
+                {
+                    Id = (byte)Amenities.PetsAllowed,
+                    IsBoolean = true,
+                    Name = "Pets allowed",
+                    Values = new List<AmenityValueEntity>
+                    {
+                        new() { AmenityId = (byte)Amenities.PetsAllowed, Name = "Yes", Value = 1 },
+                        new() { AmenityId = (byte)Amenities.PetsAllowed, Name = "No", Value = 0 },
+                    }
+                },
+                new AmenityEntity
+                {
+                    Id = (byte)Amenities.Music,
+                    IsBoolean = true,
+                    Name = "Music",
+                    Values = new List<AmenityValueEntity>
+                    {
+                        new() { AmenityId = (byte)Amenities.Music, Name = "Yes", Value = 1 },
+                        new() { AmenityId = (byte)Amenities.Music, Name = "No", Value = 0 },
+                    }
+                },
+                new AmenityEntity
+                {
+                    Id = (byte)Amenities.Talking,
+                    IsBoolean = true,
+                    Name = "Talking",
+                    Values = new List<AmenityValueEntity>
+                    {
+                        new() { AmenityId = (byte)Amenities.Talking, Name = "Yes", Value = 1 },
+                        new() { AmenityId = (byte)Amenities.Talking, Name = "No", Value = 0 },
+                    }
+                },
+                new AmenityEntity
+                {
+                    Id = (byte)Amenities.Smoking,
+                    IsBoolean = true,
+                    Name = "Smoking",
+                    Values = new List<AmenityValueEntity>
+                    {
+                        new() { AmenityId = (byte)Amenities.Smoking, Name = "Yes", Value = 1 },
+                        new() { AmenityId = (byte)Amenities.Smoking, Name = "No", Value = 0 },
+                    }
+                },
+                new AmenityEntity
+                {
+                    Id = (byte)Amenities.GenderPreference,
+                    IsBoolean = false,
+                    Name = "Gender Preference",
+                    Values = new List<AmenityValueEntity>
+                    {
+                        new() { AmenityId = (byte)Amenities.GenderPreference, Name = "Any", Value = (byte)GenderAmenity.Any },
+                        new() { AmenityId = (byte)Amenities.GenderPreference, Name = "Women only", Value = (byte)GenderAmenity.WomenOnly },
+                        new() { AmenityId = (byte)Amenities.GenderPreference, Name = "Men only", Value = (byte)GenderAmenity.MenOnly },
+                    }
+                },
+                new AmenityEntity
+                {
+                    Id = (byte)Amenities.Luggage,
+                    IsBoolean = true,
+                    Name = "Luggage",
+                    Values = new List<AmenityValueEntity>
+                    {
+                        new() { AmenityId = (byte)Amenities.Luggage, Name = "Yes", Value = 1 },
+                        new() { AmenityId = (byte)Amenities.Luggage, Name = "No", Value = 0 },
+                    }
+                }
+            };
 
             foreach (var amenity in amenitiesToSeed)
             {
@@ -133,6 +132,7 @@ namespace Updater.Seed
 
             await _context.SaveChangesAsync();
         }
+
         public async Task SeedLocationsAsync()
         {
             string jsonFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Seed", "lt_cities.json");
@@ -174,6 +174,11 @@ namespace Updater.Seed
             }
 
             await _context.SaveChangesAsync();
+
+            // Create unaccent extension if it doesn't exist
+            await _context.Database.ExecuteSqlRawAsync(
+                "CREATE EXTENSION IF NOT EXISTS unaccent;"
+            );
 
             // Update FriendlyName using PostgreSQL unaccent function after seeding
             await _context.Database.ExecuteSqlRawAsync(

@@ -25,7 +25,6 @@ namespace Infrastructure.BaseDbContexts
         public DbSet<AmenityValueEntity> AmenityValue { get; set; }    
         public DbSet<UserEntity> User { get; set; }
         public DbSet<UserInfoEntity> UserInfo { get; set; }
-        public DbSet<UserPhotoEntity> UserPhoto { get; set; }
         public DbSet<CarEntity> Car { get; set; }
         public DbSet<ConversationEntity> Conversation { get; set; }
         public DbSet<ConversationParticipantEntity> ConversationParticipant { get; set; }
@@ -55,7 +54,6 @@ namespace Infrastructure.BaseDbContexts
             modelBuilder.ApplyConfiguration(new AmenityValueCfg());
             modelBuilder.ApplyConfiguration(new UserCfg());
             modelBuilder.ApplyConfiguration(new UserInfoCfg());
-            modelBuilder.ApplyConfiguration(new UserPhotoCfg());
             modelBuilder.ApplyConfiguration(new CarCfg());
             modelBuilder.ApplyConfiguration(new ConversationCfg());
             modelBuilder.ApplyConfiguration(new ConversationParticipantCfg());

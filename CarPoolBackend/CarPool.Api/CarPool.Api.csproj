@@ -37,4 +37,10 @@
   <ItemGroup>
     <Folder Include="DTOs\Message\" />
   </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Seed\lt_cities.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
 </Project>

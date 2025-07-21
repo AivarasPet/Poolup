@@ -3,6 +3,6 @@
     public class UserPhotoDto
     {
         public int UserId { get; set; }
-        public required byte[] UserPhoto { get; set; }
+        public required string PhotoUrl { get; set; }
     }
 }

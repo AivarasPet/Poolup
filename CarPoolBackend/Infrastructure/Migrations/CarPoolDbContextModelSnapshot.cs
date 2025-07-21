@@ -248,28 +248,6 @@ namespace Carpool.Infrastructure.Migrations
                     b.ToTable("message");
                 });
 
-            modelBuilder.Entity("Carpool.Infrastructure.Entities.UserPhotoEntity", b =>
-                {
-                    b.Property<int>("UserId")
-                        .HasColumnType("integer")
-                        .HasColumnName("user_id");
-
-                    b.Property<byte[]>("Photo")
-                        .IsRequired()
-                        .HasColumnType("bytea")
-                        .HasColumnName("photo");
-
-                    b.Property<DateTime>("UploadDate")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("upload_date")
-                        .HasDefaultValueSql("NOW()");
-
-                    b.HasKey("UserId");
-
-                    b.ToTable("user_photo");
-                });
-
             modelBuilder.Entity("Carpool.Infrastructure.Entities.UserReviewEntity", b =>
                 {
                     b.Property<int>("Id")
@@ -701,6 +679,11 @@ namespace Carpool.Infrastructure.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("last_name");
 
+                    b.Property<string>("PhotoUrl")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("photo_url");
+
                     b.Property<string>("ProfileUrl")
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)")
@@ -734,18 +717,6 @@ namespace Carpool.Infrastructure.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-                });
-
-            modelBuilder.Entity("Carpool.Infrastructure.Entities.UserPhotoEntity", b =>
-                {
-                    b.HasOne("Infrastructure.Entities.UserInfoEntity", "UserInfo")
-                        .WithOne("UserPhoto")
-                        .HasForeignKey("Carpool.Infrastructure.Entities.UserPhotoEntity", "UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_user_info_user_photo_user_photo_temp_id");
-
-                    b.Navigation("UserInfo");
                 });
 
             modelBuilder.Entity("Infrastructure.Entities.ActiveTripAmenityEntity", b =>
@@ -952,11 +923,6 @@ namespace Carpool.Infrastructure.Migrations
             modelBuilder.Entity("Infrastructure.Entities.UserEntity", b =>
                 {
                     b.Navigation("Info");
-                });
-
-            modelBuilder.Entity("Infrastructure.Entities.UserInfoEntity", b =>
-                {
-                    b.Navigation("UserPhoto");
                 });
 #pragma warning restore 612, 618
         }

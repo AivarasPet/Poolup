@@ -1,4 +1,5 @@
 ﻿using Carpool.Application.Interfaces;
+using Carpool.Application.Interfaces.Services;
 using Carpool.Domain.DomainObjects;
 using CarPool.Api.DTOs.UserPhoto;
 using CarPool.Api.Enum;
@@ -13,9 +14,10 @@ namespace CarPool.Api.Controllers
 {
     [Route("api/user-photos")]
     [ApiController]
-    public class UserPhotoController(IUserPhotoService userPhotoService, IUserTokenService userTokenService) : ControllerBase
+    public class UserPhotoController(IPhotoStorageService photoStorageService, IUserService userService, IUserTokenService userTokenService) : ControllerBase
     {
-        private readonly IUserPhotoService _userPhotoService = userPhotoService;
+        private readonly IPhotoStorageService _photoStorageService = photoStorageService;
+        private readonly IUserService _userService = userService;
         private readonly IUserTokenService _userTokenService = userTokenService;
 
         [HttpPost]
@@ -34,23 +36,29 @@ namespace CarPool.Api.Controllers
                 return BadRequest(ErrorResponseFactory.Get(CarpoolApiErrorCodes.PhotoUploadSizeLimitReached, $"The limit is {maxPhotoSize} bytes"));
             }
 
-            using var memoryStream = new MemoryStream();
-            await file.CopyToAsync(memoryStream);
-            byte[] fileBytes = memoryStream.ToArray();     
-
-            var serviceResult = await _userPhotoService.UploadPhoto(new UserPhoto()
+            try
             {
-                UserId = _userTokenService.UserId,
-                UploadDate = DateTime.UtcNow,
-                Photo = fileBytes
-            });
+                using var memoryStream = new MemoryStream();
+                await file.CopyToAsync(memoryStream);
+                byte[] fileBytes = memoryStream.ToArray();
 
-            if (!serviceResult.IsSuccess)
-            {
-                return BadRequest(ErrorResponseFactory.Get(serviceResult.ErrorCode!.Value));
+                var userId = _userTokenService.UserId;
+                var photoUrl = await _photoStorageService.SavePhotoAsync(userId, fileBytes, file.ContentType);
+
+                // Update user info with photo URL
+                var user = await _userService.GetByIdAsync(userId);
+                if (user?.Info != null)
+                {
+                    user.Info.PhotoUrl = photoUrl;
+                    await _userService.SaveInfoAsync(user.Info);
+                }
+
+                return Ok();
             }
-
-            return Ok();
+            catch (Exception)
+            {
+                return BadRequest(ErrorResponseFactory.Get(CarpoolApiErrorCodes.PhotoUploadFailed));
+            }
         }
 
         [HttpGet]
@@ -69,23 +77,41 @@ namespace CarPool.Api.Controllers
                 return BadRequest(ErrorResponseFactory.Get(CarpoolApiErrorCodes.PhotoFetchLimitExceeded));
             }
 
-            var result = await _userPhotoService.GetUserPhotos(userIds);
-            return Ok(result.Select(q => new UserPhoto() { Photo = q.Photo, UserId = q.UserId }).ToList());
+            var photos = new List<UserPhotoDto>();
+            
+            foreach (var userId in userIds)
+            {
+                var user = await _userService.GetByIdAsync(userId);
+                if (user?.Info?.PhotoUrl != null)
+                {
+                    photos.Add(new UserPhotoDto
+                    {
+                        UserId = userId,
+                        PhotoUrl = user.Info.PhotoUrl
+                    });
+                }
+            }
+
+            return Ok(photos);
         }
 
         [HttpGet("photo/{id}")]
         public async Task<IActionResult> GetImage(int id)
         {
-            var result = await _userPhotoService.GetUserPhotos(new List<int> { id });
-
-            if(result.Count == 0)
+            var photoExists = await _photoStorageService.PhotoExistsAsync(id);
+            if (!photoExists)
             {
                 return NotFound();
             }
 
-            var contentType = "image/jpeg"; // Change based on image type (e.g., "image/png")
+            var photoData = await _photoStorageService.GetPhotoDataAsync(id);
+            if (photoData == null)
+            {
+                return NotFound();
+            }
 
-            return File(result[0].Photo, contentType);
+            var contentType = "image/jpeg"; // Default content type
+            return File(photoData, contentType);
         }
     }
 }
