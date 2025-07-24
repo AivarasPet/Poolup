@@ -23,12 +23,12 @@ namespace CarPool.Api.DTOs.Validators
                 return true; // Let MinLength handle this
             }
 
-            // Validate each ID is positive and within bounds
+            // Validate each ID is non-negative and within bounds
             foreach (var id in amenityValueIds)
             {
-                if (id <= 0 || id > MaxAmenityValueId)
+                if (id < 0 || id > MaxAmenityValueId)
                 {
-                    ErrorMessage = $"Amenity value ID {id} is invalid. Must be between 1 and {MaxAmenityValueId}.";
+                    ErrorMessage = $"Amenity value ID {id} is invalid. Must be between 0 and {MaxAmenityValueId}.";
                     return false;
                 }
             }

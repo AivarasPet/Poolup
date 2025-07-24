@@ -8,7 +8,7 @@ namespace Carpool.Application.Interfaces.Repositories
     {
         Task DeleteAsync(Guid id);
 
-        Task<User> GetByIdAsync(int id);
+        Task<User?> GetByIdAsync(int id);
 
         Task<int?> GetByFacebookId(string facebookId);
 
@@ -21,5 +21,7 @@ namespace Carpool.Application.Interfaces.Repositories
         Task<bool> UpdateDeviceTokenAsync(int userId, string deviceToken, string deviceType);
 
         Task<UserPreviewDto?> GetUserPreviewAsync(int userId);
+
+        Task<bool> SoftDeleteAsync(int userId);
     }
 }

@@ -29,6 +29,7 @@ namespace CarPool.Api.DTOs.Trip
         
         [Required(ErrorMessage = "Locations list is required.")]
         [MinLength(2, ErrorMessage = "At least two locations (origin and destination) must be specified.")]
+        [LocationIdsValidator]
         public required List<int> Locations { get; set; }
     }
 }

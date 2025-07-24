@@ -610,6 +610,10 @@ namespace Carpool.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
                     b.Property<string>("DeviceToken")
                         .HasMaxLength(255)
                         .IsUnicode(false)
@@ -637,6 +641,12 @@ namespace Carpool.Infrastructure.Migrations
                         .IsUnicode(false)
                         .HasColumnType("character varying(250)")
                         .HasColumnName("facebook_id");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
 
                     b.Property<string>("PhoneNumber")
                         .HasMaxLength(20)

@@ -28,7 +28,8 @@ namespace Carpool.Application.Services
             string facebookId, 
             string? email, 
             string? firstName, 
-            string? lastName)
+            string? lastName,
+            string? birthDate = null)
         {
             if (string.IsNullOrEmpty(facebookId))
             {
@@ -40,7 +41,7 @@ namespace Carpool.Application.Services
 
             if (isNewUser)
             {
-                var newUser = await CreateNewUserAsync(facebookId, email, firstName, lastName);
+                var newUser = await CreateNewUserAsync(facebookId, email, firstName, lastName, birthDate);
                 if (newUser == null)
                 {
                     return ServiceResult<FacebookAuthResult>.Error(SystemErrorCodes.UserCreationFailed);
@@ -57,7 +58,7 @@ namespace Carpool.Application.Services
             }
             else
             {
-                var updated = await UpdateExistingUserAsync(userId!.Value, email, firstName, lastName);
+                var updated = await UpdateExistingUserAsync(userId!.Value, email, firstName, lastName, birthDate);
                 if (updated)
                 {
                     _logger.LogInformation("Updated user data from Facebook: {FacebookId}", facebookId);
@@ -77,7 +78,7 @@ namespace Carpool.Application.Services
             }
         }
 
-        private async Task<User?> CreateNewUserAsync(string facebookId, string? email, string? firstName, string? lastName)
+        private async Task<User?> CreateNewUserAsync(string facebookId, string? email, string? firstName, string? lastName, string? birthDate)
         {
             try
             {
@@ -89,11 +90,13 @@ namespace Carpool.Application.Services
                 
                 if (!string.IsNullOrEmpty(firstName) || !string.IsNullOrEmpty(lastName))
                 {
+                    var parsedBirthDate = TryParseBirthDate(birthDate);
+                    
                     newUser.Info = new UserInfo
                     {
                         FirstName = firstName ?? "Facebook",
                         LastName = lastName ?? "User",
-                        BirthDate = DateTime.UtcNow.AddYears(-18)
+                        BirthDate = parsedBirthDate ?? DateTime.UtcNow.AddYears(-18)
                     };
                 }
                 
@@ -115,7 +118,7 @@ namespace Carpool.Application.Services
             }
         }
 
-        private async Task<bool> UpdateExistingUserAsync(int userId, string? email, string? firstName, string? lastName)
+        private async Task<bool> UpdateExistingUserAsync(int userId, string? email, string? firstName, string? lastName, string? birthDate)
         {
             try
             {
@@ -135,13 +138,24 @@ namespace Carpool.Application.Services
                 
                 if (existingUser.Info == null && (!string.IsNullOrEmpty(firstName) || !string.IsNullOrEmpty(lastName)))
                 {
+                    var parsedBirthDate = TryParseBirthDate(birthDate);
+                    
                     existingUser.Info = new UserInfo
                     {
                         FirstName = firstName ?? "Facebook",
                         LastName = lastName ?? "User",
-                        BirthDate = DateTime.UtcNow.AddYears(-18)
+                        BirthDate = parsedBirthDate ?? DateTime.UtcNow.AddYears(-18)
                     };
                     needsUpdate = true;
+                }
+                else if (existingUser.Info != null && !string.IsNullOrEmpty(birthDate))
+                {
+                    var parsedBirthDate = TryParseBirthDate(birthDate);
+                    if (parsedBirthDate.HasValue)
+                    {
+                        existingUser.Info.BirthDate = parsedBirthDate.Value;
+                        needsUpdate = true;
+                    }
                 }
                 
                 if (needsUpdate)
@@ -165,6 +179,40 @@ namespace Carpool.Application.Services
                 _logger.LogError(ex, "Failed to update existing user: {UserId}", userId);
                 return false;
             }
+        }
+
+        private static DateTime? TryParseBirthDate(string? birthDateString)
+        {
+            if (string.IsNullOrEmpty(birthDateString))
+            {
+                return null;
+            }
+
+            // Facebook birthday format is typically "MM/dd/yyyy" or "MM/dd"
+            var formats = new[] { "MM/dd/yyyy", "MM/dd", "yyyy-MM-dd", "MM-dd-yyyy" };
+            
+            foreach (var format in formats)
+            {
+                if (DateTime.TryParseExact(birthDateString, format, null, System.Globalization.DateTimeStyles.None, out var parsedDate))
+                {
+                    // If only month/day provided, assume current year minus reasonable age
+                    if (format == "MM/dd")
+                    {
+                        var currentYear = DateTime.UtcNow.Year;
+                        parsedDate = new DateTime(currentYear - 25, parsedDate.Month, parsedDate.Day); // Default to 25 years old
+                    }
+                    
+                    return DateTime.SpecifyKind(parsedDate, DateTimeKind.Utc);
+                }
+            }
+
+            // Fallback: try general parsing
+            if (DateTime.TryParse(birthDateString, out var generalParsed))
+            {
+                return DateTime.SpecifyKind(generalParsed, DateTimeKind.Utc);
+            }
+
+            return null;
         }
     }
 }

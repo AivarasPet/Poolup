@@ -172,7 +172,7 @@ namespace Carpool.Infrastructure.Services
             }
 
             var userResult = await _facebookUserService.GetOrCreateUserFromFacebookDataAsync(
-                claims.FacebookId, claims.Email, claims.FirstName, claims.LastName);
+                claims.FacebookId, claims.Email, claims.FirstName, claims.LastName, claims.BirthDate);
             
             if (!userResult.IsSuccess)
             {
@@ -193,6 +193,7 @@ namespace Carpool.Infrastructure.Services
             var surname = principal.FindFirst(ClaimTypes.Surname)?.Value;
             var email = principal.FindFirst(ClaimTypes.Email)?.Value;
             var pictureUrl = principal.FindFirst("picture")?.Value;
+            var birthDate = principal.FindFirst("user_birthday")?.Value;
 
             return new LimitedLoginClaims
             {
@@ -200,7 +201,8 @@ namespace Carpool.Infrastructure.Services
                 FirstName = givenName,
                 LastName = surname,
                 Email = email,
-                PictureUrl = pictureUrl
+                PictureUrl = pictureUrl,
+                BirthDate = birthDate
             };
         }
 
@@ -211,6 +213,7 @@ namespace Carpool.Infrastructure.Services
             public string? LastName { get; set; }
             public string? Email { get; set; }
             public string? PictureUrl { get; set; }
+            public string? BirthDate { get; set; }
         }
     }
 

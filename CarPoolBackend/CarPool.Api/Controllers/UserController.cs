@@ -121,5 +121,20 @@ namespace CarPool.Api.Controllers
 
             return Ok(new { message = "Device token registered successfully" });
         }
+
+        [HttpDelete]
+        public async Task<ActionResult> DeleteUser()
+        {
+            var userId = _userTokenService.UserId;
+
+            var result = await _userService.SoftDeleteUserAsync(userId);
+
+            if (!result.IsSuccess)
+            {
+                return BadRequest(ErrorResponseFactory.Get(result.ErrorCode!.Value));
+            }
+
+            return Ok(new { message = "User account deleted successfully" });
+        }
     }
 }

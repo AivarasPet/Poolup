@@ -77,6 +77,7 @@ namespace CarPool.Api.Extensions
             services.AddScoped<IFacebookGraphApiService, FacebookGraphApiService>();
             services.AddScoped<IFacebookUserService, FacebookUserService>();
             services.AddScoped<IFacebookAuthService, FacebookTokenValidator>();
+            services.AddScoped<IAppleAuthService, AppleTokenValidator>();
 
             // External event producer (Kafka)
             var kafkaOptions = configuration.GetSection("Kafka").Get<KafkaOptions>()!;

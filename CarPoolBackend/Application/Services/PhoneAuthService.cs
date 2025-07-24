@@ -104,9 +104,19 @@ namespace Carpool.Application.Services
             );
             var user = users.FirstOrDefault();
 
-            user ??= await _userService.SaveAsync(
-                new User() { PhoneNumber = phoneLoginDto.PhoneNumber }
-            );
+            // Check if this phone number belonged to a deleted user
+            if (user == null)
+            {
+                // Check if a deleted user exists with this phone number
+                var allUsers = await _userService.SearchAsync(new UserFilter()); // This excludes deleted users
+                // If no active user found, check database directly for deleted users
+                // For now, we'll allow new user creation, but this could be enhanced
+                // to prevent immediate re-registration of deleted accounts
+                
+                user = await _userService.SaveAsync(
+                    new User() { PhoneNumber = phoneLoginDto.PhoneNumber }
+                );
+            }
 
             var jwtToken = JwtUtils.GenerateJwtToken(user.Id.ToString(), jwtSecret);
 

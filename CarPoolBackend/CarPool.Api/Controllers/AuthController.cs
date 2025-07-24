@@ -18,15 +18,18 @@ namespace CarPool.Api.Controllers
     {
         private readonly IPhoneAuthService _phoneAuthService;
         private readonly IFacebookAuthService _facebookAuthService;
+        private readonly IAppleAuthService _appleAuthService;
         private readonly JwtOptions _jwtOptions;
         public AuthController(
             IOptions<JwtOptions> jwtOptions,
             IPhoneAuthService authService,
-            IFacebookAuthService facebookAuthService)
+            IFacebookAuthService facebookAuthService,
+            IAppleAuthService appleAuthService)
         {
             _jwtOptions = jwtOptions.Value;
             _phoneAuthService = authService;
             _facebookAuthService = facebookAuthService;
+            _appleAuthService = appleAuthService;
         }
 
         [HttpPost("request-otp")]
@@ -73,6 +76,18 @@ namespace CarPool.Api.Controllers
         public async Task<IActionResult> LoginFacebookBasic(FacebookLoginDto facebookLoginDto)
         {
             var result = await _facebookAuthService.VerifyFacebookBasicToken(facebookLoginDto.Token, _jwtOptions.JwtSecretKey);
+            if(!result.IsSuccess)
+            {
+                return BadRequest(ErrorResponseFactory.Get(result.ErrorCode!.Value));
+            }
+
+            return Ok(result.Result);
+        }
+
+        [HttpPost("login-apple")]
+        public async Task<IActionResult> LoginApple(AppleLoginDto appleLoginDto)
+        {
+            var result = await _appleAuthService.VerifyAppleToken(appleLoginDto.IdentityToken, _jwtOptions.JwtSecretKey);
             if(!result.IsSuccess)
             {
                 return BadRequest(ErrorResponseFactory.Get(result.ErrorCode!.Value));

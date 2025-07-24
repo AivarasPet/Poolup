@@ -40,7 +40,7 @@ namespace Carpool.Application.Services
 
         public async Task<ServiceResult<Trip>> SaveAsync(Trip domainObject)
         {
-            if (domainObject.TripLocations.Count < 2 || domainObject.TripLocations.Count > 4 || domainObject.TripLocations.Select(tl => tl.Id).Distinct().Count() != domainObject.TripLocations.Count)
+            if (domainObject.TripLocations.Count < 2 || domainObject.TripLocations.Count > 4 || domainObject.TripLocations.Where(tl => tl.Id != 0).Select(tl => tl.Id).Distinct().Count() != domainObject.TripLocations.Where(tl => tl.Id != 0).Count())
             {
                 return ServiceResult<Trip>.Error(SystemErrorCodes.InvalidTripLocations);
             }

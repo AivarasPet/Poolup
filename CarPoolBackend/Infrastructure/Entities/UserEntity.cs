@@ -15,5 +15,7 @@ namespace Infrastructure.Entities
         public string? DeviceToken { get; set; }
         public string? DeviceType { get; set; }
         public DateTime? DeviceTokenUpdatedAt { get; set; }
+        public bool IsDeleted { get; set; } = false;
+        public DateTime? DeletedAt { get; set; }
     }
 }

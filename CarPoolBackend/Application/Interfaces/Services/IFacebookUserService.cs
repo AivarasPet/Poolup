@@ -15,6 +15,7 @@ namespace Carpool.Application.Interfaces.Services
             string facebookId, 
             string? email, 
             string? firstName, 
-            string? lastName);
+            string? lastName,
+            string? birthDate = null);
     }
 }

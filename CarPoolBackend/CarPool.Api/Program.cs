@@ -86,6 +86,7 @@ namespace CarPool
             builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
             builder.Services.Configure<KafkaOptions>(builder.Configuration.GetSection("Kafka"));
             builder.Services.Configure<FacebookAppOptions>(builder.Configuration.GetSection("FacebookApp"));
+            builder.Services.Configure<Carpool.Infrastructure.Options.AppleAuthOptions>(builder.Configuration.GetSection("AppleAuth"));
             builder.Services.Configure<FirebaseOptions>(builder.Configuration.GetSection("Firebase"));
 
             // Adding IdGen (you can also add it to appsettings if needed)
@@ -112,25 +113,47 @@ namespace CarPool
             builder.Services.AddMemoryCache();
 
             // Firebase configuration
-            var firebaseOptions = builder.Configuration.GetSection("Firebase").Get<FirebaseOptions>();
-            if (firebaseOptions != null && !string.IsNullOrEmpty(firebaseOptions.ServiceAccountKeyPath) && !string.IsNullOrEmpty(firebaseOptions.ProjectId))
+            try
             {
-                if (File.Exists(firebaseOptions.ServiceAccountKeyPath))
+                var firebaseOptions = builder.Configuration.GetSection("Firebase").Get<FirebaseOptions>();
+                if (firebaseOptions != null && !string.IsNullOrEmpty(firebaseOptions.ServiceAccountKeyPath) && !string.IsNullOrEmpty(firebaseOptions.ProjectId))
                 {
-                    FirebaseAdmin.FirebaseApp.Create(new FirebaseAdmin.AppOptions()
+                    if (File.Exists(firebaseOptions.ServiceAccountKeyPath))
                     {
-                        Credential = Google.Apis.Auth.OAuth2.GoogleCredential.FromFile(firebaseOptions.ServiceAccountKeyPath),
-                        ProjectId = firebaseOptions.ProjectId
-                    });
+                        try
+                        {
+                            FirebaseAdmin.FirebaseApp.Create(new FirebaseAdmin.AppOptions()
+                            {
+                                Credential = Google.Apis.Auth.OAuth2.GoogleCredential.FromFile(firebaseOptions.ServiceAccountKeyPath),
+                                ProjectId = firebaseOptions.ProjectId
+                            });
+                            Console.WriteLine($"Firebase initialized successfully for project: {firebaseOptions.ProjectId}");
+                        }
+                        catch (Exception ex)
+                        {
+                            Console.WriteLine($"Failed to initialize Firebase: {ex.Message}");
+                            Console.WriteLine("Push notifications will not work. Check your service account key file.");
+                        }
+                    }
+                    else
+                    {
+                        Console.WriteLine($"Firebase service account file not found at: {firebaseOptions.ServiceAccountKeyPath}");
+                        Console.WriteLine("Push notifications will not work. Please create and configure the service account key file.");
+                    }
                 }
                 else
                 {
-                    Console.WriteLine($"Firebase service account file not found at: {firebaseOptions.ServiceAccountKeyPath}");
+                    Console.WriteLine("Firebase configuration not found. Push notifications will not work.");
+                    Console.WriteLine("To enable push notifications:");
+                    Console.WriteLine("1. Create a service account at: https://console.firebase.google.com/u/0/project/carpool-5b4a3/settings/serviceaccounts/adminsdk");
+                    Console.WriteLine("2. Download the JSON key file");
+                    Console.WriteLine("3. Update appsettings.json with the file path and project ID");
                 }
             }
-            else
+            catch (Exception ex)
             {
-                Console.WriteLine("Firebase configuration not found. Push notifications will not work.");
+                Console.WriteLine($"Unexpected error during Firebase configuration: {ex.Message}");
+                Console.WriteLine("Push notifications will not work.");
             }
 
             // Configure the DbContext

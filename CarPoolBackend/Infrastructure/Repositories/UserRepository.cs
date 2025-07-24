@@ -30,15 +30,15 @@ namespace Infrastructure.Repositories
         public async Task<int?> GetByFacebookId(string facebookId)
         {
             return await _dbContext.User
-                .Where(u => u.FacebookId == facebookId)
+                .Where(u => u.FacebookId == facebookId && !u.IsDeleted)
                 .Select(u => u.Id)
                 .FirstOrDefaultAsync();
         }
 
-        public async Task<User> GetByIdAsync(int id)
+        public async Task<User?> GetByIdAsync(int id)
         {
             IEnumerable<User> users = await SearchAsync(new UserFilter() { Id = id });
-            return users.First();
+            return users.FirstOrDefault();
         }
 
         public async Task<User> SaveAsync(User domainObject)
@@ -53,7 +53,9 @@ namespace Infrastructure.Repositories
                 RatingCount = domainObject.Count,
                 DeviceToken = domainObject.DeviceToken,
                 DeviceType = domainObject.DeviceType,
-                DeviceTokenUpdatedAt = domainObject.DeviceTokenUpdatedAt
+                DeviceTokenUpdatedAt = domainObject.DeviceTokenUpdatedAt,
+                IsDeleted = domainObject.IsDeleted,
+                DeletedAt = domainObject.DeletedAt
             };
 
             if (domainObject.IsNew)
@@ -135,6 +137,7 @@ namespace Infrastructure.Repositories
                     (predicate.Id == null || predicate.Id == q.Id)
                     && (predicate.PhoneNumber == null || predicate.PhoneNumber == q.PhoneNumber)
                     && (predicate.Email == null || predicate.Email == q.Email)
+                    && !q.IsDeleted
                 );
 
             return await queryable
@@ -145,6 +148,11 @@ namespace Infrastructure.Repositories
                     DeviceToken = entity.DeviceToken,
                     DeviceType = entity.DeviceType,
                     DeviceTokenUpdatedAt = entity.DeviceTokenUpdatedAt,
+                    FacebookId = entity.FacebookId,
+                    Rating = entity.Rating,
+                    Count = entity.RatingCount,
+                    IsDeleted = entity.IsDeleted,
+                    DeletedAt = entity.DeletedAt,
                     Info =
                         entity.Info != null
                             ? new UserInfo
@@ -166,7 +174,7 @@ namespace Infrastructure.Repositories
         {
             var userEntity = await _dbContext.User
                 .Include(u => u.Info)
-                .FirstOrDefaultAsync(u => u.Id == userId);
+                .FirstOrDefaultAsync(u => u.Id == userId && !u.IsDeleted);
 
             if (userEntity == null || userEntity.Info == null)
                 return null;
@@ -186,6 +194,46 @@ namespace Infrastructure.Repositories
                     Count = userEntity.RatingCount
                 }
             );
+        }
+
+        public async Task<bool> SoftDeleteAsync(int userId)
+        {
+            var userEntity = await _dbContext.User
+                .Include(u => u.Info)
+                .FirstOrDefaultAsync(u => u.Id == userId && !u.IsDeleted);
+
+            if (userEntity == null)
+                return false;
+
+            // Soft delete the user
+            userEntity.IsDeleted = true;
+            userEntity.DeletedAt = DateTime.UtcNow;
+
+            // Update user info to anonymize data
+            if (userEntity.Info != null)
+            {
+                userEntity.Info.FirstName = "Deleted";
+                userEntity.Info.LastName = "User";
+                userEntity.Info.ProfileUrl = null;
+                userEntity.Info.PhotoUrl = null;
+            }
+
+            // Clear sensitive information
+            userEntity.Email = null;
+            userEntity.PhoneNumber = null;
+            userEntity.FacebookId = null;
+            userEntity.DeviceToken = null;
+            userEntity.DeviceType = null;
+            userEntity.DeviceTokenUpdatedAt = null;
+
+            _dbContext.Entry(userEntity).State = EntityState.Modified;
+            if (userEntity.Info != null)
+            {
+                _dbContext.Entry(userEntity.Info).State = EntityState.Modified;
+            }
+
+            await _dbContext.SaveChangesAsync();
+            return true;
         }
     }
 }

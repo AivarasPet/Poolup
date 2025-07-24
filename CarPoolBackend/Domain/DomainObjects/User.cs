@@ -20,5 +20,7 @@ namespace Carpool.Domain.DomainObjects
         public string? DeviceToken { get; set; }
         public string? DeviceType { get; set; }
         public DateTime? DeviceTokenUpdatedAt { get; set; }
+        public bool IsDeleted { get; set; } = false;
+        public DateTime? DeletedAt { get; set; }
     }
 }

@@ -30,6 +30,13 @@ namespace Carpool.Infrastructure.Services
                     return false;
                 }
 
+                // Check if Firebase is properly initialized
+                if (FirebaseApp.DefaultInstance == null)
+                {
+                    _logger.LogWarning("Firebase app is not initialized. Skipping push notification.");
+                    return false;
+                }
+
                 var message = new Message()
                 {
                     Token = deviceToken,
@@ -42,12 +49,19 @@ namespace Carpool.Infrastructure.Services
                 };
 
                 var response = await FirebaseMessaging.DefaultInstance.SendAsync(message);
-                _logger.LogInformation($"Successfully sent message: {response}");
+                _logger.LogInformation("Successfully sent Firebase message: {response} to token: {tokenPrefix}***", response, deviceToken.Substring(0, Math.Min(10, deviceToken.Length)));
                 return true;
+            }
+            catch (FirebaseMessagingException fmEx)
+            {
+                _logger.LogError(fmEx, "Firebase messaging error sending notification to token {tokenPrefix}***. Error code: {errorCode}", 
+                    deviceToken.Substring(0, Math.Min(10, deviceToken.Length)), fmEx.MessagingErrorCode);
+                return false;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, $"Error sending Firebase notification to token {deviceToken}");
+                _logger.LogError(ex, "Unexpected error sending Firebase notification to token {tokenPrefix}***", 
+                    deviceToken.Substring(0, Math.Min(10, deviceToken.Length)));
                 return false;
             }
         }
@@ -56,17 +70,25 @@ namespace Carpool.Infrastructure.Services
         {
             try
             {
+                _logger.LogDebug("Attempting to send Firebase notification to user {userId}", userId);
+                
                 var user = await _userRepository.GetByIdAsync(userId);
                 
                 if (user == null)
                 {
-                    _logger.LogWarning($"User with ID {userId} not found");
+                    _logger.LogWarning("User with ID {userId} not found for Firebase notification", userId);
+                    return false;
+                }
+
+                if (user.IsDeleted)
+                {
+                    _logger.LogDebug("Skipping Firebase notification for deleted user {userId}", userId);
                     return false;
                 }
 
                 if (string.IsNullOrEmpty(user.DeviceToken))
                 {
-                    _logger.LogWarning($"User {userId} has no device token registered");
+                    _logger.LogDebug("User {userId} has no device token registered for Firebase notifications", userId);
                     return false;
                 }
 
@@ -74,7 +96,7 @@ namespace Carpool.Infrastructure.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, $"Error sending Firebase notification to user {userId}");
+                _logger.LogError(ex, "Error sending Firebase notification to user {userId}", userId);
                 return false;
             }
         }
