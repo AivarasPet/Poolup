@@ -14,5 +14,6 @@ namespace Carpool.Application.Interfaces.Repositories
         Task<List<Amenity>> GetAmenities();
         Task DeleteAsync(int id, int userId);
         Task<List<UserTripDto>> GetUserUpcomingTripsAsync(int userId);
+        Task<MyUpcomingTripsDto> GetMyUpcomingTripsAsync(int userId);
     }
 }

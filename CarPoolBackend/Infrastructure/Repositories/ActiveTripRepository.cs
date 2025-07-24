@@ -320,5 +320,160 @@ namespace Infrastructure.Repositories
                 .OrderBy(t => t.DepartureDate)
                 .ToList();
         }
+
+        public async Task<MyUpcomingTripsDto> GetMyUpcomingTripsAsync(int userId)
+        {
+            var twoHoursAgo = DateTime.UtcNow.AddHours(-2);
+            
+            // Get trips where user is driver (top 5, most upcoming)
+            var driverTrips = await _dbContext.ActiveTrip
+                .AsNoTracking()
+                .Include(t => t.TripLocations)
+                .ThenInclude(tl => tl.Location)
+                .Include(t => t.Driver)
+                .ThenInclude(d => d!.Info)
+                .Include(t => t.Car)
+                .Include(t => t.TripAmenities)
+                .ThenInclude(ta => ta.AmenityValue)
+                .ThenInclude(av => av.Amenity)
+                .Where(t => t.DriverId == userId && t.DepartureDate > twoHoursAgo)
+                .OrderBy(t => t.DepartureDate)
+                .Take(5)
+                .Select(t => new MyTripDto
+                {
+                    Preview = new TripListItemDto
+                    {
+                        Id = t.Id,
+                        DepartureDate = t.DepartureDate,
+                        Driver = t.Driver!.Info != null ? new UserPreviewDto(t.DriverId, new UserInfoDto()
+                        {
+                            BirthDate = t.Driver.Info.BirthDate,
+                            LastName = t.Driver.Info.LastName,
+                            FirstName = t.Driver.Info.FirstName,
+                            ProfileUrl = t.Driver.Info.ProfileUrl,
+                        },
+                        new UserRatingDto()
+                        {
+                            Average = t.Driver.Rating,
+                            Count = t.Driver.RatingCount,
+                        }) : null,
+                        Price = t.Price,
+                        TotalSeats = t.TotalSeats,
+                        TakenSeats = t.TakenSeats,
+                        Car = new CarDto
+                        {
+                            Id = t.Car.Id,
+                            LicenseNumber = t.Car.LicenseNumber,
+                            Maker = t.Car.Maker,
+                            Model = t.Car.Model,
+                            Year = t.Car.Year
+                        },
+                        Locations = t.TripLocations
+                            .OrderBy(tl => tl.Priority)
+                            .Select(tl => new TripLocationDto()
+                            {
+                                Id = tl.LocationId,
+                                Name = tl.Location.Name,
+                                Coordinates = new CoordinatesDto
+                                {
+                                    Latitude = tl.Location.Latitude,
+                                    Longitude = tl.Location.Longitude
+                                }
+                            }).ToList(),
+                        Amenities = t.TripAmenities.Select(ta => new AmenityDto
+                        {
+                            Id = ta.AmenityValue.AmenityId,
+                            Name = ta.AmenityValue.Amenity.Name,
+                            Value = ta.AmenityValue.Value,
+                            IsBoolean = ta.AmenityValue.Amenity.IsBoolean,
+                            ValueName = ta.AmenityValue.Name,
+                            AmenityValueId = ta.AmenityValueId
+                        }).ToList()
+                    },
+                    ReservationId = null
+                })
+                .ToListAsync();
+
+            // Get trips where user is passenger (has approved reservation, top 5, most upcoming)
+            var passengerTrips = await _dbContext.ActiveTripReservation
+                .AsNoTracking()
+                .Include(r => r.Trip)
+                .ThenInclude(t => t.TripLocations)
+                .ThenInclude(tl => tl.Location)
+                .Include(r => r.Trip)
+                .ThenInclude(t => t.Driver)
+                .ThenInclude(d => d!.Info)
+                .Include(r => r.Trip)
+                .ThenInclude(t => t.Car)
+                .Include(r => r.Trip)
+                .ThenInclude(t => t.TripAmenities)
+                .ThenInclude(ta => ta.AmenityValue)
+                .ThenInclude(av => av.Amenity)
+                .Where(r => r.UserId == userId 
+                       && r.Status == ReservationStatus.Approved 
+                       && r.Trip.DepartureDate > twoHoursAgo)
+                .OrderBy(r => r.Trip.DepartureDate)
+                .Take(5)
+                .Select(r => new MyTripDto
+                {
+                    Preview = new TripListItemDto
+                    {
+                        Id = r.Trip.Id,
+                        DepartureDate = r.Trip.DepartureDate,
+                        Driver = r.Trip.Driver!.Info != null ? new UserPreviewDto(r.Trip.DriverId, new UserInfoDto()
+                        {
+                            BirthDate = r.Trip.Driver.Info.BirthDate,
+                            LastName = r.Trip.Driver.Info.LastName,
+                            FirstName = r.Trip.Driver.Info.FirstName,
+                            ProfileUrl = r.Trip.Driver.Info.ProfileUrl,
+                        },
+                        new UserRatingDto()
+                        {
+                            Average = r.Trip.Driver.Rating,
+                            Count = r.Trip.Driver.RatingCount,
+                        }) : null,
+                        Price = r.Trip.Price,
+                        TotalSeats = r.Trip.TotalSeats,
+                        TakenSeats = r.Trip.TakenSeats,
+                        Car = new CarDto
+                        {
+                            Id = r.Trip.Car.Id,
+                            LicenseNumber = r.Trip.Car.LicenseNumber,
+                            Maker = r.Trip.Car.Maker,
+                            Model = r.Trip.Car.Model,
+                            Year = r.Trip.Car.Year
+                        },
+                        Locations = r.Trip.TripLocations
+                            .OrderBy(tl => tl.Priority)
+                            .Select(tl => new TripLocationDto()
+                            {
+                                Id = tl.LocationId,
+                                Name = tl.Location.Name,
+                                Coordinates = new CoordinatesDto
+                                {
+                                    Latitude = tl.Location.Latitude,
+                                    Longitude = tl.Location.Longitude
+                                }
+                            }).ToList(),
+                        Amenities = r.Trip.TripAmenities.Select(ta => new AmenityDto
+                        {
+                            Id = ta.AmenityValue.AmenityId,
+                            Name = ta.AmenityValue.Amenity.Name,
+                            Value = ta.AmenityValue.Value,
+                            IsBoolean = ta.AmenityValue.Amenity.IsBoolean,
+                            ValueName = ta.AmenityValue.Name,
+                            AmenityValueId = ta.AmenityValueId
+                        }).ToList()
+                    },
+                    ReservationId = r.Id
+                })
+                .ToListAsync();
+
+            return new MyUpcomingTripsDto
+            {
+                AsDriver = driverTrips,
+                AsPassenger = passengerTrips
+            };
+        }
     }
 }

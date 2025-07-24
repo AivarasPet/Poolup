@@ -11,16 +11,17 @@ using System.Text.Json;
 
 namespace CarPool.Api.BackgroundServices
 {
-    public class MessageNotificationSender : BackgroundService
+    public class MessageNotificationSender : BackgroundService, IDisposable
     {
         private readonly ILogger<MessageNotificationSender> _logger;
         private readonly KafkaOptions _kafkaOptions;
         private readonly IHubContext<NotifyHub> _hubContext;
         private readonly ConversationParticipantCache _conversationParticipantCache;
-        private readonly IFirebaseNotificationService _firebaseNotificationService;
         private readonly IServiceScopeFactory _serviceScopeFactory;
+        private readonly SemaphoreSlim _semaphore;
         private const string GroupId = "messageNotificationSender";
         private const string SignalRNotificationMethodName = "message-notification";
+        private const int MaxConcurrentWorkers = 5;
 
         private ConsumerConfig _config = new ConsumerConfig
         {
@@ -35,16 +36,15 @@ namespace CarPool.Api.BackgroundServices
             IOptions<KafkaOptions> kafkaOptions, 
             IHubContext<NotifyHub> hubContext, 
             ConversationParticipantCache conversationParticipantCache, 
-            IFirebaseNotificationService firebaseNotificationService,
             IServiceScopeFactory serviceScopeFactory,
             ILogger<MessageNotificationSender> logger)
         {
             _kafkaOptions = kafkaOptions.Value;
             _hubContext = hubContext;
             _conversationParticipantCache = conversationParticipantCache;
-            _firebaseNotificationService = firebaseNotificationService;
             _serviceScopeFactory = serviceScopeFactory;
             _logger = logger;
+            _semaphore = new SemaphoreSlim(MaxConcurrentWorkers, MaxConcurrentWorkers);
             _config.BootstrapServers = _kafkaOptions.BootstrapServers;
         }
 
@@ -65,7 +65,8 @@ namespace CarPool.Api.BackgroundServices
                         Message? message = TryDeserializeMessage(result.Message.Value);
                         if (message != null)
                         {
-                            await ProcessMessageNotificationAsync(message, stoppingToken);
+                            // Process message with semaphore concurrency control
+                            _ = Task.Run(async () => await ProcessMessageWithSemaphoreAsync(message, stoppingToken), stoppingToken);
                         }           
                     }
                     else
@@ -81,6 +82,19 @@ namespace CarPool.Api.BackgroundServices
             finally
             {
                 consumer.Close();
+            }
+        }
+
+        private async Task ProcessMessageWithSemaphoreAsync(Message message, CancellationToken cancellationToken)
+        {
+            await _semaphore.WaitAsync(cancellationToken);
+            try
+            {
+                await ProcessMessageNotificationAsync(message, cancellationToken);
+            }
+            finally
+            {
+                _semaphore.Release();
             }
         }
 
@@ -133,6 +147,15 @@ namespace CarPool.Api.BackgroundServices
         {
             try
             {
+                using var scope = _serviceScopeFactory.CreateScope();
+                var firebaseService = scope.ServiceProvider.GetService<IFirebaseNotificationService>();
+                
+                if (firebaseService == null)
+                {
+                    _logger.LogDebug("Firebase notification service not available, skipping push notification for user {userId}", userId);
+                    return;
+                }
+
                 // Create notification title and body
                 var title = "New Message";
                 var body = !string.IsNullOrEmpty(message.Content) 
@@ -149,7 +172,7 @@ namespace CarPool.Api.BackgroundServices
                 };
 
                 // Send Firebase notification
-                var success = await _firebaseNotificationService.SendNotificationToUserAsync(
+                var success = await firebaseService.SendNotificationToUserAsync(
                     userId, 
                     title, 
                     body, 
@@ -181,6 +204,12 @@ namespace CarPool.Api.BackgroundServices
                 _logger.LogError(ex, $"Error deserializing message. Message: {json}");
                 return null;
             }
+        }
+
+        public new void Dispose()
+        {
+            _semaphore?.Dispose();
+            base.Dispose();
         }
     }
 }

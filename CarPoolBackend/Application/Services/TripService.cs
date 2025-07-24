@@ -102,5 +102,10 @@ namespace Carpool.Application.Services
         {
             return await _activeTripRepository.GetUserUpcomingTripsAsync(userId);
         }
+
+        public async Task<MyUpcomingTripsDto> GetMyUpcomingTripsAsync(int userId)
+        {
+            return await _activeTripRepository.GetMyUpcomingTripsAsync(userId);
+        }
     }
 }

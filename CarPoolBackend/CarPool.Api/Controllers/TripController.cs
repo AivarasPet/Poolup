@@ -208,9 +208,9 @@ namespace CarPool.Api.Controllers
         }
 
         [HttpGet("my-upcoming")]
-        public async Task<ActionResult<List<UserTripDto>>> GetMyUpcomingTrips()
+        public async Task<ActionResult<MyUpcomingTripsDto>> GetMyUpcomingTrips()
         {
-            var trips = await _tripService.GetUserUpcomingTripsAsync(_userTokenService.UserId);
+            var trips = await _tripService.GetMyUpcomingTripsAsync(_userTokenService.UserId);
             return Ok(trips);
         }
 
