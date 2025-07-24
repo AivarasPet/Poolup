@@ -8,7 +8,7 @@ namespace CarPool.Api.DTOs.Validators
     /// </summary>
     public class LocationIdsValidator : ValidationAttribute
     {
-        private const int MaxLocationId = 10000; // Future-proof upper bound
+        private const int MaxLocationId = 78; // Future-proof upper bound
         
         public override bool IsValid(object? value)
         {
@@ -26,9 +26,9 @@ namespace CarPool.Api.DTOs.Validators
             // Validate each ID is non-negative and within bounds
             foreach (var id in locationIds)
             {
-                if (id < 0 || id > MaxLocationId)
+                if (id <= 0 || id > MaxLocationId)
                 {
-                    ErrorMessage = $"Location ID {id} is invalid. Must be between 0 and {MaxLocationId}.";
+                    ErrorMessage = $"Location ID {id} is invalid. Must be between 1 and {MaxLocationId}.";
                     return false;
                 }
             }
