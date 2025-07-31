@@ -1,0 +1,126 @@
+# CarPool API Test Instructions
+
+This folder contains automated test scripts to verify the complete API functionality.
+
+## Prerequisites
+
+1. **API Running**: Make sure the CarPool API is running on http://localhost:5248
+2. **Database**: Ensure PostgreSQL and Kafka containers are running via docker-compose
+3. **Dependencies**: The API needs to be fully started and healthy
+
+## Quick Start
+
+### Windows (Double-click to run)
+1. **PowerShell** (Recommended): Double-click `api_test.ps1`
+2. **Batch**: Double-click `api_test.bat`
+3. **Bash** (WSL/Git Bash): Run `./api_test.sh`
+
+### Linux/Mac
+```bash
+chmod +x api_test.sh
+./api_test.sh
+```
+
+## What The Tests Do
+
+The scripts automatically test the complete API workflow:
+
+### 🔐 Authentication Flow
+- Phone login request (+1234567890)
+- OTP verification (uses mock code: 1111)
+- JWT token extraction and usage
+
+### 🛡️ FluentValidation Testing
+- Tests all validation rules across controllers
+- Verifies error messages and field validation
+- Ensures invalid data is properly rejected
+
+### 🚗 Smart CRUD Operations
+- **Car Management**: Create → Retrieve → Delete
+- **User Profile**: Update user information
+- **Trip Management**: Create with smart ID injection → Retrieve → Delete
+- **Automatic ID Management**: Scripts extract and reuse IDs from responses
+
+### 🧪 Comprehensive Scenarios
+- Valid data operations
+- Invalid data validation
+- Error handling
+- Database integration
+- Authentication flows
+- Cleanup operations
+
+## Test Sequence
+
+1. ✅ **API Health Check** - Verify API is responding
+2. ✅ **Authentication** - Phone + OTP (1111) → JWT token
+3. ✅ **Validation Testing** - Test FluentValidation on all endpoints
+4. ✅ **Car Creation** - Create car and extract car ID
+5. ✅ **User Info Update** - Update user profile information
+6. ✅ **Trip Creation** - Create trip using car ID automatically
+7. ✅ **CRUD Operations** - Test GET/POST/DELETE operations
+8. ✅ **Cleanup** - Remove test data (car, trip)
+
+## Smart Features
+
+- **Auto ID Management**: Extracts IDs from responses and injects them into subsequent requests
+- **Cross-Platform**: Works on Windows, Linux, and Mac
+- **Error Handling**: Stops on first failure with clear error messages
+- **Color Output**: Uses colors to highlight success/error states
+- **Cleanup**: Automatically removes test data
+
+## Configuration
+
+You can modify these variables in the scripts:
+
+```bash
+API_BASE="http://localhost:5248"      # API URL
+PHONE_NUMBER="+1234567890"            # Test phone number
+OTP_CODE="1111"                       # Mock OTP code
+```
+
+## Troubleshooting
+
+### API Not Responding
+- Check if the API is running: `curl http://localhost:5248/health`
+- Verify containers are up: `docker-compose ps`
+- Check API logs for startup errors
+
+### Authentication Failed
+- Verify the mock OTP service is configured
+- Check if phone number format is correct
+- Ensure JWT configuration is valid
+
+### Database Errors
+- Verify PostgreSQL container is running
+- Check database connection string in appsettings.json
+- Run database migrations if needed
+
+### Permission Errors (Linux/Mac)
+```bash
+chmod +x api_test.sh
+```
+
+## Expected Output
+
+When successful, you should see:
+```
+[SUCCESS] All tests completed successfully! 🎉
+
+Test Summary:
+✅ API Health Check
+✅ Authentication (Phone + OTP)
+✅ FluentValidation
+✅ Car Creation & Management
+✅ User Info Updates
+✅ Trip Creation & Management
+✅ CRUD Operations
+✅ Cleanup
+```
+
+## Development Usage
+
+These scripts are perfect for:
+- **CI/CD Integration**: Automated testing in pipelines
+- **Manual Testing**: Quick verification after changes
+- **API Documentation**: Live examples of API usage
+- **Cross-Platform Development**: Test on Windows/Linux/Mac
