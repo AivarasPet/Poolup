@@ -50,16 +50,11 @@ namespace Carpool.Application.Services
                 return ServiceResult<Trip>.Error(SystemErrorCodes.TripLocationPrioritiesMustBeUnique);
             }
 
-            // Making sure only one amenity value is selected
-            if (domainObject.TripAmenities
-                    .Select(q => _webCache.Amenities
-                        .SelectMany(z => z.Values)
-                        .FirstOrDefault(av => av.Id == q.AmenityValueId))
-                    .Where(av => av != null)
-                    .GroupBy(av => av!.Id)
-                    .Any(g => g.Count() > 1))
+            // Validate amenity values exist and are distinct
+            var amenityValidationResult = ValidateAmenities(domainObject.TripAmenities);
+            if (amenityValidationResult != null)
             {
-                return ServiceResult<Trip>.Error(SystemErrorCodes.AmenitiesMustBeDistinct);
+                return ServiceResult<Trip>.Error(amenityValidationResult.Value);
             }
 
             var car = await _carRepository.GetByIdAsync(domainObject.CarId, domainObject.DriverId);
@@ -106,6 +101,51 @@ namespace Carpool.Application.Services
         public async Task<MyUpcomingTripsDto> GetMyUpcomingTripsAsync(int userId)
         {
             return await _activeTripRepository.GetMyUpcomingTripsAsync(userId);
+        }
+
+        private SystemErrorCodes? ValidateAmenities(List<TripAmenity> tripAmenities)
+        {
+            if (tripAmenities == null || !tripAmenities.Any())
+                return SystemErrorCodes.InvalidModel;
+
+            // Get all valid amenity value IDs from cache
+            var allValidAmenityValueIds = _webCache.Amenities
+                .SelectMany(a => a.Values)
+                .Select(v => v.Id)
+                .ToHashSet();
+
+            // Check if all amenity value IDs exist
+            foreach (var amenity in tripAmenities)
+            {
+                if (!allValidAmenityValueIds.Contains(amenity.AmenityValueId))
+                {
+                    return SystemErrorCodes.InvalidModel;
+                }
+            }
+
+            // Check for duplicate amenities (user can't select multiple values for same amenity)
+            var amenityValueDetails = tripAmenities
+                .Select(ta => new
+                {
+                    AmenityValueId = ta.AmenityValueId,
+                    AmenityId = _webCache.Amenities
+                        .SelectMany(a => a.Values.Select(v => new { AmenityId = a.Id, ValueId = v.Id }))
+                        .FirstOrDefault(av => av.ValueId == ta.AmenityValueId)?.AmenityId
+                })
+                .Where(x => x.AmenityId != null)
+                .ToList();
+
+            var duplicateAmenities = amenityValueDetails
+                .GroupBy(x => x.AmenityId)
+                .Where(g => g.Count() > 1)
+                .ToList();
+
+            if (duplicateAmenities.Any())
+            {
+                return SystemErrorCodes.AmenitiesMustBeDistinct;
+            }
+
+            return null; // No validation errors
         }
     }
 }

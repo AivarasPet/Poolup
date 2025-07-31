@@ -32,33 +32,6 @@ namespace CarPool.Api.Controllers
         [HttpPost]
         public async Task<IActionResult> Save([FromBody] TripSaveDto tripSaveDto)
         {
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(ErrorResponseFactory.Get(
-                    Enum.CarpoolApiErrorCodes.InvalidModel, 
-                    ModelState?.ToString() ?? "Invalid request data"));
-            }
-
-            if (tripSaveDto.Locations == null || !tripSaveDto.Locations.Any())
-            {
-                return BadRequest(ErrorResponseFactory.Get(
-                    Enum.CarpoolApiErrorCodes.InvalidTripLocations, 
-                    "At least two locations must be provided"));
-            }
-
-            if (tripSaveDto.Locations.Count < 2)
-            {
-                return BadRequest(ErrorResponseFactory.Get(
-                    Enum.CarpoolApiErrorCodes.InvalidTripLocations, 
-                    "At least two locations (origin and destination) must be provided"));
-            }
-
-            if (tripSaveDto.AmenityValueIds == null || !tripSaveDto.AmenityValueIds.Any())
-            {
-                return BadRequest(ErrorResponseFactory.Get(
-                    Enum.CarpoolApiErrorCodes.InvalidModel, 
-                    "At least one amenity value must be provided"));
-            }
 
             List<TripLocation> tripLocations = tripSaveDto.Locations
                .Select((locationId, index) => new TripLocation()
@@ -67,22 +40,15 @@ namespace CarPool.Api.Controllers
                    Priority =(byte) index
                }).ToList();
 
-            // Validate and create amenity objects from user-selected values
+            // Create amenity objects from validated user-selected values
             List<TripAmenity> tripAmenities = new List<TripAmenity>();
             
             foreach (var valueId in tripSaveDto.AmenityValueIds)
             {
-                // Find the amenity value across all amenities
+                // Find the amenity value across all amenities (validation ensures these exist)
                 var amenityValue = _webCache.Amenities
                     .SelectMany(a => a.Values.Select(v => new { Amenity = a, Value = v }))
-                    .FirstOrDefault(av => av.Value.Id == valueId);
-                
-                if (amenityValue == null)
-                {
-                    return BadRequest(ErrorResponseFactory.Get(
-                        Enum.CarpoolApiErrorCodes.InvalidModel, 
-                        $"Invalid amenity value ID: {valueId}"));
-                }
+                    .First(av => av.Value.Id == valueId);
                 
                 tripAmenities.Add(new TripAmenity()
                 {
@@ -93,20 +59,6 @@ namespace CarPool.Api.Controllers
                     ValueName = amenityValue.Value.Name,
                     IsBoolean = amenityValue.Amenity.IsBoolean
                 });
-            }
-            
-            // Validate no duplicate amenities (user can't select multiple values for same amenity)
-            var duplicateAmenities = tripAmenities
-                .GroupBy(ta => ta.AmenityId)
-                .Where(g => g.Count() > 1)
-                .Select(g => g.Key)
-                .ToList();
-                
-            if (duplicateAmenities.Any())
-            {
-                return BadRequest(ErrorResponseFactory.Get(
-                    Enum.CarpoolApiErrorCodes.AmenitiesMustBeDistinct, 
-                    $"Cannot select multiple values for the same amenity. Duplicate amenity IDs: {string.Join(", ", duplicateAmenities)}"));
             }
 
             Trip trip =

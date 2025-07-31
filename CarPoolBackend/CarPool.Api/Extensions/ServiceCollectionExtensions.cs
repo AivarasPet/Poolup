@@ -65,6 +65,9 @@ namespace CarPool.Api.Extensions
             
             // Firebase notification service
             services.AddScoped<IFirebaseNotificationService, FirebaseNotificationService>();
+            
+            // Photo URL transformation service
+            services.AddScoped<IPhotoUrlService, PhotoUrlService>();
 
             return services;
         }

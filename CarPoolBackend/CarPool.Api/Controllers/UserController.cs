@@ -62,15 +62,6 @@ namespace CarPool.Api.Controllers
         [HttpPost("user-info")]
         public async Task<ActionResult<UserInfoSaveDto>> SetUserInfo([FromBody] UserInfoSaveDto userInfo)
         {
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(
-                    ErrorResponseFactory.Get(
-                        Enum.CarpoolApiErrorCodes.InvalidModel,
-                        ModelState?.ToString() ?? ""
-                    )
-                );
-            }
 
             var userInfoDomain = await _userService.SaveInfoAsync(new UserInfo()
             {
@@ -87,15 +78,6 @@ namespace CarPool.Api.Controllers
         [HttpPost("device-token")]
         public async Task<ActionResult> RegisterDeviceToken([FromBody] DeviceTokenRegistrationDto request)
         {
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(
-                    ErrorResponseFactory.Get(
-                        Enum.CarpoolApiErrorCodes.InvalidModel,
-                        ModelState?.ToString() ?? ""
-                    )
-                );
-            }
 
             if (!int.TryParse(request.UserId, out int userId))
             {

@@ -32,5 +32,6 @@
         InvalidStarRating = 27,
         UserNotFound = 28,
         InvalidReviewData = 29,
+        InvalidModel = 30,
     }
 }

@@ -1,4 +1,5 @@
 using Carpool.Application.Interfaces.Repositories;
+using Carpool.Application.Services;
 using Carpool.Domain.Dto;
 using Carpool.Domain.Dto.Trips;
 using Carpool.Domain.Enum;
@@ -10,10 +11,12 @@ namespace Infrastructure.Repositories
     public class ArchivedTripRepository : IArchivedTripRepository
     {
         private readonly CarPoolDbContext _dbContext;
+        private readonly IPhotoUrlService _photoUrlService;
 
-        public ArchivedTripRepository(CarPoolDbContext dbContext)
+        public ArchivedTripRepository(CarPoolDbContext dbContext, IPhotoUrlService photoUrlService)
         {
             _dbContext = dbContext;
+            _photoUrlService = photoUrlService;
         }
 
         public async Task<List<UserTripDto>> GetUserArchivedTripsAsync(int userId)
@@ -35,7 +38,7 @@ namespace Infrastructure.Repositories
                         BirthDate = t.Driver.Info.BirthDate,
                         LastName = t.Driver.Info.LastName,
                         FirstName = t.Driver.Info.FirstName,
-                        ProfileUrl = t.Driver.Info.ProfileUrl,
+                        ProfileUrl = _photoUrlService.TransformPhotoUrl(t.Driver.Info.ProfileUrl, t.DriverId),
                     },
                     new UserRatingDto()
                     {
@@ -83,7 +86,7 @@ namespace Infrastructure.Repositories
                         BirthDate = r.Trip.Driver.Info.BirthDate,
                         LastName = r.Trip.Driver.Info.LastName,
                         FirstName = r.Trip.Driver.Info.FirstName,
-                        ProfileUrl = r.Trip.Driver.Info.ProfileUrl,
+                        ProfileUrl = _photoUrlService.TransformPhotoUrl(r.Trip.Driver.Info.ProfileUrl, r.Trip.DriverId),
                     },
                     new UserRatingDto()
                     {

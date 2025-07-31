@@ -22,12 +22,6 @@ public class CarController(ICarService carService, IUserTokenService userTokenSe
     [HttpPost]
     public async Task<IActionResult> Save([FromBody] CarSaveDto carSaveDto)
     {
-        if (!ModelState.IsValid)
-        {
-            return BadRequest(
-                ErrorResponseFactory.Get(Enum.CarpoolApiErrorCodes.InvalidModel, ModelState?.ToString() ?? "")
-            );
-        }
 
         var userCarCount = await _carService.GetCountAsync(_userTokenService.UserId);
 

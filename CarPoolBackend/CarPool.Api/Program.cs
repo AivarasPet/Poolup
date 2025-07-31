@@ -11,11 +11,16 @@ using CarPool.Api.Middleware;
 using CarPool.Api.Options;
 using CarPool.Api.Seed;
 using CarPool.Api.SignalR;
+using CarPool.Api.Filters;
+using CarPool.Api.Validators;
+using FluentValidation;
+using FluentValidation.AspNetCore;
 using IdGen.DependencyInjection;
 using Infrastructure.BaseDbContexts;
 using Infrastructure.Repositories;
 using InquiryAPI.Middleware;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -33,12 +38,29 @@ namespace CarPool
             var builder = WebApplication.CreateBuilder(args);
 
             // Registering services
-            builder.Services.AddControllers()
+            builder.Services.AddControllers(options =>
+                {
+                    // Add global ModelState validation filter
+                    options.Filters.Add<ModelStateValidationFilter>();
+                })
                 .AddJsonOptions(options =>
                 {
                     // Configure enums to serialize as strings for output but accept both string and numeric input
                     options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
                 });
+
+            // Configure FluentValidation to populate ModelState without auto-validation
+            builder.Services.AddFluentValidationAutoValidation(config => 
+            {
+                config.DisableDataAnnotationsValidation = true;
+            });
+            builder.Services.AddValidatorsFromAssemblyContaining<TripSaveDtoValidator>();
+            
+            // Configure model validation behavior to not return automatic validation responses
+            builder.Services.Configure<ApiBehaviorOptions>(options =>
+            {
+                options.SuppressModelStateInvalidFilter = true;
+            });
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen(options =>
             {

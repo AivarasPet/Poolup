@@ -57,6 +57,8 @@ namespace CarPool.Api.Mappers
                     CarpoolApiErrorCodes.CannotUpdateTheSameStatusCode,
                 SystemErrorCodes.FailedToInsertAutoReviewAndRevoke =>
                     CarpoolApiErrorCodes.FailedToInsertAutoReviewAndRevoke,
+                SystemErrorCodes.InvalidModel =>
+                    CarpoolApiErrorCodes.InvalidModel,
                 _ => CarpoolApiErrorCodes.UnknownError,
             };
 

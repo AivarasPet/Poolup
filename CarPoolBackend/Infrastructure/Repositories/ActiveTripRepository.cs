@@ -1,4 +1,5 @@
 using Carpool.Application.Interfaces.Repositories;
+using Carpool.Application.Services;
 using Carpool.Domain.DomainObjects;
 using Carpool.Domain.Dto;
 using Carpool.Domain.Dto.Trips;
@@ -14,10 +15,12 @@ namespace Infrastructure.Repositories
     public class ActiveTripRepository : IActiveTripRepository
     {
         private readonly CarPoolDbContext _dbContext;
+        private readonly IPhotoUrlService _photoUrlService;
 
-        public ActiveTripRepository(CarPoolDbContext dbContext)
+        public ActiveTripRepository(CarPoolDbContext dbContext, IPhotoUrlService photoUrlService)
         {
             _dbContext = dbContext;
+            _photoUrlService = photoUrlService;
         }
 
         public async Task<Trip?> GetByIdAsync(int id)
@@ -235,7 +238,7 @@ namespace Infrastructure.Repositories
                         BirthDate = t.Driver.Info.BirthDate,
                         LastName = t.Driver.Info.LastName,
                         FirstName = t.Driver.Info.FirstName,
-                        ProfileUrl = t.Driver.Info.ProfileUrl,
+                        ProfileUrl = _photoUrlService.TransformPhotoUrl(t.Driver.Info.ProfileUrl, t.DriverId),
                     },
                     new UserRatingDto()
                     {
@@ -285,7 +288,7 @@ namespace Infrastructure.Repositories
                         BirthDate = r.Trip.Driver.Info.BirthDate,
                         LastName = r.Trip.Driver.Info.LastName,
                         FirstName = r.Trip.Driver.Info.FirstName,
-                        ProfileUrl = r.Trip.Driver.Info.ProfileUrl,
+                        ProfileUrl = _photoUrlService.TransformPhotoUrl(r.Trip.Driver.Info.ProfileUrl, r.Trip.DriverId),
                     },
                     new UserRatingDto()
                     {
@@ -350,7 +353,7 @@ namespace Infrastructure.Repositories
                             BirthDate = t.Driver.Info.BirthDate,
                             LastName = t.Driver.Info.LastName,
                             FirstName = t.Driver.Info.FirstName,
-                            ProfileUrl = t.Driver.Info.ProfileUrl,
+                            ProfileUrl = _photoUrlService.TransformPhotoUrl(t.Driver.Info.ProfileUrl, t.DriverId),
                         },
                         new UserRatingDto()
                         {
@@ -425,7 +428,7 @@ namespace Infrastructure.Repositories
                             BirthDate = r.Trip.Driver.Info.BirthDate,
                             LastName = r.Trip.Driver.Info.LastName,
                             FirstName = r.Trip.Driver.Info.FirstName,
-                            ProfileUrl = r.Trip.Driver.Info.ProfileUrl,
+                            ProfileUrl = _photoUrlService.TransformPhotoUrl(r.Trip.Driver.Info.ProfileUrl, r.Trip.DriverId),
                         },
                         new UserRatingDto()
                         {
