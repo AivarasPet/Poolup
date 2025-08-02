@@ -38,7 +38,7 @@ namespace Carpool.Application.Services
         public async Task<MessageServiceDto> SendMessageAsync(SendMessageCommand command)
         {
             var message = _mapper.Map<Message>(command);
-            message.UpdateIdAfterDbInsert(_bigIntIdGenerator.CreateId());
+            message.Id = _bigIntIdGenerator.CreateId();
             message.Timestamp = DateTime.UtcNow;
 
             // Publish event

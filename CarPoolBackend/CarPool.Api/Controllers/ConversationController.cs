@@ -59,8 +59,9 @@ namespace CarPool.Api.Controllers
         {
             int conversationId = await _conversationService.GetOrCreateConversationAsync(conversationStartDto.UserId, _userTokenService.UserId);
 
-            Message message = new(_idGenerator.CreateId())
+            Message message = new()
             {
+                Id = _idGenerator.CreateId(),
                 ConversationId = conversationId,
                 Content = conversationStartDto.Content,
                 MessageType = MessageType.Basic,

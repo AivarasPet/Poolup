@@ -11,8 +11,7 @@ namespace Carpool.Application.Mappers
             // Command DTOs to Domain Models
             CreateMap<SaveUserInfoCommand, UserInfo>();
             CreateMap<SaveCarCommand, Car>();
-            CreateMap<SendMessageCommand, Message>()
-                .ConstructUsing(src => new Message(0)); // Use 0 as default id, will be updated by repository
+            CreateMap<SendMessageCommand, Message>();
             
             // Domain Models to Service DTOs
             CreateMap<UserInfo, UserInfoServiceDto>();

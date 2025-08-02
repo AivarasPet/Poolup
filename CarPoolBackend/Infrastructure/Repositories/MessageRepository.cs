@@ -161,8 +161,9 @@ namespace Carpool.Infrastructure.Repositories
             if (messageEntity == null)
                 return null;
 
-            return new Message(messageEntity.Id)
+            return new Message()
             {
+                Id = messageEntity.Id,
                 Content = messageEntity.Content,
                 ConversationId = messageEntity.ConversationId,
                 SenderId = messageEntity.SenderId,

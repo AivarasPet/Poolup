@@ -3,13 +3,13 @@ using Domain.DomainObjects;
 
 namespace Carpool.Domain.DomainObjects
 {
-    public class Message : BaseDomainObject<long>
+    public class Message
     {
-        public Message(long id)
-            : base()
+        public Message() : base()
         {
-            UpdateIdAfterDbInsert(id);
+            // Default constructor for new messages
         }
+        public long Id { get; set; }
 
         public string? Content { get; set; }
         public int SenderId { get; set; }

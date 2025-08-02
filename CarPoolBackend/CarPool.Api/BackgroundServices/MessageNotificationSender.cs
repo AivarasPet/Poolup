@@ -156,8 +156,6 @@ namespace CarPool.Api.BackgroundServices
                     return;
                 }
 
-                _logger.LogInformation("TEMP: Firebase service found, attempting to send notification");
-
                 // Create notification title and body
                 var title = "New Message";
                 var body = !string.IsNullOrEmpty(message.Content) 

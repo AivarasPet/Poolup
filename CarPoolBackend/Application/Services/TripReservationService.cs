@@ -112,8 +112,9 @@ namespace Carpool.Application.Services
 
                 int conversationId = await _conversationRepository.GetOrCreateConversationForTripReservationAsync(_userTokenService.UserId, domainObject.TripId);
 
-                Message message = new(messageId)
+                Message message = new()
                 {
+                    Id = messageId,
                     ConversationId = conversationId,
                     Content = "",
                     MessageType = MessageType.TripReservation,

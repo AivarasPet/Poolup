@@ -75,7 +75,7 @@ namespace CarPool.Api.Controllers
 
             // Call application service
             var serviceDto = await _userService.SaveInfoAsync(command);
-            
+
             // Convert Application Service DTO to API Response DTO
             var apiResponse = _mapper.Map<UserInfoResponseDto>(serviceDto);
 
@@ -85,19 +85,10 @@ namespace CarPool.Api.Controllers
         [HttpPost("device-tokens")]
         public async Task<ActionResult> RegisterDeviceToken([FromBody] DeviceTokenRegistrationDto request)
         {
-
-            if (!int.TryParse(request.UserId, out int userId))
-            {
-                return BadRequest(
-                    ErrorResponseFactory.Get(
-                        Enum.CarpoolApiErrorCodes.InvalidModel,
-                        "Invalid user ID"
-                    )
-                );
-            }
+            var userId = _userTokenService.UserId;
 
             var result = await _userService.UpdateDeviceTokenAsync(userId, request.DeviceToken, request.DeviceType);
-            
+
             if (!result)
             {
                 return NotFound(
