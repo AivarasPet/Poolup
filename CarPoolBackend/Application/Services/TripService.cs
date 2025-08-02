@@ -6,7 +6,7 @@ using Carpool.Domain.DomainObjects;
 using Carpool.Domain.Dto;
 using Carpool.Domain.Dto.Trips;
 using Carpool.Domain.Enum;
-using Carpool.Domain.Filters;
+using Carpool.Application.Queries;
 
 namespace Carpool.Application.Services
 {
@@ -87,7 +87,7 @@ namespace Carpool.Application.Services
             };
         }
 
-        public async Task<PagedListDto<TripListItemDto>> SearchAsync(TripFilter predicate)
+        public async Task<PagedListDto<TripListItemDto>> SearchAsync(SearchTripsQuery predicate)
         {
             var results = await _activeTripRepository.SearchAsync(predicate);
             return results;

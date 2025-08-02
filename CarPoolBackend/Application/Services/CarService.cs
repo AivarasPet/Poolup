@@ -1,19 +1,26 @@
-﻿using Carpool.Application.Interfaces;
+﻿using AutoMapper;
+using Carpool.Application.DTOs;
+using Carpool.Application.Interfaces;
 using Carpool.Application.Interfaces.Repositories;
 using Carpool.Application.Objects;
 using Carpool.Domain.DomainObjects;
-using Carpool.Domain.Filters;
+using Carpool.Application.Queries;
 
 namespace Carpool.Application.Services
 {
-    public class CarService(ICarRepository carRepository) : ICarService
+    public class CarService(ICarRepository carRepository, IMapper mapper) : ICarService
     {
         private readonly ICarRepository _carRepository = carRepository;
+        private readonly IMapper _mapper = mapper;
 
-        public async Task<Car> SaveAsync(Car domainObject) =>
-            await _carRepository.SaveAsync(domainObject);
+        public async Task<CarServiceDto> SaveAsync(SaveCarCommand command)
+        {
+            var car = _mapper.Map<Car>(command);
+            var savedCar = await _carRepository.SaveAsync(car);
+            return _mapper.Map<CarServiceDto>(savedCar);
+        }
 
-        public async Task<IEnumerable<Car>> SearchAsync(CarFilter predicate) =>
+        public async Task<IEnumerable<Car>> SearchAsync(GetCarsQuery predicate) =>
             await _carRepository.SearchAsync(predicate);
 
         public async Task<Car?> GetByIdAsync(int id, int userId) =>

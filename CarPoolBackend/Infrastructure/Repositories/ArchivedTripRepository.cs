@@ -1,8 +1,9 @@
+using AutoMapper;
+using Carpool.Application.DTOs;
 using Carpool.Application.Interfaces.Repositories;
 using Carpool.Application.Services;
-using Carpool.Domain.Dto;
-using Carpool.Domain.Dto.Trips;
 using Carpool.Domain.Enum;
+using Carpool.Application.Queries;
 using Infrastructure.BaseDbContexts;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,14 +13,16 @@ namespace Infrastructure.Repositories
     {
         private readonly CarPoolDbContext _dbContext;
         private readonly IPhotoUrlService _photoUrlService;
+        private readonly IMapper _mapper;
 
-        public ArchivedTripRepository(CarPoolDbContext dbContext, IPhotoUrlService photoUrlService)
+        public ArchivedTripRepository(CarPoolDbContext dbContext, IPhotoUrlService photoUrlService, IMapper mapper)
         {
             _dbContext = dbContext;
             _photoUrlService = photoUrlService;
+            _mapper = mapper;
         }
 
-        public async Task<List<UserTripDto>> GetUserArchivedTripsAsync(int userId)
+        public async Task<List<UserTripServiceDto>> GetUserArchivedTripsAsync(int userId)
         {
             // Get trips where user was driver
             var driverTrips = await _dbContext.ArchivedTrip
@@ -29,18 +32,18 @@ namespace Infrastructure.Repositories
                 .Include(t => t.Driver)
                 .ThenInclude(d => d!.Info)
                 .Where(t => t.DriverId == userId)
-                .Select(t => new UserTripDto
+                .Select(t => new UserTripServiceDto
                 {
                     TripId = t.Id,
                     DepartureDate = t.DepartureDate,
-                    Driver = t.Driver!.Info != null ? new UserPreviewDto(t.DriverId, new UserInfoDto()
+                    Driver = t.Driver!.Info != null ? new UserPreviewServiceDto(t.DriverId, new UserInfoServiceDto()
                     {
                         BirthDate = t.Driver.Info.BirthDate,
                         LastName = t.Driver.Info.LastName,
                         FirstName = t.Driver.Info.FirstName,
                         ProfileUrl = _photoUrlService.TransformPhotoUrl(t.Driver.Info.ProfileUrl, t.DriverId),
                     },
-                    new UserRatingDto()
+                    new UserRatingServiceDto()
                     {
                         Average = t.Driver.Rating,
                         Count = t.Driver.RatingCount,
@@ -50,11 +53,11 @@ namespace Infrastructure.Repositories
                     TakenSeats = t.TakenSeats,
                     Locations = t.TripLocations
                         .OrderBy(tl => tl.Priority)
-                        .Select(tl => new TripLocationDto()
+                        .Select(tl => new TripLocationServiceDto()
                         {
                             Id = tl.LocationId,
                             Name = tl.Location.Name,
-                            Coordinates = new CoordinatesDto
+                            Coordinates = new CoordinatesServiceDto
                             {
                                 Latitude = tl.Location.Latitude,
                                 Longitude = tl.Location.Longitude
@@ -77,18 +80,18 @@ namespace Infrastructure.Repositories
                 .ThenInclude(t => t.Driver)
                 .ThenInclude(d => d!.Info)
                 .Where(r => r.UserId == userId && r.Status == ReservationStatus.Approved)
-                .Select(r => new UserTripDto
+                .Select(r => new UserTripServiceDto
                 {
                     TripId = r.Trip.Id,
                     DepartureDate = r.Trip.DepartureDate,
-                    Driver = r.Trip.Driver!.Info != null ? new UserPreviewDto(r.Trip.DriverId, new UserInfoDto()
+                    Driver = r.Trip.Driver!.Info != null ? new UserPreviewServiceDto(r.Trip.DriverId, new UserInfoServiceDto()
                     {
                         BirthDate = r.Trip.Driver.Info.BirthDate,
                         LastName = r.Trip.Driver.Info.LastName,
                         FirstName = r.Trip.Driver.Info.FirstName,
                         ProfileUrl = _photoUrlService.TransformPhotoUrl(r.Trip.Driver.Info.ProfileUrl, r.Trip.DriverId),
                     },
-                    new UserRatingDto()
+                    new UserRatingServiceDto()
                     {
                         Average = r.Trip.Driver.Rating,
                         Count = r.Trip.Driver.RatingCount,
@@ -98,11 +101,11 @@ namespace Infrastructure.Repositories
                     TakenSeats = r.Trip.TakenSeats,
                     Locations = r.Trip.TripLocations
                         .OrderBy(tl => tl.Priority)
-                        .Select(tl => new TripLocationDto()
+                        .Select(tl => new TripLocationServiceDto()
                         {
                             Id = tl.LocationId,
                             Name = tl.Location.Name,
-                            Coordinates = new CoordinatesDto
+                            Coordinates = new CoordinatesServiceDto
                             {
                                 Latitude = tl.Location.Latitude,
                                 Longitude = tl.Location.Longitude
@@ -120,6 +123,27 @@ namespace Infrastructure.Repositories
                 .Concat(passengerTrips)
                 .OrderByDescending(t => t.DepartureDate)
                 .ToList();
+        }
+
+        public async Task<PagedResult<UserTripServiceDto>> GetUserArchivedTripsPagedAsync(GetArchivedTripsQuery query)
+        {
+            // For now, use the existing method and apply pagination in memory
+            // In a real implementation, you might want to implement true database pagination
+            var allTrips = await GetUserArchivedTripsAsync(query.UserId);
+            var totalCount = allTrips.Count;
+
+            var pagedTrips = allTrips
+                .Skip((query.CurrentPage - 1) * query.PageSize)
+                .Take(query.PageSize)
+                .ToList();
+
+            return new PagedResult<UserTripServiceDto>
+            {
+                Page = query.CurrentPage,
+                PageSize = pagedTrips.Count,
+                TotalCount = totalCount,
+                Items = pagedTrips
+            };
         }
     }
 }

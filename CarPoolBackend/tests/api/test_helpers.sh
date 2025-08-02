@@ -62,11 +62,11 @@ log_summary() {
 }
 
 get_auth_token() {
-    curl -s -X POST "$API_BASE/api/auth/phone-login" \
+    curl -s -X POST "$API_BASE/api/auth/otp" \
         -H "Content-Type: application/json" \
         -d "{\"phoneNumber\": \"$PHONE_NUMBER\"}" >/dev/null
     
-    local response=$(curl -s -X POST "$API_BASE/api/auth/verify-otp" \
+    local response=$(curl -s -X PUT "$API_BASE/api/auth/otp" \
         -H "Content-Type: application/json" \
         -d "{\"phoneNumber\": \"$PHONE_NUMBER\", \"code\": \"$OTP_CODE\"}")
     

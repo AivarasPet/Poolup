@@ -10,19 +10,24 @@ source "$(dirname "$0")/test_helpers.sh"
 setup_test_trip() {
     local token=$(get_auth_token)
     
-    # Create a car first
-    local car_response=$(curl -s -X POST "$API_BASE/api/cars" \
-        -H "Content-Type: application/json" \
-        -H "Authorization: Bearer $token" \
-        -d '{
-            "licenseNumber": "RESERVE123",
-            "maker": "Honda",
-            "model": "Civic",
-            "year": 2021,
-            "color": 2
-        }')
+    # Try to get existing cars first
+    local cars_response=$(curl -s -H "Authorization: Bearer $token" "$API_BASE/api/cars")
+    local car_id=$(echo "$cars_response" | grep -o '"id":[0-9]*' | head -1 | cut -d':' -f2)
     
-    local car_id=$(echo "$car_response" | grep -o '"id":[0-9]*' | head -1 | cut -d':' -f2)
+    # If no cars exist, create one
+    if [[ -z "$car_id" ]]; then
+        local car_response=$(curl -s -X POST "$API_BASE/api/cars" \
+            -H "Content-Type: application/json" \
+            -H "Authorization: Bearer $token" \
+            -d '{
+                "licenseNumber": "RESERVE123",
+                "maker": "Honda",
+                "model": "Civic",
+                "year": 2021,
+                "color": 2
+            }')
+        car_id=$(echo "$car_response" | grep -o '"id":[0-9]*' | head -1 | cut -d':' -f2)
+    fi
     
     # Create a trip
     local future_date=$(date -d "tomorrow" -u +"%Y-%m-%dT%H:%M:%SZ" 2>/dev/null || date -u -v+1d +"%Y-%m-%dT%H:%M:%SZ" 2>/dev/null || echo "2025-12-31T12:00:00Z")
@@ -52,7 +57,7 @@ test_create_reservation() {
     local token=$(get_auth_token)
     local trip_id=$(cat /tmp/test_trip_id 2>/dev/null || echo "1")
     
-    local response=$(curl -s -X POST "$API_BASE/api/trip-reservations/reserve-seats" \
+    local response=$(curl -s -X POST "$API_BASE/api/trip-reservations" \
         -H "Content-Type: application/json" \
         -H "Authorization: Bearer $token" \
         -d "{
@@ -76,7 +81,7 @@ test_reservation_validation_missing_fields() {
     
     local token=$(get_auth_token)
     
-    local response=$(curl -s -X POST "$API_BASE/api/trip-reservations/reserve-seats" \
+    local response=$(curl -s -X POST "$API_BASE/api/trip-reservations" \
         -H "Content-Type: application/json" \
         -H "Authorization: Bearer $token" \
         -d '{}')
@@ -95,7 +100,7 @@ test_reservation_validation_invalid_trip_id() {
     
     local token=$(get_auth_token)
     
-    local response=$(curl -s -X POST "$API_BASE/api/trip-reservations/reserve-seats" \
+    local response=$(curl -s -X POST "$API_BASE/api/trip-reservations" \
         -H "Content-Type: application/json" \
         -H "Authorization: Bearer $token" \
         -d '{
@@ -119,7 +124,7 @@ test_reservation_validation_invalid_seats() {
     local trip_id=$(cat /tmp/test_trip_id 2>/dev/null || echo "1")
     
     # Test seats < 1
-    local response=$(curl -s -X POST "$API_BASE/api/trip-reservations/reserve-seats" \
+    local response=$(curl -s -X POST "$API_BASE/api/trip-reservations" \
         -H "Content-Type: application/json" \
         -H "Authorization: Bearer $token" \
         -d "{
@@ -135,7 +140,7 @@ test_reservation_validation_invalid_seats() {
     fi
     
     # Test seats > 4
-    response=$(curl -s -X POST "$API_BASE/api/trip-reservations/reserve-seats" \
+    response=$(curl -s -X POST "$API_BASE/api/trip-reservations" \
         -H "Content-Type: application/json" \
         -H "Authorization: Bearer $token" \
         -d "{
@@ -161,7 +166,7 @@ test_reservation_validation_long_message() {
     # Create message > 500 characters
     local long_message=$(python3 -c "print('a' * 501)" 2>/dev/null || perl -E "say 'a' x 501")
     
-    local response=$(curl -s -X POST "$API_BASE/api/trip-reservations/reserve-seats" \
+    local response=$(curl -s -X POST "$API_BASE/api/trip-reservations" \
         -H "Content-Type: application/json" \
         -H "Authorization: Bearer $token" \
         -d "{
@@ -185,8 +190,10 @@ test_accept_reservation() {
     local token=$(get_auth_token)
     local reservation_id=$(cat /tmp/reservation_id 2>/dev/null || echo "1")
     
-    local response=$(curl -s -X POST "$API_BASE/api/trip-reservations/$reservation_id/accept" \
-        -H "Authorization: Bearer $token")
+    local response=$(curl -s -X PATCH "$API_BASE/api/trip-reservations/$reservation_id/status" \
+        -H "Content-Type: application/json" \
+        -H "Authorization: Bearer $token" \
+        -d '{"status": "Approved"}')
     
     if echo "$response" | grep -q '"status"' && ! echo "$response" | grep -q "errorCode"; then
         log_pass "Reservation accepted successfully"
@@ -204,7 +211,7 @@ test_reject_reservation() {
     local trip_id=$(cat /tmp/test_trip_id 2>/dev/null || echo "1")
     
     # Create another reservation to reject
-    local reservation_response=$(curl -s -X POST "$API_BASE/api/trip-reservations/reserve-seats" \
+    local reservation_response=$(curl -s -X POST "$API_BASE/api/trip-reservations" \
         -H "Content-Type: application/json" \
         -H "Authorization: Bearer $token" \
         -d "{
@@ -226,8 +233,10 @@ test_reject_reservation() {
         fi
     fi
     
-    local response=$(curl -s -X POST "$API_BASE/api/trip-reservations/$new_reservation_id/reject" \
-        -H "Authorization: Bearer $token")
+    local response=$(curl -s -X PATCH "$API_BASE/api/trip-reservations/$new_reservation_id/status" \
+        -H "Content-Type: application/json" \
+        -H "Authorization: Bearer $token" \
+        -d '{"status": "Declined"}')
     
     if echo "$response" | grep -q '"status"' && ! echo "$response" | grep -q "errorCode"; then
         log_pass "Reservation rejected successfully"
@@ -245,7 +254,7 @@ test_revoke_reservation() {
     local trip_id=$(cat /tmp/test_trip_id 2>/dev/null || echo "1")
     
     # Create another reservation to revoke
-    local reservation_response=$(curl -s -X POST "$API_BASE/api/trip-reservations/reserve-seats" \
+    local reservation_response=$(curl -s -X POST "$API_BASE/api/trip-reservations" \
         -H "Content-Type: application/json" \
         -H "Authorization: Bearer $token" \
         -d "{
@@ -285,7 +294,7 @@ test_reservation_with_no_message() {
     local token=$(get_auth_token)
     local trip_id=$(cat /tmp/test_trip_id 2>/dev/null || echo "1")
     
-    local response=$(curl -s -X POST "$API_BASE/api/trip-reservations/reserve-seats" \
+    local response=$(curl -s -X POST "$API_BASE/api/trip-reservations" \
         -H "Content-Type: application/json" \
         -H "Authorization: Bearer $token" \
         -d "{
@@ -312,7 +321,7 @@ test_reservation_edge_cases() {
     local trip_id=$(cat /tmp/test_trip_id 2>/dev/null || echo "1")
     
     # Test minimum seats (1)
-    local response=$(curl -s -X POST "$API_BASE/api/trip-reservations/reserve-seats" \
+    local response=$(curl -s -X POST "$API_BASE/api/trip-reservations" \
         -H "Content-Type: application/json" \
         -H "Authorization: Bearer $token" \
         -d "{
@@ -331,7 +340,7 @@ test_reservation_edge_cases() {
     fi
     
     # Test maximum seats (4)
-    response=$(curl -s -X POST "$API_BASE/api/trip-reservations/reserve-seats" \
+    response=$(curl -s -X POST "$API_BASE/api/trip-reservations" \
         -H "Content-Type: application/json" \
         -H "Authorization: Bearer $token" \
         -d "{

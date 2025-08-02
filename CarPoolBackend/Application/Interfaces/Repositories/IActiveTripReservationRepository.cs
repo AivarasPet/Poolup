@@ -1,6 +1,6 @@
+using Carpool.Application.DTOs;
 using Carpool.Domain.DomainObjects;
-using Carpool.Domain.Dto;
-using Carpool.Domain.Filters;
+using Carpool.Application.Queries;
 
 namespace Carpool.Application.Interfaces.Repositories
 {
@@ -8,8 +8,8 @@ namespace Carpool.Application.Interfaces.Repositories
     {
         Task<TripReservation> SaveAsync(TripReservation domainObject);
         Task<TripReservation?> GetByIdAsync(int id);
-        Task<IEnumerable<TripReservation>> SearchAsync(TripReservationFilter predicate);
-        Task<TripReservationViewDto?> GetViewByIdAsync(int id);
+        Task<IEnumerable<TripReservation>> SearchAsync(GetTripReservationsQuery predicate);
+        Task<TripReservationViewServiceDto?> GetViewByIdAsync(int id);
         Task<TripReservation?> GetMostRecentValidReservationForConversationAsync(int conversationId, int userId);
     }
 }

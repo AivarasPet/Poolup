@@ -1,7 +1,9 @@
-﻿using Carpool.Application.Interfaces.Repositories;
+﻿using AutoMapper;
+using AutoMapper.QueryableExtensions;
+using Carpool.Application.DTOs;
+using Carpool.Application.Interfaces.Repositories;
 using Carpool.Domain.DomainObjects;
-using Carpool.Domain.Dto;
-using Carpool.Domain.Filters;
+using Carpool.Application.Queries;
 using Carpool.Infrastructure.Entities;
 using Infrastructure.BaseDbContexts;
 using Microsoft.EntityFrameworkCore;
@@ -11,33 +13,32 @@ namespace Carpool.Infrastructure.Repositories
     public class MessageRepository : IMessageRepository
     {
         private readonly CarPoolDbContext _context;
+        private readonly IMapper _mapper;
 
-        public MessageRepository(CarPoolDbContext context)
+        public MessageRepository(CarPoolDbContext context, IMapper mapper)
         {
             _context = context;
+            _mapper = mapper;
         }
 
-        public async Task<PagedListDto<MessageDto>> List(MessageFilter messageFilter, int userId)
+        public async Task<PagedResult<MessageServiceDto>> GetPagedMessagesAsync(GetMessagesQuery messageFilter, int userId)
         {
-
-
             var messagesQuery = (
                 from cp in _context.ConversationParticipant
                 join msg in _context.Message on cp.ConversationId equals msg.ConversationId
                 where cp.ConversationId == messageFilter.ConversationId && cp.UserId == userId
                 orderby msg.Timestamp descending
-                select new MessageDto
-                {
-                    Id = msg.Id,
-                    Content = msg.Content,
-                    SenderId = msg.SenderId,
-                    MessageType = msg.MessageType,
-                    Timestamp = msg.Timestamp,
-                }
+                select msg
             ).AsQueryable();
 
             var totalCount = await messagesQuery.CountAsync();
-            var data = await messagesQuery.Skip((messageFilter.CurrentPage - 1) * messageFilter.PageSize).Take(messageFilter.PageSize).ToListAsync();
+            
+            // Use AutoMapper ProjectTo for efficient EF Select
+            var data = await messagesQuery
+                .Skip((messageFilter.CurrentPage - 1) * messageFilter.PageSize)
+                .Take(messageFilter.PageSize)
+                .ProjectTo<MessageServiceDto>(_mapper.ConfigurationProvider)
+                .ToListAsync();
 
             // Read status functionality
             if (messageFilter.CurrentPage == 1)
@@ -54,13 +55,12 @@ namespace Carpool.Infrastructure.Repositories
             }
 
 
-            PagedListDto<MessageDto> toReturn = new()
+            PagedResult<MessageServiceDto> toReturn = new()
             {
-                CurrentPage = messageFilter.CurrentPage,
-                PageSize = data.Count,
+                Page = messageFilter.CurrentPage,
+                PageSize = messageFilter.PageSize,
                 TotalCount = totalCount,
-                TotalPages = (int)Math.Ceiling(totalCount / (double)messageFilter.PageSize),
-                Data = data
+                Items = data
             };
 
             return toReturn;

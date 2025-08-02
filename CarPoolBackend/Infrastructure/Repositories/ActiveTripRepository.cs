@@ -4,7 +4,7 @@ using Carpool.Domain.DomainObjects;
 using Carpool.Domain.Dto;
 using Carpool.Domain.Dto.Trips;
 using Carpool.Domain.Enum;
-using Carpool.Domain.Filters;
+using Carpool.Application.Queries;
 using Carpool.Infrastructure.Factories;
 using Infrastructure.BaseDbContexts;
 using Infrastructure.Entities;
@@ -150,7 +150,7 @@ namespace Infrastructure.Repositories
             return domainObject;
         }
 
-        public async Task<PagedListDto<TripListItemDto>> SearchAsync(TripFilter tripFilter)
+        public async Task<PagedListDto<TripListItemDto>> SearchAsync(SearchTripsQuery tripFilter)
         {
             IQueryable<ActiveTripEntity> queryable = _dbContext.ActiveTrip
                 .AsNoTracking()

@@ -43,7 +43,7 @@ setup_test_data() {
     local trip_id=$(echo "$trip_response" | grep -o '"id":[0-9]*' | head -1 | cut -d':' -f2)
     
     # Get current user ID from user profile
-    local user_response=$(curl -s -H "Authorization: Bearer $token" "$API_BASE/api/user")
+    local user_response=$(curl -s -H "Authorization: Bearer $token" "$API_BASE/api/users")
     local user_id=$(echo "$user_response" | grep -o '"id":[0-9]*' | head -1 | cut -d':' -f2)
     
     echo "$trip_id" > /tmp/test_trip_id

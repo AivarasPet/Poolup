@@ -1,7 +1,7 @@
 ﻿using Carpool.Application.Interfaces.Repositories;
 using Carpool.Application.Objects;
 using Carpool.Domain.DomainObjects;
-using Carpool.Domain.Filters;
+using Carpool.Application.Queries;
 using Carpool.Infrastructure.Entities;
 using Carpool.Infrastructure.Factories;
 using Infrastructure.BaseDbContexts;
@@ -53,7 +53,7 @@ namespace Carpool.Infrastructure.Repositories
             return domainObject;
         }
 
-        public async Task<IEnumerable<Car>> SearchAsync(CarFilter predicate)
+        public async Task<IEnumerable<Car>> SearchAsync(GetCarsQuery predicate)
         {
             var queryable = _dbContext.Car.Where(q => predicate.UserId == q.UserId && !q.IsDeleted);
 

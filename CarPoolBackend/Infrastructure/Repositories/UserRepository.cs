@@ -1,7 +1,9 @@
-﻿using Carpool.Application.Interfaces.Repositories;
+﻿using AutoMapper;
+using AutoMapper.QueryableExtensions;
+using Carpool.Application.DTOs;
+using Carpool.Application.Interfaces.Repositories;
 using Carpool.Domain.DomainObjects;
-using Carpool.Domain.Dto;
-using Carpool.Domain.Filters;
+using Carpool.Application.Queries;
 using Infrastructure.BaseDbContexts;
 using Infrastructure.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -11,10 +13,12 @@ namespace Infrastructure.Repositories
     public class UserRepository : IUserRepository
     {
         private readonly CarPoolDbContext _dbContext;
+        private readonly IMapper _mapper;
 
-        public UserRepository(CarPoolDbContext dbContext)
+        public UserRepository(CarPoolDbContext dbContext, IMapper mapper)
         {
             _dbContext = dbContext;
+            _mapper = mapper;
         }
 
         public async Task DeleteAsync(Guid id)
@@ -37,7 +41,7 @@ namespace Infrastructure.Repositories
 
         public async Task<User?> GetByIdAsync(int id)
         {
-            IEnumerable<User> users = await SearchAsync(new UserFilter() { Id = id });
+            IEnumerable<User> users = await SearchAsync(new GetUsersQuery() { Id = id });
             return users.FirstOrDefault();
         }
 
@@ -129,7 +133,7 @@ namespace Infrastructure.Repositories
             return true;
         }
 
-        public async Task<IEnumerable<User>> SearchAsync(UserFilter predicate)
+        public async Task<IEnumerable<User>> SearchAsync(GetUsersQuery predicate)
         {
             IQueryable<UserEntity> queryable = _dbContext
                 .User.Include(u => u.Info)
@@ -170,30 +174,13 @@ namespace Infrastructure.Repositories
                 .ToListAsync();
         }
 
-        public async Task<UserPreviewDto?> GetUserPreviewAsync(int userId)
+        public async Task<UserPreviewServiceDto?> GetUserPreviewAsync(int userId)
         {
-            var userEntity = await _dbContext.User
+            return await _dbContext.User
                 .Include(u => u.Info)
-                .FirstOrDefaultAsync(u => u.Id == userId && !u.IsDeleted);
-
-            if (userEntity == null || userEntity.Info == null)
-                return null;
-
-            return new UserPreviewDto(
-                userEntity.Id,
-                new UserInfoDto
-                {
-                    FirstName = userEntity.Info.FirstName,
-                    LastName = userEntity.Info.LastName,
-                    ProfileUrl = userEntity.Info.ProfileUrl,
-                    BirthDate = userEntity.Info.BirthDate
-                },
-                new UserRatingDto
-                {
-                    Average = userEntity.Rating,
-                    Count = userEntity.RatingCount
-                }
-            );
+                .Where(u => u.Id == userId && !u.IsDeleted && u.Info != null)
+                .ProjectTo<UserPreviewServiceDto>(_mapper.ConfigurationProvider)
+                .FirstOrDefaultAsync();
         }
 
         public async Task<bool> SoftDeleteAsync(int userId)

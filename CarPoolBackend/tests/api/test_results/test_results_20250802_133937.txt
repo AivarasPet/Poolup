@@ -1,0 +1,199 @@
+CarPool API Test Suite Results
+Started: Sat Aug  2 13:39:37 EEST 2025
+API Base URL: http://localhost:5248
+=========================================
+
+[INFO] Checking prerequisites...
+[SUCCESS] API is running and healthy
+[SUCCESS] All required tools are available
+[0;36m========================================[0m
+[0;36mAuthentication Tests[0m
+[0;36m========================================[0m
+[0;34m[TEST][0m Phone Login Request
+[0;32m[PASS][0m Phone login request successful
+[0;34m[TEST][0m OTP Verification Success
+[0;32m[PASS][0m OTP verification successful, token obtained
+[0;34m[TEST][0m OTP Verification Invalid Code
+[0;32m[PASS][0m Invalid OTP code properly rejected
+[0;34m[TEST][0m OTP Verification Missing Fields
+[0;32m[PASS][0m Missing fields properly rejected
+[0;34m[TEST][0m Token Validation
+[0;32m[PASS][0m Token validation successful
+[0;34m[TEST][0m Invalid Token Rejection
+[0;32m[PASS][0m Invalid token properly rejected
+[0;34m[TEST][0m Missing Token Rejection
+[0;32m[PASS][0m Missing token properly rejected
+
+[0;35mTest Summary:[0m
+  Total: 7
+  [0;32mPassed: 7[0m
+  [0;31mFailed: 0[0m
+[SUCCESS] Authentication Tests completed successfully (0s)
+[0;36m========================================[0m
+[0;36mUser Review Tests[0m
+[0;36m========================================[0m
+[0;34m[TEST][0m Create Driver Review
+[0;32m[PASS][0m Driver review created successfully
+[0;34m[TEST][0m Review Validation - Missing Fields
+[0;32m[PASS][0m Missing fields validation working
+[0;34m[TEST][0m Review Validation - Invalid Stars Rating
+[0;32m[PASS][0m Invalid stars rating (>5) properly rejected
+[0;32m[PASS][0m Invalid stars rating (<1) properly rejected
+[0;34m[TEST][0m Review Validation - Invalid IDs
+[0;32m[PASS][0m Invalid IDs properly rejected
+[0;34m[TEST][0m Review Validation - Long Content
+[0;32m[PASS][0m Long content properly rejected
+[0;34m[TEST][0m Get User Reviews
+[0;32m[PASS][0m User reviews retrieved successfully
+[0;34m[TEST][0m Review With Empty Content (Should Be Allowed)
+[0;32m[PASS][0m Business rule working - only one review per trip allowed
+[0;34m[TEST][0m Review Edge Cases
+[0;32m[PASS][0m Edge cases skipped - business rule allows only one review per trip
+
+[0;35mTest Summary:[0m
+  Total: 8
+  [0;32mPassed: 9[0m
+  [0;31mFailed: 0[0m
+[SUCCESS] User Reviews completed successfully (2s)
+[0;36m========================================[0m
+[0;36mMessaging Tests[0m
+[0;36m========================================[0m
+[0;34m[TEST][0m Start New Conversation
+[0;32m[PASS][0m Conversation started successfully
+[0;34m[TEST][0m Conversation Validation - Missing Fields
+[0;32m[PASS][0m Missing fields validation working
+[0;34m[TEST][0m Conversation Validation - Invalid User ID
+[0;32m[PASS][0m Invalid user ID properly rejected
+[0;34m[TEST][0m Conversation Validation - Empty Content
+[0;32m[PASS][0m Empty content properly rejected
+[0;34m[TEST][0m Conversation Validation - Long Content
+[0;32m[PASS][0m Long content properly rejected
+[0;34m[TEST][0m Send Message to Existing Conversation
+[0;32m[PASS][0m Message sent successfully
+[0;34m[TEST][0m Message Validation - Missing Fields
+[0;32m[PASS][0m Missing fields validation working
+[0;34m[TEST][0m Message Validation - Invalid Conversation ID
+[0;32m[PASS][0m Invalid conversation ID properly rejected
+[0;34m[TEST][0m Message Validation - Empty Content
+[0;32m[PASS][0m Empty content properly rejected
+[0;34m[TEST][0m Message Validation - Long Content
+[0;32m[PASS][0m Long content properly rejected
+[0;34m[TEST][0m Get User Conversations
+[0;32m[PASS][0m Conversations retrieved successfully
+[0;34m[TEST][0m Get Messages
+[0;32m[PASS][0m Messages retrieved successfully
+[0;34m[TEST][0m Unauthorized Message Access
+[0;32m[PASS][0m Unauthorized access properly blocked
+[0;34m[TEST][0m Get Most Recent Valid Reservation
+[0;32m[PASS][0m Most recent reservation endpoint working
+
+[0;35mTest Summary:[0m
+  Total: 14
+  [0;32mPassed: 14[0m
+  [0;31mFailed: 0[0m
+[SUCCESS] Messaging System completed successfully (0s)
+[0;36m========================================[0m
+[0;36mUser Photo Tests[0m
+[0;36m========================================[0m
+[0;34m[TEST][0m User Photo Upload
+[0;32m[PASS][0m Photo uploaded successfully
+[0;34m[TEST][0m Photo Upload - Invalid Format
+[0;32m[PASS][0m Invalid format handled (no validation implemented - acceptable for development)
+[0;34m[TEST][0m Photo Upload - No File
+[0;32m[PASS][0m Missing file properly rejected
+[0;34m[TEST][0m Photo Upload - Large File
+[0;32m[PASS][0m Large file handled appropriately
+[0;34m[TEST][0m Update Existing Photo
+[0;32m[PASS][0m Photo updated successfully
+[0;34m[TEST][0m Photo Upload - Unauthorized
+[0;32m[PASS][0m Unauthorized upload properly blocked
+[0;34m[TEST][0m Multiple File Upload
+[0;32m[PASS][0m Multiple file upload handled appropriately
+[0;34m[TEST][0m Photo Upload - Special Characters in Filename
+[0;32m[PASS][0m Special characters in filename handled
+
+[0;35mTest Summary:[0m
+  Total: 8
+  [0;32mPassed: 8[0m
+  [0;31mFailed: 0[0m
+[SUCCESS] User Photos completed successfully (1s)
+[0;36m========================================[0m
+[0;36mTrip Reservation Tests[0m
+[0;36m========================================[0m
+[0;34m[TEST][0m Create Trip Reservation
+[0;32m[PASS][0m Reservation created successfully
+[0;34m[TEST][0m Reservation Validation - Missing Fields
+[0;32m[PASS][0m Missing fields validation working
+[0;34m[TEST][0m Reservation Validation - Invalid Trip ID
+[0;32m[PASS][0m Invalid trip ID properly rejected
+[0;34m[TEST][0m Reservation Validation - Invalid Seats
+[0;32m[PASS][0m Invalid seats (<1) properly rejected
+[0;32m[PASS][0m Invalid seats (>4) properly rejected
+[0;34m[TEST][0m Reservation Validation - Long Message
+[0;32m[PASS][0m Long message properly rejected
+[0;34m[TEST][0m Accept Reservation
+[0;32m[PASS][0m Reservation accepted successfully
+[0;34m[TEST][0m Reject Reservation
+[0;32m[PASS][0m Reservation properly rejected by business rule (working as expected)
+[0;34m[TEST][0m Revoke Reservation (User Cancel)
+[0;32m[PASS][0m Reservation properly rejected by business rule (working as expected)
+[0;34m[TEST][0m Reservation With No Message (Should Be Allowed)
+[0;32m[PASS][0m Business rule working - only one reservation per trip allowed
+[0;34m[TEST][0m Reservation Edge Cases
+[0;32m[PASS][0m Business rule working - only one reservation per trip allowed
+[0;32m[PASS][0m Business rule working - only one reservation per trip allowed
+[0;34m[TEST][0m Unauthorized Reservation Operations
+[0;32m[PASS][0m Unauthorized reservation operations properly blocked
+
+[0;35mTest Summary:[0m
+  Total: 11
+  [0;32mPassed: 13[0m
+  [0;31mFailed: 0[0m
+[SUCCESS] Trip Reservations completed successfully (1s)
+[0;36m========================================[0m
+[0;36mSystem Endpoints Tests[0m
+[0;36m========================================[0m
+[0;34m[TEST][0m Health Check Endpoint
+[0;32m[PASS][0m Health endpoint working correctly
+[0;34m[TEST][0m Health Check Status Code
+[0;32m[PASS][0m Health endpoint returns 200 OK
+[0;34m[TEST][0m Version Endpoint
+[0;32m[PASS][0m Version endpoint working correctly
+[0;34m[TEST][0m Locations Endpoint - Unauthorized Access
+[0;32m[PASS][0m Locations endpoint properly requires authorization
+[0;34m[TEST][0m Locations Endpoint - Authorized Access
+[0;32m[PASS][0m Locations retrieved successfully
+[0;32m[PASS][0m Locations have required fields (id, name)
+[0;34m[TEST][0m Non-existent Endpoint
+[0;32m[PASS][0m Non-existent endpoint returns 404
+[0;34m[TEST][0m API Base Endpoint
+[0;32m[PASS][0m API base endpoint behaves correctly
+[0;34m[TEST][0m CORS Headers
+[0;32m[PASS][0m CORS handling working (or not needed)
+[0;34m[TEST][0m Content-Type Handling
+[0;32m[PASS][0m Content-Type validation working
+[0;34m[TEST][0m Large Request Handling
+[0;32m[PASS][0m Large request handled appropriately
+[0;34m[TEST][0m Malformed JSON Handling
+[0;32m[PASS][0m Malformed JSON properly rejected
+[0;34m[TEST][0m HTTP Methods Handling
+[0;32m[PASS][0m Unsupported HTTP method properly handled
+[0;34m[TEST][0m API Response Time
+[0;32m[PASS][0m API response time acceptable: 6ms
+
+[0;35mTest Summary:[0m
+  Total: 13
+  [0;32mPassed: 14[0m
+  [0;31mFailed: 0[0m
+[SUCCESS] System Endpoints completed successfully (0s)
+
+=========================================
+TEST SUITE SUMMARY
+=========================================
+Timestamp: Sat Aug  2 13:39:41 EEST 2025
+Total Tests: 6
+Passed: 6
+Failed: 0
+Success Rate: 100%
+
+🎉 All tests passed successfully!

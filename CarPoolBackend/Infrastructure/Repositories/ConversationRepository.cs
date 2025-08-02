@@ -1,8 +1,9 @@
-﻿using Carpool.Application.Interfaces.Repositories;
-using Carpool.Domain.Dto;
-using Carpool.Domain.Filters;
+﻿using AutoMapper;
+using AutoMapper.QueryableExtensions;
+using Carpool.Application.DTOs;
+using Carpool.Application.Interfaces.Repositories;
+using Carpool.Application.Queries;
 using Carpool.Infrastructure.Entities;
-using Carpool.Infrastructure.Factories;
 using Infrastructure.BaseDbContexts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -13,18 +14,21 @@ namespace Carpool.Infrastructure.Repositories
     {
         private readonly CarPoolDbContext _context;
         private readonly ILogger<ConversationRepository> _logger;
+        private readonly IMapper _mapper;
 
         public ConversationRepository(
             CarPoolDbContext context,
-            ILogger<ConversationRepository> logger
+            ILogger<ConversationRepository> logger,
+            IMapper mapper
         )
         {
             _context = context;
             _logger = logger;
+            _mapper = mapper;
         }
 
-        public async Task<PagedListDto<ConversationListItemDto>> GetConversationsAsync(
-            ConversationFilter conversationFilter
+        public async Task<PagedResult<ConversationListItemServiceDto>> GetConversationsAsync(
+            GetConversationsQuery conversationFilter
         )
         {
             try
@@ -38,13 +42,12 @@ namespace Carpool.Infrastructure.Repositories
 
                 if (!userConversationIds.Any())
                 {
-                    return new PagedListDto<ConversationListItemDto>
+                    return new PagedResult<ConversationListItemServiceDto>
                     {
-                        CurrentPage = conversationFilter.CurrentPage,
+                        Page = conversationFilter.CurrentPage,
                         PageSize = 0,
                         TotalCount = 0,
-                        TotalPages = 0,
-                        Data = new List<ConversationListItemDto>()
+                        Items = new List<ConversationListItemServiceDto>()
                     };
                 }
 
@@ -62,7 +65,7 @@ namespace Carpool.Infrastructure.Repositories
                     .ToDictionaryAsync(cp => cp.ConversationId, cp => cp.LastReadMessageId);
 
                 // Step 4: Get latest messages for each conversation
-                var latestMessages = new Dictionary<int, MessageDto>();
+                var latestMessages = new Dictionary<int, MessageServiceDto>();
                 foreach (var conversationId in userConversationIds)
                 {
                     var latestMessage = await _context.Message
@@ -72,19 +75,20 @@ namespace Carpool.Infrastructure.Repositories
 
                     if (latestMessage != null)
                     {
-                        latestMessages[conversationId] = new MessageDto
+                        latestMessages[conversationId] = new MessageServiceDto
                         {
                             Id = latestMessage.Id,
                             Content = latestMessage.Content ?? string.Empty,
                             SenderId = latestMessage.SenderId,
                             MessageType = latestMessage.MessageType,
-                            Timestamp = latestMessage.Timestamp
+                            Timestamp = latestMessage.Timestamp,
+                            ConversationId = latestMessage.ConversationId
                         };
                     }
                 }
 
                 // Step 5: Build conversation list items
-                var conversationItems = new List<ConversationListItemDto>();
+                var conversationItems = new List<ConversationListItemServiceDto>();
                 
                 foreach (var participant in conversationParticipants)
                 {
@@ -98,7 +102,7 @@ namespace Carpool.Infrastructure.Repositories
 
                     var isSeen = lastMessage != null && lastReadMessageId >= lastMessage.Id;
 
-                    conversationItems.Add(new ConversationListItemDto
+                    conversationItems.Add(new ConversationListItemServiceDto
                     {
                         ConversationId = participant.ConversationId,
                         LastMessage = lastMessage,
@@ -113,7 +117,7 @@ namespace Carpool.Infrastructure.Repositories
                     .User
                     .Include(u => u.Info)
                     .Where(u => otherUserIds.Contains(u.Id))
-                    .Select(u => UserPreviewFactory.Create(u))
+                    .ProjectTo<UserPreviewServiceDto>(_mapper.ConfigurationProvider)
                     .ToDictionaryAsync(up => up.Id);
 
                 // Step 7: Populate user previews
@@ -133,13 +137,12 @@ namespace Carpool.Infrastructure.Repositories
                     .Take(conversationFilter.PageSize)
                     .ToList();
 
-                return new PagedListDto<ConversationListItemDto>
+                return new PagedResult<ConversationListItemServiceDto>
                 {
-                    CurrentPage = conversationFilter.CurrentPage,
+                    Page = conversationFilter.CurrentPage,
                     PageSize = paginatedData.Count,
                     TotalCount = totalCount,
-                    TotalPages = (int)Math.Ceiling(totalCount / (double)conversationFilter.PageSize),
-                    Data = paginatedData
+                    Items = paginatedData
                 };
             }
             catch (Exception ex)
@@ -147,13 +150,12 @@ namespace Carpool.Infrastructure.Repositories
                 _logger.LogError(ex, "Error getting conversations for user {UserId}", conversationFilter.UserId);
                 
                 // Return empty result on error
-                return new PagedListDto<ConversationListItemDto>
+                return new PagedResult<ConversationListItemServiceDto>
                 {
-                    CurrentPage = conversationFilter.CurrentPage,
+                    Page = conversationFilter.CurrentPage,
                     PageSize = 0,
                     TotalCount = 0,
-                    TotalPages = 0,
-                    Data = new List<ConversationListItemDto>()
+                    Items = new List<ConversationListItemServiceDto>()
                 };
             }
         }

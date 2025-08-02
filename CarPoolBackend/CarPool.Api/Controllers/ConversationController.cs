@@ -1,9 +1,10 @@
-﻿using Carpool.Application.Interfaces;
+﻿using AutoMapper;
+using Carpool.Application.Interfaces;
 using Carpool.Application.Interfaces.Services;
 using Carpool.Domain.DomainObjects;
 using Carpool.Domain.Dto;
 using Carpool.Domain.Enum;
-using Carpool.Domain.Filters;
+using Carpool.Application.Queries;
 using CarPool.Api.DTOs.TripReservation;
 using IdGen;
 using Microsoft.AspNetCore.Authorization;
@@ -21,32 +22,36 @@ namespace CarPool.Api.Controllers
         private readonly IExternalEventProducer<Message> _externalEventProducer;
         private readonly IdGenerator _idGenerator;
         private readonly ITripReservationService _tripReservationService;
+        private readonly IMapper _mapper;
 
         public ConversationsController(
             IConversationService conversationService,
             IUserTokenService userTokenService,
             IdGenerator idGenerator,
             IExternalEventProducer<Message> externalEventProducer,
-            ITripReservationService tripReservationService)
+            ITripReservationService tripReservationService,
+            IMapper mapper)
         {
             _conversationService = conversationService;
             _userTokenService = userTokenService;
             _idGenerator = idGenerator;
             _externalEventProducer = externalEventProducer;
             _tripReservationService = tripReservationService;
+            _mapper = mapper;
         }
 
         [HttpGet]
         public async Task<ActionResult<PagedListDto<ConversationListItemDto>>> GetConversations([FromQuery] CarPool.Api.DTOs.Conversation.ConversationFilter filter)
         {
-            var results = await _conversationService.GetConversations(new ConversationFilter()
+            var serviceResult = await _conversationService.GetConversations(new GetConversationsQuery()
             {
                 CurrentPage = filter.CurrentPage,
                 PageSize = filter.PageSize,
                 UserId = _userTokenService.UserId,
             });
-
-            return Ok(results);
+            
+            var apiResult = _mapper.Map<PagedListDto<ConversationListItemDto>>(serviceResult);
+            return Ok(apiResult);
         }
 
         [HttpPost]

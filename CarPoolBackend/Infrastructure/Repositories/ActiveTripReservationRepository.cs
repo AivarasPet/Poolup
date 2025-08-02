@@ -1,8 +1,8 @@
+using Carpool.Application.DTOs;
 using Carpool.Application.Interfaces.Repositories;
 using Carpool.Domain.DomainObjects;
-using Carpool.Domain.Dto;
 using Carpool.Domain.Enum;
-using Carpool.Domain.Filters;
+using Carpool.Application.Queries;
 using Carpool.Infrastructure.Factories;
 using Infrastructure.BaseDbContexts;
 using Infrastructure.Entities;
@@ -71,7 +71,7 @@ namespace Infrastructure.Repositories
             return TripReservationFactory.CreateFromActive(entity);
         }
 
-        public async Task<IEnumerable<TripReservation>> SearchAsync(TripReservationFilter predicate)
+        public async Task<IEnumerable<TripReservation>> SearchAsync(GetTripReservationsQuery predicate)
         {
             var query = _dbContext.ActiveTripReservation.AsNoTracking().AsQueryable();
 
@@ -90,7 +90,7 @@ namespace Infrastructure.Repositories
             return entities.Select(TripReservationFactory.CreateFromActive);
         }
 
-        public async Task<TripReservationViewDto?> GetViewByIdAsync(int id)
+        public async Task<TripReservationViewServiceDto?> GetViewByIdAsync(int id)
         {
             var entity = await _dbContext.ActiveTripReservation
                 .Include(r => r.Trip)
@@ -103,7 +103,13 @@ namespace Infrastructure.Repositories
             if (entity == null)
                 return null;
 
-            return TripReservationFactory.CreateView(entity.Trip, entity);
+            return new TripReservationViewServiceDto
+            {
+                Id = entity.Id,
+                TripId = entity.Trip.Id,
+                DriverName = entity.Trip.Driver?.Info?.FirstName ?? "Unknown",
+                Seats = entity.Seats
+            };
         }
 
         public async Task<TripReservation?> GetMostRecentValidReservationForConversationAsync(int conversationId)

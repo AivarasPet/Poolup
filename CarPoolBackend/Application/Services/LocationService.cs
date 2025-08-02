@@ -1,6 +1,6 @@
-﻿using Carpool.Application.Interfaces.Repositories;
+﻿using Carpool.Application.DTOs;
+using Carpool.Application.Interfaces.Repositories;
 using Carpool.Application.Interfaces.Services;
-using Carpool.Domain.Dto;
 
 namespace Carpool.Application.Services
 {
@@ -13,7 +13,7 @@ namespace Carpool.Application.Services
             _locationRepository = locationRepository;
         }
 
-        public async Task<List<LocationDto>> GetList()
+        public async Task<List<LocationServiceDto>> GetList()
             => await _locationRepository.GetList();
     }
 }

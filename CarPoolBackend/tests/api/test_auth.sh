@@ -14,7 +14,7 @@ source "$(dirname "$0")/test_helpers.sh"
 test_phone_login_request() {
     log_test "Phone Login Request"
     
-    local response=$(curl -s -X POST "$API_BASE/api/auth/phone-login" \
+    local response=$(curl -s -X POST "$API_BASE/api/auth/otp" \
         -H "Content-Type: application/json" \
         -d "{\"phoneNumber\": \"$PHONE_NUMBER\"}")
     
@@ -34,12 +34,12 @@ test_otp_verification_success() {
     log_test "OTP Verification Success"
     
     # First request OTP
-    curl -s -X POST "$API_BASE/api/auth/phone-login" \
+    curl -s -X POST "$API_BASE/api/auth/otp" \
         -H "Content-Type: application/json" \
         -d "{\"phoneNumber\": \"$PHONE_NUMBER\"}" >/dev/null
     
     # Then verify with correct OTP
-    local response=$(curl -s -X POST "$API_BASE/api/auth/verify-otp" \
+    local response=$(curl -s -X PUT "$API_BASE/api/auth/otp" \
         -H "Content-Type: application/json" \
         -d "{\"phoneNumber\": \"$PHONE_NUMBER\", \"code\": \"$OTP_CODE\"}")
     
@@ -60,7 +60,7 @@ test_otp_verification_success() {
 test_otp_verification_invalid_code() {
     log_test "OTP Verification Invalid Code"
     
-    local response=$(curl -s -X POST "$API_BASE/api/auth/verify-otp" \
+    local response=$(curl -s -X PUT "$API_BASE/api/auth/otp" \
         -H "Content-Type: application/json" \
         -d "{\"phoneNumber\": \"$PHONE_NUMBER\", \"code\": \"0000\"}")
     
@@ -76,7 +76,7 @@ test_otp_verification_invalid_code() {
 test_otp_verification_missing_fields() {
     log_test "OTP Verification Missing Fields"
     
-    local response=$(curl -s -X POST "$API_BASE/api/auth/verify-otp" \
+    local response=$(curl -s -X PUT "$API_BASE/api/auth/otp" \
         -H "Content-Type: application/json" \
         -d '{"phoneNumber": "+1234567890"}')
     
@@ -100,7 +100,7 @@ test_token_validation() {
     fi
     
     local response=$(curl -s -H "Authorization: Bearer $token" \
-        "$API_BASE/api/user")
+        "$API_BASE/api/users")
     
     if echo "$response" | grep -q "errorCode"; then
         log_fail "Valid token rejected: $response"
@@ -115,10 +115,10 @@ test_invalid_token() {
     log_test "Invalid Token Rejection"
     
     local response=$(curl -s -H "Authorization: Bearer invalid-token-123" \
-        "$API_BASE/api/user")
+        "$API_BASE/api/users")
     
     # Should get 401 Unauthorized, empty response, or error
-    local status_code=$(curl -s -o /dev/null -w "%{http_code}" -H "Authorization: Bearer invalid-token-123" "$API_BASE/api/user")
+    local status_code=$(curl -s -o /dev/null -w "%{http_code}" -H "Authorization: Bearer invalid-token-123" "$API_BASE/api/users")
     if [[ "$status_code" == "401" ]] || [[ -z "$response" ]] || echo "$response" | grep -qE "(errorCode|Unauthorized)"; then
         log_pass "Invalid token properly rejected"
         return 0
@@ -131,10 +131,10 @@ test_invalid_token() {
 test_missing_token() {
     log_test "Missing Token Rejection"
     
-    local response=$(curl -s "$API_BASE/api/user")
+    local response=$(curl -s "$API_BASE/api/users")
     
     # Should get 401 Unauthorized or empty response
-    local status_code=$(curl -s -o /dev/null -w "%{http_code}" "$API_BASE/api/user")
+    local status_code=$(curl -s -o /dev/null -w "%{http_code}" "$API_BASE/api/users")
     if [[ "$status_code" == "401" ]] || [[ -z "$response" ]] || echo "$response" | grep -qE "(Unauthorized|errorCode)"; then
         log_pass "Missing token properly rejected"
         return 0

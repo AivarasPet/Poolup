@@ -1,8 +1,8 @@
-﻿using Carpool.Application.Interfaces;
+﻿using Carpool.Application.DTOs;
+using Carpool.Application.Interfaces;
 using Carpool.Application.Interfaces.Repositories;
 using Carpool.Application.Objects;
 using Carpool.Domain.DomainObjects;
-using Carpool.Domain.Dto;
 using Carpool.Domain.Enum;
 
 namespace Carpool.Application.Services
@@ -20,7 +20,7 @@ namespace Carpool.Application.Services
             _userRepository = userRepository;
         }
 
-        public async Task<List<UserReviewListItemDto>> GetList(int userId) =>
+        public async Task<List<UserReviewListItemServiceDto>> GetList(int userId) =>
             await _userReviewRepository.GetListAsync(userId);
 
         public async Task<ServiceResult<UserReview>> SaveAsync(UserReview domainObject)
@@ -44,7 +44,7 @@ namespace Carpool.Application.Services
             return await _userReviewRepository.SaveAsync(domainObject);
         }
 
-        public async Task<UserRatingDto> GetUserRating(int userId) =>
+        public async Task<UserRatingServiceDto> GetUserRating(int userId) =>
             await _userReviewRepository.GetUserRating(userId);
     }
 }

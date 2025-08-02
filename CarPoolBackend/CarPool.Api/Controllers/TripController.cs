@@ -1,9 +1,11 @@
-﻿using Carpool.Application.Interfaces;
+﻿using AutoMapper;
+using Carpool.Application.Interfaces;
 using Carpool.Application.Interfaces.Services;
 using Carpool.Domain.DomainObjects;
 using Carpool.Domain.Dto;
 using Carpool.Domain.Dto.Trips;
-using Carpool.Domain.Filters;
+using Carpool.Application.Queries;
+using CarPool.Api.DTOs.Responses;
 using CarPool.Api.DTOs.Trip;
 using CarPool.Api.Mappers;
 using Microsoft.AspNetCore.Authorization;
@@ -20,19 +22,63 @@ namespace CarPool.Api.Controllers
         private readonly IArchivedTripService _archivedTripService;
         private readonly IUserTokenService _userTokenService;
         private readonly IWebCache _webCache;
+        private readonly IMapper _mapper;
 
-        public TripController(ITripService inquiriesService, IArchivedTripService archivedTripService, IUserTokenService userTokenService, IWebCache webCache)
+        public TripController(ITripService inquiriesService, IArchivedTripService archivedTripService, IUserTokenService userTokenService, IWebCache webCache, IMapper mapper)
         {
             _tripService = inquiriesService;
             _archivedTripService = archivedTripService;
             _userTokenService = userTokenService;
             _webCache = webCache;
+            _mapper = mapper;
         }
 
         [HttpPost]
-        public async Task<IActionResult> Save([FromBody] TripSaveDto tripSaveDto)
+        public async Task<IActionResult> Create([FromBody] TripSaveDto tripSaveDto)
         {
+            // Ensure this is a create operation (no ID)
+            if (tripSaveDto.Id > 0)
+            {
+                return BadRequest("Use PUT endpoint to update existing trips");
+            }
 
+            var trip = BuildTripFromDto(tripSaveDto, isUpdate: false);
+            var result = await _tripService.SaveAsync(trip);
+
+            if(!result.IsSuccess)
+            {
+                return BadRequest(ErrorResponseFactory.Get(result.ErrorCode!.Value));
+            }
+
+            // Return the saved trip directly - no round trip
+            var response = BuildTripResponse(result.Result!);
+            return Ok(response);
+        }
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> Update(int id, [FromBody] TripSaveDto tripSaveDto)
+        {
+            // Ensure the ID matches
+            if (tripSaveDto.Id != id || id <= 0)
+            {
+                return BadRequest("Trip ID mismatch or invalid ID");
+            }
+
+            var trip = BuildTripFromDto(tripSaveDto, isUpdate: true);
+            var result = await _tripService.SaveAsync(trip);
+
+            if(!result.IsSuccess)
+            {
+                return BadRequest(ErrorResponseFactory.Get(result.ErrorCode!.Value));
+            }
+
+            // Return the saved trip directly - no round trip
+            var response = BuildTripResponse(result.Result!);
+            return Ok(response);
+        }
+
+        private Trip BuildTripFromDto(TripSaveDto tripSaveDto, bool isUpdate)
+        {
             List<TripLocation> tripLocations = tripSaveDto.Locations
                .Select((locationId, index) => new TripLocation()
                {
@@ -61,16 +107,9 @@ namespace CarPool.Api.Controllers
                 });
             }
 
-            Trip trip =
-                tripSaveDto.Id > 0
-                    ? new Trip(tripSaveDto.Id, tripAmenities, tripLocations)
-                    {
-                        
-                    }
-                    : new Trip(tripSaveDto.CarId, _userTokenService.UserId, tripAmenities, tripLocations)
-                    {
-
-                    };
+            Trip trip = isUpdate
+                ? new Trip(tripSaveDto.Id, tripAmenities, tripLocations)
+                : new Trip(tripSaveDto.CarId, _userTokenService.UserId, tripAmenities, tripLocations);
 
             trip.DepartureDate = tripSaveDto.DepartureDate;
             trip.CarId = tripSaveDto.CarId;
@@ -78,37 +117,25 @@ namespace CarPool.Api.Controllers
             trip.TotalSeats = tripSaveDto.TotalSeats;
             trip.Description = tripSaveDto.Description;
             trip.DriverId = _userTokenService.UserId;
-            var result = await _tripService.SaveAsync(trip);
-
-            if(!result.IsSuccess)
-            {
-                return BadRequest(ErrorResponseFactory.Get(result.ErrorCode!.Value));
-            }
-
-            // Get the fully populated trip data with locations and amenities
-            var savedTripId = result.Result!.Id;
-            var fullTripData = await _tripService.GetByIdAsync(savedTripId);
             
-            if (fullTripData == null)
-            {
-                return BadRequest(ErrorResponseFactory.Get(
-                    Enum.CarpoolApiErrorCodes.TripNotFound, 
-                    "Failed to retrieve saved trip data"));
-            }
+            return trip;
+        }
 
-            var tripDto = new TripDto
+        private TripDto BuildTripResponse(Trip trip)
+        {
+            return new TripDto
             {
-                Id = fullTripData.Id,
-                Description = fullTripData.Description,
-                CreationDate = fullTripData.CreationDate,
-                DriverId = fullTripData.DriverId,
-                DepartureDate = fullTripData.DepartureDate,
-                Price = fullTripData.Price,
-                CarId = fullTripData.CarId,
-                TotalSeats = fullTripData.TotalSeats,
-                TakenSeats = fullTripData.TakenSeats,
-                Status = fullTripData.Status,
-                Amenities = fullTripData.TripAmenities.Select(ta => new AmenityDto
+                Id = trip.Id,
+                Description = trip.Description,
+                CreationDate = trip.CreationDate,
+                DriverId = trip.DriverId,
+                DepartureDate = trip.DepartureDate,
+                Price = trip.Price,
+                CarId = trip.CarId,
+                TotalSeats = trip.TotalSeats,
+                TakenSeats = trip.TakenSeats,
+                Status = trip.Status,
+                Amenities = trip.TripAmenities.Select(ta => new AmenityDto
                 {
                     Id = ta.AmenityId,
                     Name = ta.Name,
@@ -117,19 +144,17 @@ namespace CarPool.Api.Controllers
                     ValueName = ta.ValueName,
                     AmenityValueId = ta.AmenityValueId
                 }).ToList(),
-                Locations = fullTripData.TripLocations.OrderBy(tl => tl.Priority).Select(tl => new TripLocationDto
+                Locations = trip.TripLocations.OrderBy(tl => tl.Priority).Select(tl => new TripLocationDto
                 {
                     Id = tl.Id,
                     Name = tl.Name,
                     Coordinates = tl.Coordinates ?? new CoordinatesDto { Latitude = 0.0, Longitude = 0.0 }
                 }).ToList()
             };
-
-            return Ok(tripDto);
         }
 
         [HttpGet]
-        public async Task<ActionResult<PagedListDto<TripListItemDto>>> List([FromQuery] TripFilter tripFilter)
+        public async Task<ActionResult<PagedListDto<TripListItemDto>>> List([FromQuery] SearchTripsQuery tripFilter)
         {
             PagedListDto<TripListItemDto> pagedTrips = await _tripService.SearchAsync(
                 tripFilter
@@ -167,10 +192,36 @@ namespace CarPool.Api.Controllers
         }
 
         [HttpGet("my-history")]
+        [Obsolete("Use the paged version GET /api/trips/my-history/paged instead")]
         public async Task<ActionResult<List<UserTripDto>>> GetMyArchivedTrips()
         {
-            var trips = await _archivedTripService.GetUserArchivedTripsAsync(_userTokenService.UserId);
-            return Ok(trips);
+            var serviceResult = await _archivedTripService.GetUserArchivedTripsAsync(_userTokenService.UserId);
+            var apiResult = _mapper.Map<List<UserTripDto>>(serviceResult);
+            return Ok(apiResult);
+        }
+
+        [HttpGet("my-history/paged")]
+        public async Task<ActionResult<PagedResponseDto<UserTripDto>>> GetMyArchivedTripsPaged([FromQuery] GetArchivedTripsQuery query)
+        {
+            // Set user ID from token
+            query.UserId = _userTokenService.UserId;
+            
+            // Call application service
+            var serviceResult = await _archivedTripService.GetUserArchivedTripsPagedAsync(query);
+            
+            // Convert Application Service DTO to API Response DTO
+            var apiResult = new PagedResponseDto<UserTripDto>
+            {
+                Items = _mapper.Map<List<UserTripDto>>(serviceResult.Items),
+                TotalCount = serviceResult.TotalCount,
+                Page = serviceResult.Page,
+                PageSize = serviceResult.PageSize,
+                TotalPages = serviceResult.TotalPages,
+                HasNext = serviceResult.HasNext,
+                HasPrevious = serviceResult.HasPrevious
+            };
+            
+            return Ok(apiResult);
         }
     }
 }

@@ -18,11 +18,11 @@ using FluentValidation.AspNetCore;
 using IdGen.DependencyInjection;
 using Infrastructure.BaseDbContexts;
 using Infrastructure.Repositories;
+using Microsoft.EntityFrameworkCore;
 using InquiryAPI.Middleware;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Serilog;
@@ -31,7 +31,7 @@ using Vonage.Request;
 
 namespace CarPool
 {
-    class Program
+    public class Program
     {
         static async Task Main(string[] args)
         {
@@ -55,6 +55,9 @@ namespace CarPool
                 config.DisableDataAnnotationsValidation = true;
             });
             builder.Services.AddValidatorsFromAssemblyContaining<TripSaveDtoValidator>();
+            
+            // Configure AutoMapper
+            builder.Services.AddAutoMapper(typeof(Program), typeof(Carpool.Application.Services.UserService), typeof(Carpool.Infrastructure.Repositories.MessageRepository));
             
             // Configure model validation behavior to not return automatic validation responses
             builder.Services.Configure<ApiBehaviorOptions>(options =>
@@ -181,8 +184,19 @@ namespace CarPool
             // Configure the DbContext
             builder.Services.AddDbContext<CarPoolDbContext>(options =>
             {
-                options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"));
-                options.UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking);
+                // Use InMemory database for testing environment
+                if (builder.Environment.IsEnvironment("Testing") || 
+                    builder.Configuration.GetValue<bool>("UseInMemoryDatabase"))
+                {
+                    options.UseInMemoryDatabase($"TestDatabase_{Guid.NewGuid()}")
+                           .EnableSensitiveDataLogging()
+                           .EnableDetailedErrors();
+                }
+                else
+                {
+                    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"));
+                    options.UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking);
+                }
             });
 
             builder.Services.AddHealthChecks();
@@ -282,18 +296,21 @@ namespace CarPool
             // Health Checks
             app.UseHealthChecks("/health");
 
-            // Apply migrations and seed data on startup
-            using (var scope = app.Services.CreateScope())
+            // Apply migrations and seed data on startup (skip for testing)
+            if (!app.Environment.IsEnvironment("Testing"))
             {
-                var dbContext = scope.ServiceProvider.GetRequiredService<CarPoolDbContext>();
-                dbContext.Database.Migrate();
+                using (var scope = app.Services.CreateScope())
+                {
+                    var dbContext = scope.ServiceProvider.GetRequiredService<CarPoolDbContext>();
+                    dbContext.Database.Migrate();
 
-                // Seed initial data
-                var seeder = new DatabaseSeeder(dbContext);
-                await seeder.SeedDataAsync();
+                    // Seed initial data
+                    var seeder = new DatabaseSeeder(dbContext);
+                    await seeder.SeedDataAsync();
 
-                var webCache = scope.ServiceProvider.GetRequiredService<IWebCache>();
-                await webCache.Reset();
+                    var webCache = scope.ServiceProvider.GetRequiredService<IWebCache>();
+                    await webCache.Reset();
+                }
             }
 
             // Run the application

@@ -1,12 +1,12 @@
 ﻿using Carpool.Application.Objects;
 using Carpool.Domain.DomainObjects;
-using Carpool.Domain.Filters;
+using Carpool.Application.Queries;
 
 namespace Carpool.Application.Interfaces.Repositories
 {
     public interface ICarRepository
     {
-        public Task<IEnumerable<Car>> SearchAsync(CarFilter predicate);
+        public Task<IEnumerable<Car>> SearchAsync(GetCarsQuery predicate);
         
         public Task<Car?> GetByIdAsync(int id, int userId);
 

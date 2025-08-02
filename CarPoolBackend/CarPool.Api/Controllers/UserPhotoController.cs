@@ -49,8 +49,15 @@ namespace CarPool.Api.Controllers
                 var user = await _userService.GetByIdAsync(userId);
                 if (user?.Info != null)
                 {
-                    user.Info.PhotoUrl = photoUrl;
-                    await _userService.SaveInfoAsync(user.Info);
+                    var command = new Carpool.Application.DTOs.SaveUserInfoCommand
+                    {
+                        UserId = userId,
+                        FirstName = user.Info.FirstName,
+                        LastName = user.Info.LastName,
+                        ProfileUrl = photoUrl,
+                        BirthDate = user.Info.BirthDate
+                    };
+                    await _userService.SaveInfoAsync(command);
                 }
 
                 return Ok();

@@ -6,7 +6,7 @@ using Carpool.Application.Objects;
 using Carpool.Domain.DomainObjects;
 using Carpool.Domain.Dto;
 using Carpool.Domain.Enum;
-using Carpool.Domain.Filters;
+using Carpool.Application.Queries;
 using IdGen;
 using Microsoft.Extensions.Logging;
 
@@ -51,7 +51,7 @@ namespace Carpool.Application.Services
         {
             List<TripReservation> reservations = (
                 await _activeTripReservationRepository.SearchAsync(
-                    new TripReservationFilter()
+                    new GetTripReservationsQuery()
                     {
                         TripId = domainObject.TripId,
                         UserId = domainObject.UserId,

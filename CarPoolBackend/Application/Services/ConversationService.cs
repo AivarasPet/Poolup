@@ -1,7 +1,7 @@
-﻿using Carpool.Application.Interfaces;
+﻿using Carpool.Application.DTOs;
+using Carpool.Application.Interfaces;
 using Carpool.Application.Interfaces.Repositories;
-using Carpool.Domain.Dto;
-using Carpool.Domain.Filters;
+using Carpool.Application.Queries;
 
 namespace Carpool.Application.Services
 {
@@ -14,7 +14,7 @@ namespace Carpool.Application.Services
             _conversationRepository = conversationRepository;
         }
 
-        public async Task<PagedListDto<ConversationListItemDto>> GetConversations(ConversationFilter conversationSearchPredicate)
+        public async Task<PagedResult<ConversationListItemServiceDto>> GetConversations(GetConversationsQuery conversationSearchPredicate)
             => await _conversationRepository.GetConversationsAsync(conversationSearchPredicate);
 
         public async Task<int> GetOrCreateConversationAsync(int userId, int driverId)

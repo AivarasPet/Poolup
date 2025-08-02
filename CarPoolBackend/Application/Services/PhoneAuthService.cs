@@ -6,7 +6,7 @@ using Carpool.Application.Objects;
 using Carpool.Domain.DomainObjects;
 using Carpool.Domain.Dto;
 using Carpool.Domain.Enum;
-using Carpool.Domain.Filters;
+using Carpool.Application.Queries;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Carpool.Application.Services
@@ -100,7 +100,7 @@ namespace Carpool.Application.Services
             }
 
             var users = await _userService.SearchAsync(
-                new UserFilter() { PhoneNumber = phoneLoginDto.PhoneNumber }
+                new GetUsersQuery() { PhoneNumber = phoneLoginDto.PhoneNumber }
             );
             var user = users.FirstOrDefault();
 
@@ -108,7 +108,7 @@ namespace Carpool.Application.Services
             if (user == null)
             {
                 // Check if a deleted user exists with this phone number
-                var allUsers = await _userService.SearchAsync(new UserFilter()); // This excludes deleted users
+                var allUsers = await _userService.SearchAsync(new GetUsersQuery()); // This excludes deleted users
                 // If no active user found, check database directly for deleted users
                 // For now, we'll allow new user creation, but this could be enhanced
                 // to prevent immediate re-registration of deleted accounts

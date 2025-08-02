@@ -1,11 +1,10 @@
-﻿using Carpool.Application.Interfaces;
-using Carpool.Application.Interfaces.Services;
+﻿using AutoMapper;
+using CarPool.Api.DTOs.Responses;
+using Carpool.Application.DTOs;
+using Carpool.Application.Interfaces;
 using Carpool.Application.Services;
-using Carpool.Domain.DomainObjects;
 using Carpool.Domain.Dto;
-using Carpool.Domain.Enum;
-using Carpool.Domain.Filters;
-using IdGen;
+using Carpool.Application.Queries;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -19,25 +18,22 @@ namespace CarPool.Api.Controllers
         private readonly IMessageService _messageService;
         private readonly ConversationParticipantCache _conversationParticipantCache;
         private readonly IUserTokenService _userTokenService;
-        private readonly IExternalEventProducer<Message> _externalEventProducer;
-        private readonly IBigIntIdGenerator _bigintIdGenerator;
+        private readonly IMapper _mapper;
 
         public MessageController(
             IMessageService messageService,
             IUserTokenService userTokenService,
-            IExternalEventProducer<Message> externalEventProducer,
             ConversationParticipantCache conversationParticipantCache,
-            IBigIntIdGenerator bigintIdGenerator)
+            IMapper mapper)
         {
             _messageService = messageService;
             _userTokenService = userTokenService;
-            _externalEventProducer = externalEventProducer;
             _conversationParticipantCache = conversationParticipantCache;
-            _bigintIdGenerator = bigintIdGenerator;
+            _mapper = mapper;
         }
 
         [HttpPost]
-        public async Task<ActionResult> SendMessage(SendMessageDto sendMessageDto)
+        public async Task<ActionResult<MessageResponseDto>> Create([FromBody] SendMessageDto sendMessageDto)
         {
             if(_conversationParticipantCache.ConversationParticipants.TryGetValue(sendMessageDto.ConversationId, out var participants))
             {
@@ -51,22 +47,29 @@ namespace CarPool.Api.Controllers
                 return Unauthorized();
             }
 
-            Message message = new(_bigintIdGenerator.CreateId())
-            {
-                ConversationId = sendMessageDto.ConversationId,
-                Content = sendMessageDto.Content,
-                MessageType = MessageType.Basic,
-                SenderId = _userTokenService.UserId,
-                Timestamp = DateTime.UtcNow,
-            };
+            // Convert API DTO to Application Command DTO
+            var command = _mapper.Map<SendMessageCommand>(sendMessageDto);
+            command.SenderId = _userTokenService.UserId;
 
-            await _externalEventProducer.ProduceEventAsync(ExternalEvent.UserMessage, message);
+            // Call application service
+            var serviceDto = await _messageService.SendMessageAsync(command);
+            
+            // Convert Application Service DTO to API Response DTO
+            var apiResponse = _mapper.Map<MessageResponseDto>(serviceDto);
 
-            return Ok(MessageDto.FromDomain(message));
+            return Ok(apiResponse);
         }
 
         [HttpGet]
-        public async Task<PagedListDto<MessageDto>> GetMessages([FromQuery] MessageFilter filter) =>
-            await _messageService.List(filter, _userTokenService.UserId);
+        public async Task<ActionResult<PagedResponseDto<MessageResponseDto>>> GetMessages([FromQuery] GetMessagesQuery filter)
+        {
+            // Call application service
+            var serviceResult = await _messageService.GetMessagesAsync(filter, _userTokenService.UserId);
+            
+            // Convert Application Service DTO to API Response DTO using AutoMapper
+            var apiResponse = _mapper.Map<PagedResponseDto<MessageResponseDto>>(serviceResult);
+            
+            return Ok(apiResponse);
+        }
     }
 }

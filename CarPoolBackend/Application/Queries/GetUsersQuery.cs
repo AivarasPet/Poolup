@@ -1,6 +1,6 @@
-﻿namespace Carpool.Domain.Filters
+namespace Carpool.Application.Queries
 {
-    public class UserFilter
+    public class GetUsersQuery
     {
         public int? Id { get; set; }
         public string? PhoneNumber { get; set; }

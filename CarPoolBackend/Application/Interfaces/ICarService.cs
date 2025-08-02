@@ -1,13 +1,14 @@
-﻿using Carpool.Domain.DomainObjects;
-using Carpool.Domain.Filters;
+﻿using Carpool.Application.DTOs;
+using Carpool.Domain.DomainObjects;
+using Carpool.Application.Queries;
 
 namespace Carpool.Application.Interfaces
 {
     public interface ICarService
     {
-        public Task<IEnumerable<Car>> SearchAsync(CarFilter predicate);
+        public Task<IEnumerable<Car>> SearchAsync(GetCarsQuery predicate);
 
-        public Task<Car> SaveAsync(Car domainObject);
+        public Task<CarServiceDto> SaveAsync(SaveCarCommand command);
 
         public Task<Car?> GetByIdAsync(int id, int userId);
 

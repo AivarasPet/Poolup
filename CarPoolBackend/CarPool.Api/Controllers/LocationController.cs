@@ -1,4 +1,5 @@
-﻿using Carpool.Application.Interfaces.Services;
+﻿using AutoMapper;
+using Carpool.Application.Interfaces.Services;
 using Carpool.Domain.Dto;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,16 +12,20 @@ namespace CarPool.Api.Controllers
     public class LocationController : ControllerBase
     {
         private readonly ILocationService _locationService;
+        private readonly IMapper _mapper;
 
-        public LocationController(ILocationService locationService)
+        public LocationController(ILocationService locationService, IMapper mapper)
         {
             _locationService = locationService;
+            _mapper = mapper;
         }
 
         [HttpGet]
         public async Task<ActionResult<List<LocationDto>>> Get()
         {
-            return Ok(await _locationService.GetList());
+            var serviceResult = await _locationService.GetList();
+            var apiResult = _mapper.Map<List<LocationDto>>(serviceResult);
+            return Ok(apiResult);
         }
     }
 }

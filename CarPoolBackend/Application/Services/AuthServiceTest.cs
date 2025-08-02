@@ -5,7 +5,7 @@ using Carpool.Application.Objects;
 using Carpool.Domain.DomainObjects;
 using Carpool.Domain.Dto;
 using Carpool.Domain.Enum;
-using Carpool.Domain.Filters;
+using Carpool.Application.Queries;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Carpool.Application.Services
@@ -14,9 +14,9 @@ namespace Carpool.Application.Services
     {
         private readonly IUserService _userService = userService;
 
-        public async Task<ServiceResult<bool>> RequestOTP([FromBody] PhoneLoginDto phoneLoginDto)
+        public Task<ServiceResult<bool>> RequestOTP([FromBody] PhoneLoginDto phoneLoginDto)
         {
-            return ServiceResult<bool>.Success(true);
+            return Task.FromResult(ServiceResult<bool>.Success(true));
         }
 
         public async Task<ServiceResult<JwtToken>> VerifyOTP(
@@ -34,7 +34,7 @@ namespace Carpool.Application.Services
             }
 
             var users = await _userService.SearchAsync(
-                new UserFilter() { PhoneNumber = phoneLoginDto.PhoneNumber }
+                new GetUsersQuery() { PhoneNumber = phoneLoginDto.PhoneNumber }
             );
             var user = users.FirstOrDefault();
 

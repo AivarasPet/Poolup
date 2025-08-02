@@ -1,6 +1,6 @@
-﻿using Carpool.Domain.DomainObjects;
-using Carpool.Domain.Dto;
-using Carpool.Domain.Filters;
+﻿using Carpool.Application.DTOs;
+using Carpool.Domain.DomainObjects;
+using Carpool.Application.Queries;
 
 namespace Carpool.Application.Interfaces.Repositories
 {
@@ -16,11 +16,11 @@ namespace Carpool.Application.Interfaces.Repositories
 
         Task<UserInfo> SaveInfoAsync(UserInfo userInfo);
 
-        Task<IEnumerable<User>> SearchAsync(UserFilter predicate);
+        Task<IEnumerable<User>> SearchAsync(GetUsersQuery predicate);
 
         Task<bool> UpdateDeviceTokenAsync(int userId, string deviceToken, string deviceType);
 
-        Task<UserPreviewDto?> GetUserPreviewAsync(int userId);
+        Task<UserPreviewServiceDto?> GetUserPreviewAsync(int userId);
 
         Task<bool> SoftDeleteAsync(int userId);
     }

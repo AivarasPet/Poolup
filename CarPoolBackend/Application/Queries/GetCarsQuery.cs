@@ -1,6 +1,6 @@
-﻿namespace Carpool.Domain.Filters
+namespace Carpool.Application.Queries
 {
-    public class CarFilter
+    public class GetCarsQuery
     {
         public int? UserId { get; set; }
         public bool? IsDeleted { get; set; }

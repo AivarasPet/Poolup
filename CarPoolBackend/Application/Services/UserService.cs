@@ -1,11 +1,13 @@
-﻿using Carpool.Application.Interfaces;
+﻿using AutoMapper;
+using Carpool.Application.DTOs;
+using Carpool.Application.Interfaces;
 using Carpool.Application.Interfaces.Repositories;
 using Carpool.Application.Interfaces.Services;
 using Carpool.Application.Objects;
 using Carpool.Domain.DomainObjects;
 using Carpool.Domain.Dto;
 using Carpool.Domain.Enum;
-using Carpool.Domain.Filters;
+using Carpool.Application.Queries;
 using Microsoft.Extensions.Logging;
 
 namespace Carpool.Application.Services
@@ -15,18 +17,21 @@ namespace Carpool.Application.Services
         private readonly IUserRepository _userRepository;
         private readonly IPhotoStorageService _photoStorageService;
         private readonly ILogger<UserService> _logger;
+        private readonly IMapper _mapper;
 
         public UserService(
             IUserRepository userRepository,
             IPhotoStorageService photoStorageService,
-            ILogger<UserService> logger)
+            ILogger<UserService> logger,
+            IMapper mapper)
         {
             _userRepository = userRepository;
             _photoStorageService = photoStorageService;
             _logger = logger;
+            _mapper = mapper;
         }
 
-        public async Task<IEnumerable<User>> SearchAsync(UserFilter predicate)
+        public async Task<IEnumerable<User>> SearchAsync(GetUsersQuery predicate)
         {
             return await _userRepository.SearchAsync(predicate);
         }
@@ -38,13 +43,17 @@ namespace Carpool.Application.Services
 
         public async Task<User?> GetByIdAsync(int id) => await _userRepository.GetByIdAsync(id);
 
-        public async Task<UserInfo> SaveInfoAsync(UserInfo userInfo)
-            => await _userRepository.SaveInfoAsync(userInfo);
+        public async Task<UserInfoServiceDto> SaveInfoAsync(SaveUserInfoCommand command)
+        {
+            var userInfo = _mapper.Map<UserInfo>(command);
+            var savedUserInfo = await _userRepository.SaveInfoAsync(userInfo);
+            return _mapper.Map<UserInfoServiceDto>(savedUserInfo);
+        }
 
         public async Task<bool> UpdateDeviceTokenAsync(int userId, string deviceToken, string deviceType)
             => await _userRepository.UpdateDeviceTokenAsync(userId, deviceToken, deviceType);
 
-        public async Task<UserPreviewDto?> GetUserPreviewAsync(int userId)
+        public async Task<UserPreviewServiceDto?> GetUserPreviewAsync(int userId)
             => await _userRepository.GetUserPreviewAsync(userId);
 
         public async Task<ServiceResult<bool>> SoftDeleteUserAsync(int userId)

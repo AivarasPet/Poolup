@@ -256,7 +256,7 @@ test_get_messages() {
     local response=$(curl -s -H "Authorization: Bearer $token" \
         "$API_BASE/api/messages?conversationId=$conversation_id")
     
-    if echo "$response" | grep -q '"data":' && ! echo "$response" | grep -q "errorCode"; then
+    if echo "$response" | grep -q '"items":' && ! echo "$response" | grep -q "errorCode"; then
         log_pass "Messages retrieved successfully"
         return 0
     else

@@ -1,9 +1,9 @@
-﻿using Carpool.Domain.Dto;
+﻿using Carpool.Application.DTOs;
 
 namespace Carpool.Application.Interfaces.Services
 {
     public interface ILocationService
     {
-        Task<List<LocationDto>> GetList();
+        Task<List<LocationServiceDto>> GetList();
     }
 }

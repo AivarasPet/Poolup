@@ -1,6 +1,7 @@
+using Carpool.Application.DTOs;
 using Carpool.Application.Interfaces;
 using Carpool.Application.Interfaces.Repositories;
-using Carpool.Domain.Dto.Trips;
+using Carpool.Application.Queries;
 
 namespace Carpool.Application.Services
 {
@@ -13,9 +14,14 @@ namespace Carpool.Application.Services
             _archivedTripRepository = archivedTripRepository;
         }
 
-        public async Task<List<UserTripDto>> GetUserArchivedTripsAsync(int userId)
+        public async Task<List<UserTripServiceDto>> GetUserArchivedTripsAsync(int userId)
         {
             return await _archivedTripRepository.GetUserArchivedTripsAsync(userId);
+        }
+
+        public async Task<PagedResult<UserTripServiceDto>> GetUserArchivedTripsPagedAsync(GetArchivedTripsQuery query)
+        {
+            return await _archivedTripRepository.GetUserArchivedTripsPagedAsync(query);
         }
     }
 }

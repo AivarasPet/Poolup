@@ -1,3 +1,4 @@
+using Carpool.Application.DTOs;
 using Carpool.Application.Interfaces;
 using Carpool.Application.Interfaces.Services;
 using Carpool.Application.Objects;
@@ -103,8 +104,15 @@ namespace Carpool.Application.Services
                 var user = await _userService.GetByIdAsync(userId);
                 if (user?.Info != null)
                 {
-                    user.Info.PhotoUrl = photoUrl;
-                    await _userService.SaveInfoAsync(user.Info);
+                    var updateCommand = new SaveUserInfoCommand
+                    {
+                        UserId = userId,
+                        FirstName = user.Info.FirstName,
+                        LastName = user.Info.LastName,
+                        ProfileUrl = photoUrl,
+                        BirthDate = user.Info.BirthDate
+                    };
+                    await _userService.SaveInfoAsync(updateCommand);
                     return ServiceResult<bool>.Success(true);
                 }
                 else

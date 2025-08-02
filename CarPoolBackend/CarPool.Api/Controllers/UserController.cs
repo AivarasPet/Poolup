@@ -1,5 +1,8 @@
-﻿using CarPool.Api.DTOs.User;
+﻿using AutoMapper;
+using CarPool.Api.DTOs.Responses;
+using CarPool.Api.DTOs.User;
 using CarPool.Api.Mappers;
+using Carpool.Application.DTOs;
 using Carpool.Application.Interfaces;
 using Carpool.Domain.DomainObjects;
 using Microsoft.AspNetCore.Authorization;
@@ -7,7 +10,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace CarPool.Api.Controllers
 {
-    [Route("api/user")]
+    [Route("api/users")]
     [ApiController]
     [Authorize]
     public class UserController : ControllerBase
@@ -15,16 +18,19 @@ namespace CarPool.Api.Controllers
         private readonly IUserReviewService _userReviewService;
         private readonly IUserService _userService;
         private readonly IUserTokenService _userTokenService;
+        private readonly IMapper _mapper;
 
         public UserController(
             IUserReviewService userReviewService,
             IUserService userService,
-            IUserTokenService userTokenService
+            IUserTokenService userTokenService,
+            IMapper mapper
         )
         {
             _userReviewService = userReviewService;
             _userService = userService;
             _userTokenService = userTokenService;
+            _mapper = mapper;
         }
 
         [HttpGet()]
@@ -39,6 +45,7 @@ namespace CarPool.Api.Controllers
             }
 
             var userReviewAverage = await _userReviewService.GetUserRating(userId);
+            var userRatingDto = _mapper.Map<Carpool.Domain.Dto.UserRatingDto>(userReviewAverage);
 
             UserDto userViewDto = new(
                 Id: user.Id,
@@ -53,29 +60,29 @@ namespace CarPool.Api.Controllers
                         BirthDate = user.Info.BirthDate,
                     }
                     : null,
-                Rating: userReviewAverage
+                Rating: userRatingDto
             );
 
             return Ok(userViewDto);
         }
 
-        [HttpPost("user-info")]
-        public async Task<ActionResult<UserInfoSaveDto>> SetUserInfo([FromBody] UserInfoSaveDto userInfo)
+        [HttpPost("info")]
+        public async Task<ActionResult<UserInfoResponseDto>> SetUserInfo([FromBody] UserInfoSaveDto userInfo)
         {
+            // Convert API DTO to Application Command DTO
+            var command = _mapper.Map<SaveUserInfoCommand>(userInfo);
+            command.UserId = _userTokenService.UserId;
 
-            var userInfoDomain = await _userService.SaveInfoAsync(new UserInfo()
-            {
-                UserId = _userTokenService.UserId,
-                FirstName = userInfo.FirstName,
-                LastName = userInfo.LastName,
-                ProfileUrl = userInfo.ProfileUrl,
-                BirthDate = userInfo.BirthDate,
-            });
+            // Call application service
+            var serviceDto = await _userService.SaveInfoAsync(command);
+            
+            // Convert Application Service DTO to API Response DTO
+            var apiResponse = _mapper.Map<UserInfoResponseDto>(serviceDto);
 
-            return Ok(userInfo);
+            return Ok(apiResponse);
         }
 
-        [HttpPost("device-token")]
+        [HttpPost("device-tokens")]
         public async Task<ActionResult> RegisterDeviceToken([FromBody] DeviceTokenRegistrationDto request)
         {
 

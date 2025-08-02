@@ -32,8 +32,8 @@ namespace CarPool.Api.Controllers
             _appleAuthService = appleAuthService;
         }
 
-        [HttpPost("request-otp")]
-        public async Task<IActionResult> RequestOTP([FromBody] PhoneLoginDto phoneLoginDto)
+        [HttpPost("otp")]
+        public async Task<IActionResult> CreateOtp([FromBody] PhoneLoginDto phoneLoginDto)
         {
             var result = await _phoneAuthService.RequestOTP(phoneLoginDto);
 
@@ -45,8 +45,8 @@ namespace CarPool.Api.Controllers
             return Ok(result.Result);
         }
 
-        [HttpPost("verify-otp")]
-        public async Task<IActionResult> VerifyOTP(
+        [HttpPut("otp")]
+        public async Task<IActionResult> VerifyOtp(
             [FromBody] PhoneLoginVerificationDto phoneLoginDto
         )
         {
@@ -60,8 +60,8 @@ namespace CarPool.Api.Controllers
             return Ok(result.Result);
         }
 
-        [HttpPost("login-facebook-limited")]
-        public async Task<IActionResult> LoginFacebookLimited(FacebookLoginDto facebookLoginDto)
+        [HttpPost("sessions/facebook-limited")]
+        public async Task<IActionResult> CreateFacebookLimitedSession(FacebookLoginDto facebookLoginDto)
         {
             var result = await _facebookAuthService.VerifyFacebookLimitedToken(facebookLoginDto.Token, _jwtOptions.JwtSecretKey);
             if(!result.IsSuccess)
@@ -72,8 +72,8 @@ namespace CarPool.Api.Controllers
             return Ok(result.Result);
         }
 
-        [HttpPost("login-facebook-basic")]
-        public async Task<IActionResult> LoginFacebookBasic(FacebookLoginDto facebookLoginDto)
+        [HttpPost("sessions/facebook-basic")]
+        public async Task<IActionResult> CreateFacebookBasicSession(FacebookLoginDto facebookLoginDto)
         {
             var result = await _facebookAuthService.VerifyFacebookBasicToken(facebookLoginDto.Token, _jwtOptions.JwtSecretKey);
             if(!result.IsSuccess)
@@ -84,8 +84,8 @@ namespace CarPool.Api.Controllers
             return Ok(result.Result);
         }
 
-        [HttpPost("login-apple")]
-        public async Task<IActionResult> LoginApple(AppleLoginDto appleLoginDto)
+        [HttpPost("sessions/apple")]
+        public async Task<IActionResult> CreateAppleSession(AppleLoginDto appleLoginDto)
         {
             var result = await _appleAuthService.VerifyAppleToken(appleLoginDto.IdentityToken, _jwtOptions.JwtSecretKey);
             if(!result.IsSuccess)

@@ -172,12 +172,12 @@ main() {
     
     # Define test suite
     declare -a tests=(
-        "Authentication Tests:tests/api/test_auth.sh"
-        "User Reviews:tests/api/test_user_reviews.sh"
-        "Messaging System:tests/api/test_messaging.sh"
-        "User Photos:tests/api/test_user_photos.sh"
-        "Trip Reservations:tests/api/test_trip_reservations.sh"
-        "System Endpoints:tests/api/test_system_endpoints.sh"
+        "Authentication Tests:test_auth.sh"
+        "User Reviews:test_user_reviews.sh"
+        "Messaging System:test_messaging.sh"
+        "User Photos:test_user_photos.sh"
+        "Trip Reservations:test_trip_reservations.sh"
+        "System Endpoints:test_system_endpoints.sh"
     )
     
     # Run all tests

@@ -1,10 +1,13 @@
-﻿using CarPool.Api.DTOs;
+﻿using AutoMapper;
+using CarPool.Api.DTOs;
 using CarPool.Api.DTOs.Car;
+using CarPool.Api.DTOs.Responses;
 using CarPool.Api.Mappers;
+using Carpool.Application.DTOs;
 using Carpool.Application.Interfaces;
 using Carpool.Domain.DomainObjects;
 using Carpool.Domain.Enum;
-using Carpool.Domain.Filters;
+using Carpool.Application.Queries;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -13,16 +16,16 @@ namespace CarPool.Api.Controllers;
 [Route("api/cars")]
 [ApiController]
 [Authorize]
-public class CarController(ICarService carService, IUserTokenService userTokenService)
+public class CarController(ICarService carService, IUserTokenService userTokenService, IMapper mapper)
     : ControllerBase
 {
     private readonly ICarService _carService = carService;
     private readonly IUserTokenService _userTokenService = userTokenService;
+    private readonly IMapper _mapper = mapper;
 
     [HttpPost]
-    public async Task<IActionResult> Save([FromBody] CarSaveDto carSaveDto)
+    public async Task<ActionResult<CarResponseDto>> Create([FromBody] CarSaveDto carSaveDto)
     {
-
         var userCarCount = await _carService.GetCountAsync(_userTokenService.UserId);
 
         if (userCarCount >= 15)
@@ -30,26 +33,24 @@ public class CarController(ICarService carService, IUserTokenService userTokenSe
             return BadRequest(ErrorResponseFactory.Get(SystemErrorCodes.MaximumNumberOfCarsAdded));
         }
 
-        var car = new Car()
-        {
-            LicenseNumber = carSaveDto.LicenseNumber,
-            Maker = carSaveDto.Maker,
-            Model = carSaveDto.Model,
-            Year = carSaveDto.Year,
-            Color = carSaveDto.Color,
-            UserId = _userTokenService.UserId,
-        };
+        // Convert API DTO to Application Command DTO
+        var command = _mapper.Map<SaveCarCommand>(carSaveDto);
+        command.UserId = _userTokenService.UserId;
 
-        var createdCar = await _carService.SaveAsync(car);
+        // Call application service
+        var serviceDto = await _carService.SaveAsync(command);
+        
+        // Convert Application Service DTO to API Response DTO
+        var apiResponse = _mapper.Map<CarResponseDto>(serviceDto);
 
-        return Ok(createdCar);
+        return Ok(apiResponse);
     }
 
     [HttpGet]
     public async Task<ActionResult<List<ClassifierDto>>> GetUserCars()
     {
         var fetchedItems = await _carService.SearchAsync(
-            new CarFilter() { UserId = _userTokenService.UserId, IsDeleted = false }
+            new GetCarsQuery() { UserId = _userTokenService.UserId, IsDeleted = false }
         );
 
         List<CarDto> cars = fetchedItems

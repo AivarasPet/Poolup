@@ -1,26 +1,28 @@
-﻿using Carpool.Application.Interfaces.Repositories;
-using Carpool.Domain.Dto;
+﻿using AutoMapper;
+using AutoMapper.QueryableExtensions;
+using Carpool.Application.DTOs;
+using Carpool.Application.Interfaces.Repositories;
 using Infrastructure.BaseDbContexts;
 using Microsoft.EntityFrameworkCore;
 
 namespace Carpool.Infrastructure.Repositories
 {
-    public class LocationRepository(CarPoolDbContext dbContext) : ILocationRepository
+    public class LocationRepository : ILocationRepository
     {
-        private readonly CarPoolDbContext _dbContext = dbContext;
+        private readonly CarPoolDbContext _dbContext;
+        private readonly IMapper _mapper;
 
-        public async Task<List<LocationDto>> GetList()
+        public LocationRepository(CarPoolDbContext dbContext, IMapper mapper)
         {
-            return await _dbContext.Location.Select(q => new LocationDto()
-            {
-                Id = q.Id,
-                Name = q.Name,
-                Coordinates = new CoordinatesDto
-                {
-                    Latitude = q.Latitude,
-                    Longitude = q.Longitude
-                }
-            }).ToListAsync();
+            _dbContext = dbContext;
+            _mapper = mapper;
+        }
+
+        public async Task<List<LocationServiceDto>> GetList()
+        {
+            return await _dbContext.Location
+                .ProjectTo<LocationServiceDto>(_mapper.ConfigurationProvider)
+                .ToListAsync();
         }
     }
 }

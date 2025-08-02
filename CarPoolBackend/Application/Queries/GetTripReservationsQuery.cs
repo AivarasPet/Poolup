@@ -1,6 +1,6 @@
-﻿namespace Carpool.Domain.Filters
+namespace Carpool.Application.Queries
 {
-    public class TripReservationFilter
+    public class GetTripReservationsQuery
     {
         public int? TripId { get; set; }
         public int? UserId { get; set; }
