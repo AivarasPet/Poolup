@@ -69,10 +69,7 @@ namespace CarPool.Api.BackgroundServices
                             _ = Task.Run(async () => await ProcessMessageWithSemaphoreAsync(message, stoppingToken), stoppingToken);
                         }           
                     }
-                    else
-                    {
-                        _logger.LogError("received null message in MessageNotificationSender");
-                    }
+                    // No message available - this is normal when polling
                 }
             }
             catch (Exception ex)
@@ -112,7 +109,8 @@ namespace CarPool.Api.BackgroundServices
                         var signalRTask = SendSignalRNotificationAsync(userId, message, cancellationToken);
                         tasks.Add(signalRTask);
                         
-                        // Send Firebase push notification
+                        // Send Firebase push notification  
+                        _logger.LogInformation("Attempting Firebase notification to user {userId} for message {messageId}", userId, message.Id);
                         var firebaseTask = SendFirebasePushNotificationAsync(userId, message, cancellationToken);
                         tasks.Add(firebaseTask);
                     }
@@ -147,14 +145,18 @@ namespace CarPool.Api.BackgroundServices
         {
             try
             {
+                _logger.LogInformation("TEMP: Starting Firebase notification process for user {userId}, message {messageId}", userId, message.Id);
+                
                 using var scope = _serviceScopeFactory.CreateScope();
                 var firebaseService = scope.ServiceProvider.GetService<IFirebaseNotificationService>();
                 
                 if (firebaseService == null)
                 {
-                    _logger.LogDebug("Firebase notification service not available, skipping push notification for user {userId}", userId);
+                    _logger.LogWarning("TEMP: Firebase notification service not available, skipping push notification for user {userId}", userId);
                     return;
                 }
+
+                _logger.LogInformation("TEMP: Firebase service found, attempting to send notification");
 
                 // Create notification title and body
                 var title = "New Message";
@@ -172,6 +174,7 @@ namespace CarPool.Api.BackgroundServices
                 };
 
                 // Send Firebase notification
+                _logger.LogInformation("TEMP: Calling Firebase SendNotificationToUserAsync for user {userId}", userId);
                 var success = await firebaseService.SendNotificationToUserAsync(
                     userId, 
                     title, 
@@ -180,11 +183,11 @@ namespace CarPool.Api.BackgroundServices
 
                 if (success)
                 {
-                    _logger.LogDebug("Firebase push notification sent to user {userId} for message {messageId}", userId, message.Id);
+                    _logger.LogInformation("TEMP: Firebase push notification SUCCESS for user {userId} for message {messageId}", userId, message.Id);
                 }
                 else
                 {
-                    _logger.LogWarning("Failed to send Firebase push notification to user {userId} for message {messageId}", userId, message.Id);
+                    _logger.LogWarning("TEMP: Firebase push notification FAILED for user {userId} for message {messageId}", userId, message.Id);
                 }
             }
             catch (Exception ex)

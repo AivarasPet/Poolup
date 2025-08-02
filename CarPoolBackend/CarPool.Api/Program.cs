@@ -141,18 +141,25 @@ namespace CarPool
             try
             {
                 var firebaseOptions = builder.Configuration.GetSection("Firebase").Get<FirebaseOptions>();
-                if (firebaseOptions != null && !string.IsNullOrEmpty(firebaseOptions.ServiceAccountKeyPath) && !string.IsNullOrEmpty(firebaseOptions.ProjectId))
+                if (firebaseOptions != null && !string.IsNullOrEmpty(firebaseOptions.ServiceAccountKeyPath))
                 {
                     if (File.Exists(firebaseOptions.ServiceAccountKeyPath))
                     {
                         try
                         {
+                            var credential = Google.Apis.Auth.OAuth2.GoogleCredential.FromFile(firebaseOptions.ServiceAccountKeyPath);
+                            
+                            // Read project ID from the service account JSON file
+                            var jsonContent = File.ReadAllText(firebaseOptions.ServiceAccountKeyPath);
+                            var serviceAccount = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(jsonContent);
+                            var projectId = serviceAccount?["project_id"]?.ToString();
+
                             FirebaseAdmin.FirebaseApp.Create(new FirebaseAdmin.AppOptions()
                             {
-                                Credential = Google.Apis.Auth.OAuth2.GoogleCredential.FromFile(firebaseOptions.ServiceAccountKeyPath),
-                                ProjectId = firebaseOptions.ProjectId
+                                Credential = credential,
+                                ProjectId = projectId
                             });
-                            Console.WriteLine($"Firebase initialized successfully for project: {firebaseOptions.ProjectId}");
+                            Console.WriteLine($"Firebase initialized successfully for project: {projectId}");
                         }
                         catch (Exception ex)
                         {
@@ -170,9 +177,9 @@ namespace CarPool
                 {
                     Console.WriteLine("Firebase configuration not found. Push notifications will not work.");
                     Console.WriteLine("To enable push notifications:");
-                    Console.WriteLine("1. Create a service account at: https://console.firebase.google.com/u/0/project/carpool-5b4a3/settings/serviceaccounts/adminsdk");
+                    Console.WriteLine("1. Create a service account at: https://console.firebase.google.com/");
                     Console.WriteLine("2. Download the JSON key file");
-                    Console.WriteLine("3. Update appsettings.json with the file path and project ID");
+                    Console.WriteLine("3. Update appsettings.json with the file path");
                 }
             }
             catch (Exception ex)

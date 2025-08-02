@@ -24,6 +24,9 @@ namespace Carpool.Infrastructure.Services
         {
             try
             {
+                _logger.LogInformation("Firebase SendNotificationAsync called with token: {tokenPrefix}***, title: {title}", 
+                    deviceToken?.Substring(0, Math.Min(10, deviceToken?.Length ?? 0)), title);
+
                 if (string.IsNullOrEmpty(deviceToken))
                 {
                     _logger.LogWarning("Device token is null or empty");
@@ -36,6 +39,8 @@ namespace Carpool.Infrastructure.Services
                     _logger.LogWarning("Firebase app is not initialized. Skipping push notification.");
                     return false;
                 }
+
+                _logger.LogInformation("Firebase app is initialized, proceeding with notification send");
 
                 var message = new Message()
                 {

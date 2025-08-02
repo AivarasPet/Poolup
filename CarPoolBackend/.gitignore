@@ -364,3 +364,6 @@ FodyWeavers.xsd
 
 # appsettings.Development.json
 appsettings.Development.json
+
+# Firebase service account keys
+poolup-*-firebase-adminsdk-*.json
