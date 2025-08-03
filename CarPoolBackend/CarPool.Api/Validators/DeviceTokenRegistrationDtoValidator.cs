@@ -1,5 +1,6 @@
 using FluentValidation;
 using CarPool.Api.DTOs.User;
+using Carpool.Domain.Enum;
 
 namespace CarPool.Api.Validators
 {
@@ -14,10 +15,8 @@ namespace CarPool.Api.Validators
                 .WithMessage("Device token appears to be invalid.");
 
             RuleFor(x => x.DeviceType)
-                .NotEmpty()
-                .WithMessage("Device type is required.")
-                .Must(x => x.ToLower() == "android" || x.ToLower() == "ios")
-                .WithMessage("Device type must be either 'android' or 'ios'.");
+                .Must(x => System.Enum.IsDefined(typeof(DeviceType), x))
+                .WithMessage("Device type must be a valid value.");
         }
     }
 }

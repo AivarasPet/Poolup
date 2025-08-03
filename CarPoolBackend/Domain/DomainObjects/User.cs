@@ -1,5 +1,6 @@
 ﻿using System.Runtime.ConstrainedExecution;
 using Domain.DomainObjects;
+using Carpool.Domain.Enum;
 
 namespace Carpool.Domain.DomainObjects
 {
@@ -18,7 +19,7 @@ namespace Carpool.Domain.DomainObjects
         public int Count { get; set; }
         public string? FacebookId { get; set; }
         public string? DeviceToken { get; set; }
-        public string? DeviceType { get; set; }
+        public DeviceType? DeviceType { get; set; }
         public DateTime? DeviceTokenUpdatedAt { get; set; }
         public bool IsDeleted { get; set; } = false;
         public DateTime? DeletedAt { get; set; }

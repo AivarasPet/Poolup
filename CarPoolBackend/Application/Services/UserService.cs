@@ -50,7 +50,7 @@ namespace Carpool.Application.Services
             return _mapper.Map<UserInfoServiceDto>(savedUserInfo);
         }
 
-        public async Task<bool> UpdateDeviceTokenAsync(int userId, string deviceToken, string deviceType)
+        public async Task<bool> UpdateDeviceTokenAsync(int userId, string deviceToken, DeviceType deviceType)
             => await _userRepository.UpdateDeviceTokenAsync(userId, deviceToken, deviceType);
 
         public async Task<UserPreviewServiceDto?> GetUserPreviewAsync(int userId)

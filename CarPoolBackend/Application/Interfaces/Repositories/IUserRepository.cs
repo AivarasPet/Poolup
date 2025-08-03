@@ -1,6 +1,7 @@
 ﻿using Carpool.Application.DTOs;
 using Carpool.Domain.DomainObjects;
 using Carpool.Application.Queries;
+using Carpool.Domain.Enum;
 
 namespace Carpool.Application.Interfaces.Repositories
 {
@@ -18,7 +19,7 @@ namespace Carpool.Application.Interfaces.Repositories
 
         Task<IEnumerable<User>> SearchAsync(GetUsersQuery predicate);
 
-        Task<bool> UpdateDeviceTokenAsync(int userId, string deviceToken, string deviceType);
+        Task<bool> UpdateDeviceTokenAsync(int userId, string deviceToken, DeviceType deviceType);
 
         Task<UserPreviewServiceDto?> GetUserPreviewAsync(int userId);
 

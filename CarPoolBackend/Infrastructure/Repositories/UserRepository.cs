@@ -4,6 +4,7 @@ using Carpool.Application.DTOs;
 using Carpool.Application.Interfaces.Repositories;
 using Carpool.Domain.DomainObjects;
 using Carpool.Application.Queries;
+using Carpool.Domain.Enum;
 using Infrastructure.BaseDbContexts;
 using Infrastructure.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -114,7 +115,7 @@ namespace Infrastructure.Repositories
             return userInfo;
         }
 
-        public async Task<bool> UpdateDeviceTokenAsync(int userId, string deviceToken, string deviceType)
+        public async Task<bool> UpdateDeviceTokenAsync(int userId, string deviceToken, DeviceType deviceType)
         {
             var user = await _dbContext.User.FindAsync(userId);
             
