@@ -60,7 +60,7 @@ namespace CarPool.Api.Controllers
             return Ok(result.Result);
         }
 
-        [HttpPost("sessions/facebook-limited")]
+        [HttpPost("facebook-limited")]
         public async Task<IActionResult> CreateFacebookLimitedSession(FacebookLoginDto facebookLoginDto)
         {
             var result = await _facebookAuthService.VerifyFacebookLimitedToken(facebookLoginDto.Token, _jwtOptions.JwtSecretKey);
@@ -72,7 +72,7 @@ namespace CarPool.Api.Controllers
             return Ok(result.Result);
         }
 
-        [HttpPost("sessions/facebook-basic")]
+        [HttpPost("facebook-basic")]
         public async Task<IActionResult> CreateFacebookBasicSession(FacebookLoginDto facebookLoginDto)
         {
             var result = await _facebookAuthService.VerifyFacebookBasicToken(facebookLoginDto.Token, _jwtOptions.JwtSecretKey);
@@ -84,7 +84,7 @@ namespace CarPool.Api.Controllers
             return Ok(result.Result);
         }
 
-        [HttpPost("sessions/apple")]
+        [HttpPost("apple")]
         public async Task<IActionResult> CreateAppleSession(AppleLoginDto appleLoginDto)
         {
             var result = await _appleAuthService.VerifyAppleToken(appleLoginDto.IdentityToken, _jwtOptions.JwtSecretKey);

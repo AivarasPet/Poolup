@@ -192,15 +192,6 @@ namespace CarPool.Api.Controllers
         }
 
         [HttpGet("my-history")]
-        [Obsolete("Use the paged version GET /api/trips/my-history/paged instead")]
-        public async Task<ActionResult<List<UserTripDto>>> GetMyArchivedTrips()
-        {
-            var serviceResult = await _archivedTripService.GetUserArchivedTripsAsync(_userTokenService.UserId);
-            var apiResult = _mapper.Map<List<UserTripDto>>(serviceResult);
-            return Ok(apiResult);
-        }
-
-        [HttpGet("my-history/paged")]
         public async Task<ActionResult<PagedResponseDto<UserTripDto>>> GetMyArchivedTripsPaged([FromQuery] GetArchivedTripsQuery query)
         {
             // Set user ID from token
