@@ -5,7 +5,7 @@ using CarPool.Api.Mappers;
 using CarPool.Api.Options;
 using Carpool.Application.Interfaces;
 using Carpool.Domain.DomainObjects;
-using Carpool.Domain.Dto;
+using Carpool.Application.DTOs;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using Carpool.Infrastructure.Services;

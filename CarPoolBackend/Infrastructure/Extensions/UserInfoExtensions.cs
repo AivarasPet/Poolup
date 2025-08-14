@@ -1,5 +1,5 @@
 using Carpool.Application.Services;
-using Carpool.Domain.Dto;
+using Carpool.Application.DTOs;
 
 namespace Carpool.Infrastructure.Extensions
 {

@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Carpool.Domain.Dto;
+using Carpool.Application.DTOs;
 using CarPool.IntegrationTests.Infrastructure;
 using FluentAssertions;
 

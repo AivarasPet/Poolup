@@ -1,6 +1,6 @@
 ﻿using Carpool.Application.Objects;
 using Carpool.Domain.DomainObjects;
-using Carpool.Domain.Dto;
+using Carpool.Application.DTOs;
 using Carpool.Application.Queries;
 
 namespace Carpool.Application.Interfaces

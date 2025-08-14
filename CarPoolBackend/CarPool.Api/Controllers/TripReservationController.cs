@@ -1,8 +1,8 @@
 ﻿using Carpool.Application.Interfaces;
 using Carpool.Application.Objects;
 using Carpool.Domain.DomainObjects;
-using Carpool.Domain.Dto;
-using Carpool.Domain.Dto.Trips;
+using Carpool.Application.DTOs;
+using Carpool.Application.DTOs.Trips;
 using Carpool.Domain.Enum;
 using Carpool.Application.Queries;
 using CarPool.Api.DTOs.Trip;

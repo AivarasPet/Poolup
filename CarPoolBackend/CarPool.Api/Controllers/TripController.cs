@@ -2,8 +2,8 @@
 using Carpool.Application.Interfaces;
 using Carpool.Application.Interfaces.Services;
 using Carpool.Domain.DomainObjects;
-using Carpool.Domain.Dto;
-using Carpool.Domain.Dto.Trips;
+using Carpool.Application.DTOs;
+using Carpool.Application.DTOs.Trips;
 using Carpool.Application.Queries;
 using CarPool.Api.DTOs.Responses;
 using CarPool.Api.DTOs.Trip;
@@ -148,7 +148,7 @@ namespace CarPool.Api.Controllers
                 {
                     Id = tl.Id,
                     Name = tl.Name,
-                    Coordinates = tl.Coordinates ?? new CoordinatesDto { Latitude = 0.0, Longitude = 0.0 }
+                    Coordinates = new CoordinatesDto { Latitude = tl.Latitude, Longitude = tl.Longitude }
                 }).ToList()
             };
         }

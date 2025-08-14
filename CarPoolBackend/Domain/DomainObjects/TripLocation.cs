@@ -1,5 +1,3 @@
-﻿using Carpool.Domain.Dto;
-
 namespace Carpool.Domain.DomainObjects
 {
     public class TripLocation
@@ -7,6 +5,7 @@ namespace Carpool.Domain.DomainObjects
         public int Id { get; set; }
         public byte Priority { get; set; }
         public string? Name { get; set; }
-        public CoordinatesDto? Coordinates { get; set; }
+        public double Latitude { get; set; }
+        public double Longitude { get; set; }
     }
 }

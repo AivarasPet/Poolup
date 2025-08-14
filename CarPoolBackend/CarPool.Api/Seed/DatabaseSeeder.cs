@@ -6,12 +6,22 @@ using System.Text.Json;
 
 namespace CarPool.Api.Seed
 {
+    public class CoordinatesDto
+    {
+        public double Latitude { get; set; }
+        public double Longitude { get; set; }
+    }
+
     public class CityDto
     {
         public int Id { get; set; }
-        public required string Name { get; set; }
-        public double Latitude { get; set; }
-        public double Longitude { get; set; }
+        public string City { get; set; } = string.Empty;
+        public CoordinatesDto Coordinates { get; set; } = new();
+    }
+
+    public class CitiesRootDto
+    {
+        public List<CityDto> Places { get; set; } = new();
     }
 
     public class DatabaseSeeder
@@ -143,23 +153,30 @@ namespace CarPool.Api.Seed
             }
 
             string jsonContent = await File.ReadAllTextAsync(jsonFilePath);
-            var cities = JsonSerializer.Deserialize<List<CityDto>>(jsonContent, new JsonSerializerOptions
+            var citiesRoot = JsonSerializer.Deserialize<CitiesRootDto>(jsonContent, new JsonSerializerOptions
             {
                 PropertyNameCaseInsensitive = true
             });
 
-            if (cities == null)
+            if (citiesRoot == null)
             {
-                throw new InvalidOperationException("Failed to deserialize cities from JSON file");
+                throw new InvalidOperationException("Failed to deserialize root cities object from JSON file");
+            }
+
+            var cities = citiesRoot.Places;
+
+            if (cities == null || cities.Count == 0)
+            {
+                throw new InvalidOperationException("No cities found in JSON file");
             }
 
             var entities = cities.Select(city => new LocationEntity
             {
                 Id = city.Id,
-                Name = city.Name,
-                FriendlyName = city.Name, // Temporary value, will be updated by PostgreSQL
-                Latitude = city.Latitude,
-                Longitude = city.Longitude
+                Name = city.City,
+                FriendlyName = city.City, // Temporary value, will be updated by PostgreSQL
+                Latitude = city.Coordinates.Latitude,
+                Longitude = city.Coordinates.Longitude
             }).ToList();
 
             foreach (var entity in entities)

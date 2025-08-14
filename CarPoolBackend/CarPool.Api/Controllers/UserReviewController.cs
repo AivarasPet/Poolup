@@ -1,6 +1,6 @@
 ﻿using Carpool.Application.Interfaces;
 using Carpool.Domain.DomainObjects;
-using Carpool.Domain.Dto;
+using Carpool.Application.DTOs;
 using CarPool.Api.DTOs.UserReview;
 using CarPool.Api.Mappers;
 using Microsoft.AspNetCore.Authorization;

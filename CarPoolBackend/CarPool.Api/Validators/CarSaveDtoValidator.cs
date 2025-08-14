@@ -40,8 +40,8 @@ namespace CarPool.Api.Validators
                 .WithMessage($"Year cannot be later than {DateTime.Now.Year + 1}.");
 
             RuleFor(x => x.Color)
-                .IsInEnum()
-                .WithMessage("Invalid car color selected.");
+                .GreaterThanOrEqualTo(0)
+                .WithMessage("Color must be a non-negative integer.");
         }
     }
 }

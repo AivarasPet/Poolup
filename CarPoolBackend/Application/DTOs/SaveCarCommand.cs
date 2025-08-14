@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using Carpool.Domain.Enum;
 
 namespace Carpool.Application.DTOs
 {
@@ -22,6 +21,6 @@ namespace Carpool.Application.DTOs
         [Range(1900, 2100)]
         public int Year { get; set; }
         
-        public CarColorEnum Color { get; set; }
+        public int Color { get; set; }
     }
 }

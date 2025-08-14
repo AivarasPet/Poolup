@@ -45,7 +45,7 @@ namespace CarPool.Api.Controllers
             }
 
             var userReviewAverage = await _userReviewService.GetUserRating(userId);
-            var userRatingDto = _mapper.Map<Carpool.Domain.Dto.UserRatingDto>(userReviewAverage);
+            var userRatingDto = _mapper.Map<Carpool.Application.DTOs.UserRatingDto>(userReviewAverage);
 
             UserDto userViewDto = new(
                 Id: user.Id,

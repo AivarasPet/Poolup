@@ -1,6 +1,6 @@
 ﻿using AutoMapper;
 using Carpool.Application.Interfaces.Services;
-using Carpool.Domain.Dto;
+using Carpool.Application.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

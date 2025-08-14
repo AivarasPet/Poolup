@@ -1,6 +1,6 @@
 ﻿using Carpool.Domain.DomainObjects;
-using Carpool.Domain.Dto;
-using Carpool.Domain.Dto.Trips;
+using Carpool.Application.DTOs;
+using Carpool.Application.DTOs.Trips;
 using Infrastructure.Entities;
 
 namespace Carpool.Infrastructure.Factories

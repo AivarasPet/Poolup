@@ -1,5 +1,5 @@
 ﻿using Carpool.Domain.DomainObjects;
-using Carpool.Domain.Dto;
+using Carpool.Application.DTOs;
 using Carpool.Infrastructure.Entities;
 using Infrastructure.Entities;
 

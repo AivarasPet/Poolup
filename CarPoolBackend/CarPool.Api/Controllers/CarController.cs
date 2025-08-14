@@ -6,7 +6,6 @@ using CarPool.Api.Mappers;
 using Carpool.Application.DTOs;
 using Carpool.Application.Interfaces;
 using Carpool.Domain.DomainObjects;
-using Carpool.Domain.Enum;
 using Carpool.Application.Queries;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -30,7 +29,7 @@ public class CarController(ICarService carService, IUserTokenService userTokenSe
 
         if (userCarCount >= 15)
         {
-            return BadRequest(ErrorResponseFactory.Get(SystemErrorCodes.MaximumNumberOfCarsAdded));
+            return BadRequest("Maximum number of cars (15) reached");
         }
 
         // Convert API DTO to Application Command DTO
@@ -53,8 +52,8 @@ public class CarController(ICarService carService, IUserTokenService userTokenSe
             new GetCarsQuery() { UserId = _userTokenService.UserId, IsDeleted = false }
         );
 
-        List<CarDto> cars = fetchedItems
-            .Select(q => new CarDto()
+        List<CarPool.Api.DTOs.Car.CarDto> cars = fetchedItems
+            .Select(q => new CarPool.Api.DTOs.Car.CarDto()
             {
                 Id = q.Id,
                 LicenseNumber = q.LicenseNumber,

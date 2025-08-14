@@ -1,6 +1,6 @@
 using Carpool.Domain.DomainObjects;
-using Carpool.Domain.Dto;
-using Carpool.Domain.Dto.Trips;
+using Carpool.Application.DTOs;
+using Carpool.Application.DTOs.Trips;
 using Infrastructure.Entities;
 
 namespace Carpool.Infrastructure.Factories
@@ -14,11 +14,8 @@ namespace Carpool.Infrastructure.Factories
                 Id = q.LocationId,
                 Name = q.Location.Name,
                 Priority = q.Priority,
-                Coordinates = new CoordinatesDto
-                {
-                    Latitude = q.Location.Latitude,
-                    Longitude = q.Location.Longitude
-                }
+                Latitude = q.Location.Latitude,
+                Longitude = q.Location.Longitude
             }).ToList();
 
             List<TripAmenity> tripAmenities = entity.TripAmenities.Select(q => new TripAmenity()
@@ -81,6 +78,7 @@ namespace Carpool.Infrastructure.Factories
                     Maker = entity.Car!.Maker,
                     Year = entity.Car!.Year,
                     LicenseNumber = entity.Car!.LicenseNumber,
+                    Color = entity.Car!.Color,
                 },
                 DepartureDate = entity.DepartureDate,
                 Price = entity.Price,

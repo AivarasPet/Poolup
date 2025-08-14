@@ -19,22 +19,22 @@ namespace Carpool.Application.Mappers
             CreateMap<Message, MessageServiceDto>();
             
             // Additional Service DTOs for Infrastructure layer
-            CreateMap<UserPreviewServiceDto, Carpool.Domain.Dto.UserPreviewDto>()
-                .ConstructUsing(src => new Carpool.Domain.Dto.UserPreviewDto(
+            CreateMap<UserPreviewServiceDto, UserPreviewDto>()
+                .ConstructUsing(src => new UserPreviewDto(
                     src.Id,
-                    new Carpool.Domain.Dto.UserInfoDto
+                    new UserInfoDto
                     {
                         FirstName = src.Info.FirstName,
                         LastName = src.Info.LastName,
                         ProfileUrl = src.Info.ProfileUrl,
                         BirthDate = src.Info.BirthDate
                     },
-                    new Carpool.Domain.Dto.UserRatingDto
+                    new UserRatingDto
                     {
                         Average = src.Rating.Average,
                         Count = src.Rating.Count
                     }));
-            CreateMap<UserRatingServiceDto, Carpool.Domain.Dto.UserRatingDto>();
+            CreateMap<UserRatingServiceDto, UserRatingDto>();
         }
     }
 }

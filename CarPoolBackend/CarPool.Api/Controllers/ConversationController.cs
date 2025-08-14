@@ -2,7 +2,7 @@
 using Carpool.Application.Interfaces;
 using Carpool.Application.Interfaces.Services;
 using Carpool.Domain.DomainObjects;
-using Carpool.Domain.Dto;
+using Carpool.Application.DTOs;
 using Carpool.Domain.Enum;
 using Carpool.Application.Queries;
 using CarPool.Api.DTOs.TripReservation;

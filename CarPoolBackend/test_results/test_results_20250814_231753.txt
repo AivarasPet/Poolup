@@ -1,0 +1,7 @@
+CarPool API Test Suite Results
+Started: Thu Aug 14 23:17:53 EEST 2025
+API Base URL: http://localhost:5248
+=========================================
+
+[INFO] Checking prerequisites...
+[ERROR] API is not running on http://localhost:5248

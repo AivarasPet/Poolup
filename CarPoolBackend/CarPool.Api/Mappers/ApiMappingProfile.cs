@@ -3,7 +3,7 @@ using CarPool.Api.DTOs.Responses;
 using CarPool.Api.DTOs.User;
 using CarPool.Api.DTOs.Car;
 using Carpool.Application.DTOs;
-using Carpool.Domain.Dto;
+using Carpool.Application.DTOs.Trips;
 
 namespace CarPool.Api.Mappers
 {
@@ -19,24 +19,24 @@ namespace CarPool.Api.Mappers
             // Application Service DTOs to API Response DTOs
             CreateMap<UserInfoServiceDto, UserInfoResponseDto>();
             CreateMap<CarServiceDto, CarResponseDto>();
-            CreateMap<CarServiceDto, CarDto>();
+            CreateMap<CarServiceDto, CarPool.Api.DTOs.Car.CarDto>();
             CreateMap<MessageServiceDto, MessageResponseDto>();
             
             // Paged results mapping
             CreateMap<PagedResult<MessageServiceDto>, PagedResponseDto<MessageResponseDto>>();
             
-            // Application Service DTOs to Domain DTOs (for backward compatibility during migration)
-            CreateMap<UserRatingServiceDto, Carpool.Domain.Dto.UserRatingDto>();
-            CreateMap<UserInfoServiceDto, Carpool.Domain.Dto.UserInfoDto>();
-            CreateMap<UserPreviewServiceDto, Carpool.Domain.Dto.UserPreviewDto>();
-            CreateMap<LocationServiceDto, Carpool.Domain.Dto.LocationDto>();
-            CreateMap<CoordinatesServiceDto, Carpool.Domain.Dto.CoordinatesDto>();
-            CreateMap<UserTripServiceDto, Carpool.Domain.Dto.Trips.UserTripDto>();
-            CreateMap<TripLocationServiceDto, Carpool.Domain.Dto.Trips.TripLocationDto>();
-            CreateMap<TripReservationViewServiceDto, Carpool.Domain.Dto.TripReservationViewDto>();
-            CreateMap<ConversationListItemServiceDto, Carpool.Domain.Dto.ConversationListItemDto>();
-            CreateMap<MessageServiceDto, Carpool.Domain.Dto.MessageDto>();
-            CreateMap<PagedResult<ConversationListItemServiceDto>, Carpool.Domain.Dto.PagedListDto<Carpool.Domain.Dto.ConversationListItemDto>>()
+            // Application Service DTOs to Application DTOs
+            CreateMap<UserRatingServiceDto, UserRatingDto>();
+            CreateMap<UserInfoServiceDto, UserInfoDto>();
+            CreateMap<UserPreviewServiceDto, UserPreviewDto>();
+            CreateMap<LocationServiceDto, LocationDto>();
+            CreateMap<CoordinatesServiceDto, CoordinatesDto>();
+            CreateMap<UserTripServiceDto, UserTripDto>();
+            CreateMap<TripLocationServiceDto, TripLocationDto>();
+            CreateMap<TripReservationViewServiceDto, TripReservationViewDto>();
+            CreateMap<ConversationListItemServiceDto, ConversationListItemDto>();
+            CreateMap<MessageServiceDto, MessageDto>();
+            CreateMap<PagedResult<ConversationListItemServiceDto>, PagedListDto<ConversationListItemDto>>()
                 .ForMember(dest => dest.CurrentPage, opt => opt.MapFrom(src => src.Page))
                 .ForMember(dest => dest.Data, opt => opt.MapFrom(src => src.Items));
         }

@@ -3,7 +3,6 @@ using CarPool.Api.DTOs.Responses;
 using Carpool.Application.DTOs;
 using Carpool.Application.Interfaces;
 using Carpool.Application.Services;
-using Carpool.Domain.Dto;
 using Carpool.Application.Queries;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

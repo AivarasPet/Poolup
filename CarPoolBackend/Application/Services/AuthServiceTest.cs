@@ -3,7 +3,7 @@ using CarPool.Api.DTOs.User;
 using Carpool.Application.Interfaces;
 using Carpool.Application.Objects;
 using Carpool.Domain.DomainObjects;
-using Carpool.Domain.Dto;
+using Carpool.Application.DTOs;
 using Carpool.Domain.Enum;
 using Carpool.Application.Queries;
 using Microsoft.AspNetCore.Mvc;

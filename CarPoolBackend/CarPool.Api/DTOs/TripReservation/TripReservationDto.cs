@@ -1,4 +1,4 @@
-﻿using Carpool.Domain.Dto;
+﻿using Carpool.Application.DTOs;
 using Carpool.Domain.Enum;
 
 namespace CarPool.Api.DTOs.TripReservation

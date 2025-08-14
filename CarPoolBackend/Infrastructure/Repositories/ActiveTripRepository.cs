@@ -1,8 +1,8 @@
 using Carpool.Application.Interfaces.Repositories;
 using Carpool.Application.Services;
 using Carpool.Domain.DomainObjects;
-using Carpool.Domain.Dto;
-using Carpool.Domain.Dto.Trips;
+using Carpool.Application.DTOs;
+using Carpool.Application.DTOs.Trips;
 using Carpool.Domain.Enum;
 using Carpool.Application.Queries;
 using Carpool.Infrastructure.Factories;
@@ -369,7 +369,8 @@ namespace Infrastructure.Repositories
                             LicenseNumber = t.Car.LicenseNumber,
                             Maker = t.Car.Maker,
                             Model = t.Car.Model,
-                            Year = t.Car.Year
+                            Year = t.Car.Year,
+                            Color = t.Car.Color
                         },
                         Locations = t.TripLocations
                             .OrderBy(tl => tl.Priority)
@@ -444,7 +445,8 @@ namespace Infrastructure.Repositories
                             LicenseNumber = r.Trip.Car.LicenseNumber,
                             Maker = r.Trip.Car.Maker,
                             Model = r.Trip.Car.Model,
-                            Year = r.Trip.Car.Year
+                            Year = r.Trip.Car.Year,
+                            Color = r.Trip.Car.Color
                         },
                         Locations = r.Trip.TripLocations
                             .OrderBy(tl => tl.Priority)

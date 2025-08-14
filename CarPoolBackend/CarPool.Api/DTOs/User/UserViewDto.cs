@@ -1,4 +1,4 @@
-﻿using Carpool.Domain.Dto;
+﻿using Carpool.Application.DTOs;
 
 namespace CarPool.Api.DTOs.User
 {
