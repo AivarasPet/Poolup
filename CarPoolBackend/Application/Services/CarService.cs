@@ -26,6 +26,9 @@ namespace Carpool.Application.Services
         public async Task<Car?> GetByIdAsync(int id, int userId) =>
             await _carRepository.GetByIdAsync(id, userId);
 
+        public async Task<Car?> UpdateAsync(int id, int userId, Car car) =>
+            await _carRepository.UpdateAsync(id, userId, car);
+
         public async Task<bool> DeleteAsync(int id) => await _carRepository.DeleteAsync(id);
 
         public async Task<int> GetCountAsync(int userId) =>

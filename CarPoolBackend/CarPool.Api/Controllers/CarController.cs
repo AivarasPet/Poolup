@@ -67,6 +67,48 @@ public class CarController(ICarService carService, IUserTokenService userTokenSe
         return Ok(cars);
     }
 
+    [HttpPut("{id}")]
+    public async Task<ActionResult<CarPool.Api.DTOs.Car.CarDto>> Update([FromRoute] int id, [FromBody] CarUpdateDto carUpdateDto)
+    {
+        // Get the existing car to ensure it belongs to the user
+        var existingCar = await _carService.GetByIdAsync(id, _userTokenService.UserId);
+        if (existingCar == null)
+        {
+            return NotFound($"Car with ID {id} for user not found.");
+        }
+
+        // Create a car domain object with only the color updated
+        var carToUpdate = new Car(id)
+        {
+            LicenseNumber = existingCar.LicenseNumber,
+            Maker = existingCar.Maker,
+            Model = existingCar.Model,
+            Year = existingCar.Year,
+            Color = carUpdateDto.Color,
+            UserId = existingCar.UserId
+        };
+
+        // Update the car
+        var updatedCar = await _carService.UpdateAsync(id, _userTokenService.UserId, carToUpdate);
+        if (updatedCar == null)
+        {
+            return NotFound($"Car with ID {id} for user not found.");
+        }
+
+        // Convert to response DTO
+        var response = new CarPool.Api.DTOs.Car.CarDto
+        {
+            Id = updatedCar.Id,
+            LicenseNumber = updatedCar.LicenseNumber,
+            Maker = updatedCar.Maker,
+            Model = updatedCar.Model,
+            Year = updatedCar.Year,
+            Color = updatedCar.Color
+        };
+
+        return Ok(response);
+    }
+
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete([FromRoute] int id)
     {

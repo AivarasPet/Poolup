@@ -12,6 +12,8 @@ namespace Carpool.Application.Interfaces.Repositories
 
         public Task<Car> SaveAsync(Car domainObject);
 
+        public Task<Car?> UpdateAsync(int id, int userId, Car domainObject);
+
         public Task<bool> DeleteAsync(int id);
 
         public Task<int> GetCountAsync(int userId);

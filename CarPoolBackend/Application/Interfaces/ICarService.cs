@@ -12,6 +12,8 @@ namespace Carpool.Application.Interfaces
 
         public Task<Car?> GetByIdAsync(int id, int userId);
 
+        public Task<Car?> UpdateAsync(int id, int userId, Car car);
+
         public Task<bool> DeleteAsync(int id);
 
         public Task<int> GetCountAsync(int userId);

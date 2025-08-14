@@ -53,6 +53,25 @@ namespace Carpool.Infrastructure.Repositories
             return domainObject;
         }
 
+        public async Task<Car?> UpdateAsync(int id, int userId, Car domainObject)
+        {
+            var existingEntity = await _dbContext.Car.FirstOrDefaultAsync(
+                c => c.Id == id && c.UserId == userId && !c.IsDeleted
+            );
+
+            if (existingEntity == null)
+            {
+                return null;
+            }
+
+            // Only update the color field for now, preserving historical data integrity
+            existingEntity.Color = domainObject.Color;
+
+            await _dbContext.SaveChangesAsync();
+
+            return CarFactory.Create(existingEntity);
+        }
+
         public async Task<IEnumerable<Car>> SearchAsync(GetCarsQuery predicate)
         {
             var queryable = _dbContext.Car.Where(q => predicate.UserId == q.UserId && !q.IsDeleted);
