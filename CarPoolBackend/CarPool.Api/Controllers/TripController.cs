@@ -100,7 +100,7 @@ namespace CarPool.Api.Controllers
                 ? new Trip(tripSaveDto.Id, tripAmenities, tripLocations)
                 : new Trip(tripSaveDto.CarId, _userTokenService.UserId, tripAmenities, tripLocations);
 
-            trip.DepartureDate = tripSaveDto.DepartureDate;
+            trip.DepartureDate = DateTime.SpecifyKind(tripSaveDto.DepartureDate, DateTimeKind.Utc);
             trip.CarId = tripSaveDto.CarId;
             trip.Price = tripSaveDto.Price;
             trip.TotalSeats = tripSaveDto.TotalSeats;
