@@ -11,12 +11,12 @@ public static class TestAuthHelper
     {
         // Step 1: Request OTP
         var phoneLoginRequest = new PhoneLoginDto { PhoneNumber = phoneNumber };
-        var phoneLoginResponse = await client.PostAsJsonAsync("/api/auth/request-otp", phoneLoginRequest);
+        var phoneLoginResponse = await client.PostAsJsonAsync("/api/auth/otp", phoneLoginRequest);
         phoneLoginResponse.EnsureSuccessStatusCode();
 
         // Step 2: Verify OTP (mock service accepts "1111")
         var otpRequest = new PhoneLoginVerificationDto { PhoneNumber = phoneNumber, Code = "1111" };
-        var otpResponse = await client.PostAsJsonAsync("/api/auth/verify-otp", otpRequest);
+        var otpResponse = await client.PutAsJsonAsync("/api/auth/otp", otpRequest);
         otpResponse.EnsureSuccessStatusCode();
 
         var otpContent = await otpResponse.Content.ReadAsStringAsync();
@@ -44,7 +44,7 @@ public static class TestAuthHelper
     {
         client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
         
-        var response = await client.GetAsync("/api/user");
+        var response = await client.GetAsync("/api/users");
         response.EnsureSuccessStatusCode();
         
         var content = await response.Content.ReadAsStringAsync();

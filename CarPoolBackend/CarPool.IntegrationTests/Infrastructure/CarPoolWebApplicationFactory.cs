@@ -28,10 +28,11 @@ public class CarPoolWebApplicationFactory<TProgram> : WebApplicationFactory<TPro
             if (dbContextServiceDescriptor != null)
                 services.Remove(dbContextServiceDescriptor);
 
-            // Add InMemory database for testing
+            // Add InMemory database for testing with consistent naming
+            var databaseName = $"TestDatabase_{GetHashCode()}"; // Use factory hash instead of random GUID
             services.AddDbContext<CarPoolDbContext>(options =>
             {
-                options.UseInMemoryDatabase($"TestDatabase_{Guid.NewGuid()}")
+                options.UseInMemoryDatabase(databaseName)
                        .EnableSensitiveDataLogging()
                        .EnableDetailedErrors();
             });
@@ -80,36 +81,8 @@ public class CarPoolWebApplicationFactory<TProgram> : WebApplicationFactory<TPro
             );
         }
 
-        if (!context.AmenityValue.Any())
-        {
-            context.AmenityValue.AddRange(
-                new Carpool.Infrastructure.Entities.AmenityValueEntity 
-                { 
-                    Id = 1, 
-                    Name = "Air Conditioning",
-                    AmenityId = 1,
-                    Value = 1
-                },
-                new Carpool.Infrastructure.Entities.AmenityValueEntity 
-                { 
-                    Id = 2, 
-                    Name = "Music System",
-                    AmenityId = 1,
-                    Value = 2
-                }
-            );
-        }
-
-        if (!context.Amenity.Any())
-        {
-            context.Amenity.AddRange(
-                new Carpool.Infrastructure.Entities.AmenityEntity 
-                { 
-                    Id = 1, 
-                    Name = "Comfort"
-                }
-            );
-        }
+        // Amenity system has been refactored to use enums directly
+        // No need to seed amenity entities as they are now enum-based
 
         context.SaveChanges();
     }

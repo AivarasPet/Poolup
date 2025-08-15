@@ -173,6 +173,21 @@ namespace Carpool.Application.Services
                     return ServiceResult<TripReservation>.Error(SystemErrorCodes.TripReservationUnauthorized);
                 }
             }
+            
+            // Authorization check: Only system should set Expired status, block manual setting
+            if (tripStatusUpdate.ReservationStatus == ReservationStatus.Expired)
+            {
+                return ServiceResult<TripReservation>.Error(SystemErrorCodes.TripReservationUnauthorized);
+            }
+            
+            // Authorization check: Only reservation owner can set back to Pending
+            if (tripStatusUpdate.ReservationStatus == ReservationStatus.Pending)
+            {
+                if (tripReservation.UserId != userId)
+                {
+                    return ServiceResult<TripReservation>.Error(SystemErrorCodes.TripReservationUnauthorized);
+                }
+            }
 
             tripReservation.Status = tripStatusUpdate.ReservationStatus;
             await _activeTripReservationRepository.SaveAsync(tripReservation);
@@ -204,7 +219,7 @@ namespace Carpool.Application.Services
             await _unitOfWork.BeginTransactionAsync();
             try
             {
-                if ((DateTime.UtcNow - trip.DepartureDate).TotalMinutes <= _minutesBeforeRevokeIsDisallowed)
+                if ((trip.DepartureDate - DateTime.UtcNow).TotalMinutes <= _minutesBeforeRevokeIsDisallowed)
                 {
                     await _userReviewRepository.SaveAsync(UserReviewFactory.CreateAutoRevokeTooLateReview(userId, tripReservation.TripId));
                 }
