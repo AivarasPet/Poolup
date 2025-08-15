@@ -1,10 +1,10 @@
-﻿using Carpool.Domain.DomainObjects;
+﻿using Carpool.Domain.Enum;
 
 namespace Carpool.Application.Interfaces.Services
 {
     public interface IWebCache
     {
-        public List<Amenity> Amenities { get; }
+        public List<Amenities> Amenities { get; }
         public Task Reset();
     }
 }

@@ -22,64 +22,6 @@ namespace Carpool.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("Carpool.Infrastructure.Entities.AmenityEntity", b =>
-                {
-                    b.Property<byte>("Id")
-                        .HasColumnType("smallint")
-                        .HasColumnName("id");
-
-                    b.Property<bool>("IsBoolean")
-                        .HasColumnType("boolean")
-                        .HasColumnName("is_boolean");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .IsUnicode(false)
-                        .HasColumnType("character varying(100)")
-                        .HasColumnName("name");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("amenity");
-                });
-
-            modelBuilder.Entity("Carpool.Infrastructure.Entities.AmenityValueEntity", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasColumnName("id");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<byte>("AmenityId")
-                        .HasColumnType("smallint")
-                        .HasColumnName("amenity_id");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .IsUnicode(false)
-                        .HasColumnType("character varying(50)")
-                        .HasColumnName("name");
-
-                    b.Property<byte>("Value")
-                        .HasColumnType("smallint")
-                        .HasColumnName("value");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("AmenityId")
-                        .HasDatabaseName("idx_amenity_value_amenity_id");
-
-                    b.HasIndex("AmenityId", "Value")
-                        .IsUnique()
-                        .HasDatabaseName("idx_amenity_value_unique");
-
-                    b.ToTable("amenity_value");
-                });
-
             modelBuilder.Entity("Carpool.Infrastructure.Entities.CarEntity", b =>
                 {
                     b.Property<int>("Id")
@@ -89,8 +31,8 @@ namespace Carpool.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<byte>("Color")
-                        .HasColumnType("smallint")
+                    b.Property<int>("Color")
+                        .HasColumnType("integer")
                         .HasColumnName("color");
 
                     b.Property<bool>("IsDeleted")
@@ -305,14 +247,13 @@ namespace Carpool.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("trip_id");
 
-                    b.Property<int>("AmenityValueId")
-                        .HasColumnType("integer")
-                        .HasColumnName("amenity_value_id");
+                    b.Property<byte>("Amenity")
+                        .HasColumnType("smallint")
+                        .HasColumnName("amenity");
 
-                    b.HasKey("TripId", "AmenityValueId");
+                    b.HasKey("TripId", "Amenity");
 
-                    b.HasIndex("AmenityValueId")
-                        .HasDatabaseName("ix_active_trip_amenity_amenity_value_id");
+                    b.HasIndex("Amenity");
 
                     b.ToTable("active_trip_amenity", (string)null);
                 });
@@ -454,14 +395,13 @@ namespace Carpool.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("trip_id");
 
-                    b.Property<int>("AmenityValueId")
-                        .HasColumnType("integer")
-                        .HasColumnName("amenity_value_id");
+                    b.Property<byte>("Amenity")
+                        .HasColumnType("smallint")
+                        .HasColumnName("amenity");
 
-                    b.HasKey("TripId", "AmenityValueId");
+                    b.HasKey("TripId", "Amenity");
 
-                    b.HasIndex("AmenityValueId")
-                        .HasDatabaseName("ix_archived_trip_amenity_amenity_value_id");
+                    b.HasIndex("Amenity");
 
                     b.ToTable("archived_trip_amenity", (string)null);
                 });
@@ -708,18 +648,6 @@ namespace Carpool.Infrastructure.Migrations
                     b.ToTable("user_info");
                 });
 
-            modelBuilder.Entity("Carpool.Infrastructure.Entities.AmenityValueEntity", b =>
-                {
-                    b.HasOne("Carpool.Infrastructure.Entities.AmenityEntity", "Amenity")
-                        .WithMany("Values")
-                        .HasForeignKey("AmenityId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_amenity_value_amenity_amenity_id");
-
-                    b.Navigation("Amenity");
-                });
-
             modelBuilder.Entity("Carpool.Infrastructure.Entities.CarEntity", b =>
                 {
                     b.HasOne("Infrastructure.Entities.UserEntity", null)
@@ -731,21 +659,12 @@ namespace Carpool.Infrastructure.Migrations
 
             modelBuilder.Entity("Infrastructure.Entities.ActiveTripAmenityEntity", b =>
                 {
-                    b.HasOne("Carpool.Infrastructure.Entities.AmenityValueEntity", "AmenityValue")
-                        .WithMany()
-                        .HasForeignKey("AmenityValueId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_active_trip_amenity_amenity_value_amenity_value_id");
-
                     b.HasOne("Infrastructure.Entities.ActiveTripEntity", "Trip")
                         .WithMany("TripAmenities")
                         .HasForeignKey("TripId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_active_trip_amenity__active_trip_trip_id");
-
-                    b.Navigation("AmenityValue");
 
                     b.Navigation("Trip");
                 });
@@ -814,21 +733,12 @@ namespace Carpool.Infrastructure.Migrations
 
             modelBuilder.Entity("Infrastructure.Entities.ArchivedTripAmenityEntity", b =>
                 {
-                    b.HasOne("Carpool.Infrastructure.Entities.AmenityValueEntity", "AmenityValue")
-                        .WithMany()
-                        .HasForeignKey("AmenityValueId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_archived_trip_amenity_amenity_value_amenity_value_id");
-
                     b.HasOne("Infrastructure.Entities.ArchivedTripEntity", "Trip")
                         .WithMany("TripAmenities")
                         .HasForeignKey("TripId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_archived_trip_amenity__archived_trip_trip_id");
-
-                    b.Navigation("AmenityValue");
 
                     b.Navigation("Trip");
                 });
@@ -905,11 +815,6 @@ namespace Carpool.Infrastructure.Migrations
                         .HasConstraintName("fk_user_info_user_user_id");
 
                     b.Navigation("User");
-                });
-
-            modelBuilder.Entity("Carpool.Infrastructure.Entities.AmenityEntity", b =>
-                {
-                    b.Navigation("Values");
                 });
 
             modelBuilder.Entity("Infrastructure.Entities.ActiveTripEntity", b =>

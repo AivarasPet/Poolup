@@ -1,6 +1,7 @@
 using Infrastructure.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Carpool.Domain.Enum;
 
 namespace Carpool.Infrastructure.EntityConfigurations
 {
@@ -11,7 +12,13 @@ namespace Carpool.Infrastructure.EntityConfigurations
             builder.ToTable("active_trip_amenity");
             
             // Composite primary key
-            builder.HasKey(ta => new { ta.TripId, ta.AmenityValueId });
+            builder.HasKey(ta => new { ta.TripId, ta.Amenity });
+
+            // Enum configuration for PostgreSQL
+            builder
+                .Property(ta => ta.Amenity)
+                .HasConversion<byte>()
+                .HasColumnName("amenity");
 
             // Relationships
             builder
@@ -20,14 +27,8 @@ namespace Carpool.Infrastructure.EntityConfigurations
                 .HasForeignKey(ta => ta.TripId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            builder
-                .HasOne(ta => ta.AmenityValue)
-                .WithMany()
-                .HasForeignKey(ta => ta.AmenityValueId)
-                .OnDelete(DeleteBehavior.Cascade);
-
             // Index for amenity-based searches
-            builder.HasIndex(ta => ta.AmenityValueId);
+            builder.HasIndex(ta => ta.Amenity);
         }
     }
 }

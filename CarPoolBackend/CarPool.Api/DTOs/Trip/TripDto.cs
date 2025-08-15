@@ -16,7 +16,7 @@ namespace CarPool.Api.DTOs.Trip
         public int TotalSeats { get; set; }
         public int TakenSeats { get; set; }
         public TripStatus Status { get; set; }
-        public required List<AmenityDto> Amenities { get; set; }
+        public required List<Amenities> Amenities { get; set; }
         public required List<TripLocationDto> Locations { get; set; }
     }
 }

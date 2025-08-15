@@ -1,5 +1,5 @@
 ﻿using Carpool.Application.Interfaces.Repositories;
-using Carpool.Domain.DomainObjects;
+using Carpool.Domain.Enum;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Carpool.Application.Interfaces.Services
@@ -13,7 +13,7 @@ namespace Carpool.Application.Interfaces.Services
             _serviceProvider = serviceProvider;
         }
 
-        public List<Amenity> Amenities { private set; get; } = new();
+        public List<Amenities> Amenities { private set; get; } = new();
 
         public async Task Reset()
         {

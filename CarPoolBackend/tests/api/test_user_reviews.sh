@@ -36,7 +36,7 @@ setup_test_data() {
             \"price\": 25.00,
             \"totalSeats\": 4,
             \"description\": \"Test trip for reviews\",
-            \"amenityValueIds\": [1],
+            \"amenities\": [\"Music\"],
             \"locations\": [1, 2]
         }")
     

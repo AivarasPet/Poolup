@@ -41,7 +41,7 @@ setup_test_trip() {
             \"price\": 30.00,
             \"totalSeats\": 4,
             \"description\": \"Test trip for reservations\",
-            \"amenityValueIds\": [1],
+            \"amenities\": [\"Music\", \"AirConditioning\"],
             \"locations\": [1, 2]
         }")
     

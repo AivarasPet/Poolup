@@ -2,6 +2,7 @@
 using Carpool.Application.Interfaces;
 using Carpool.Application.Interfaces.Services;
 using Carpool.Domain.DomainObjects;
+using Carpool.Domain.Enum;
 using Carpool.Application.DTOs;
 using Carpool.Application.DTOs.Trips;
 using Carpool.Application.Queries;
@@ -86,32 +87,20 @@ namespace CarPool.Api.Controllers
                    Priority =(byte) index
                }).ToList();
 
-            // Create amenity objects from validated user-selected values
-            List<TripAmenity> tripAmenities = new List<TripAmenity>();
-            
-            foreach (var valueId in tripSaveDto.AmenityValueIds)
-            {
-                // Find the amenity value across all amenities (validation ensures these exist)
-                var amenityValue = _webCache.Amenities
-                    .SelectMany(a => a.Values.Select(v => new { Amenity = a, Value = v }))
-                    .First(av => av.Value.Id == valueId);
-                
-                tripAmenities.Add(new TripAmenity()
+            // Create amenity objects from validated user-selected values (remove duplicates)
+            List<TripAmenity> tripAmenities = tripSaveDto.Amenities
+                .Distinct()
+                .Select(amenity => new TripAmenity()
                 {
-                    AmenityValueId = valueId,
-                    AmenityId = (int)amenityValue.Amenity.Id,
-                    Value = amenityValue.Value.Value,
-                    Name = amenityValue.Amenity.Name,
-                    ValueName = amenityValue.Value.Name,
-                    IsBoolean = amenityValue.Amenity.IsBoolean
-                });
-            }
+                    Amenity = amenity
+                })
+                .ToList();
 
             Trip trip = isUpdate
                 ? new Trip(tripSaveDto.Id, tripAmenities, tripLocations)
                 : new Trip(tripSaveDto.CarId, _userTokenService.UserId, tripAmenities, tripLocations);
 
-            trip.DepartureDate = tripSaveDto.DepartureDate;
+            trip.DepartureDate = DateTime.SpecifyKind(tripSaveDto.DepartureDate, DateTimeKind.Utc);
             trip.CarId = tripSaveDto.CarId;
             trip.Price = tripSaveDto.Price;
             trip.TotalSeats = tripSaveDto.TotalSeats;
@@ -135,15 +124,7 @@ namespace CarPool.Api.Controllers
                 TotalSeats = trip.TotalSeats,
                 TakenSeats = trip.TakenSeats,
                 Status = trip.Status,
-                Amenities = trip.TripAmenities.Select(ta => new AmenityDto
-                {
-                    Id = ta.AmenityId,
-                    Name = ta.Name,
-                    Value = ta.Value,
-                    IsBoolean = ta.IsBoolean,
-                    ValueName = ta.ValueName,
-                    AmenityValueId = ta.AmenityValueId
-                }).ToList(),
+                Amenities = trip.TripAmenities.Select(ta => ta.Amenity).ToList(),
                 Locations = trip.TripLocations.OrderBy(tl => tl.Priority).Select(tl => new TripLocationDto
                 {
                     Id = tl.Id,

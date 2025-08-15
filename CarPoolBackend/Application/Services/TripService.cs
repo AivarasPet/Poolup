@@ -108,39 +108,9 @@ namespace Carpool.Application.Services
             if (tripAmenities == null || !tripAmenities.Any())
                 return SystemErrorCodes.InvalidModel;
 
-            // Get all valid amenity value IDs from cache
-            var allValidAmenityValueIds = _webCache.Amenities
-                .SelectMany(a => a.Values)
-                .Select(v => v.Id)
-                .ToHashSet();
-
-            // Check if all amenity value IDs exist
-            foreach (var amenity in tripAmenities)
-            {
-                if (!allValidAmenityValueIds.Contains(amenity.AmenityValueId))
-                {
-                    return SystemErrorCodes.InvalidModel;
-                }
-            }
-
-            // Check for duplicate amenities (user can't select multiple values for same amenity)
-            var amenityValueDetails = tripAmenities
-                .Select(ta => new
-                {
-                    AmenityValueId = ta.AmenityValueId,
-                    AmenityId = _webCache.Amenities
-                        .SelectMany(a => a.Values.Select(v => new { AmenityId = a.Id, ValueId = v.Id }))
-                        .FirstOrDefault(av => av.ValueId == ta.AmenityValueId)?.AmenityId
-                })
-                .Where(x => x.AmenityId != null)
-                .ToList();
-
-            var duplicateAmenities = amenityValueDetails
-                .GroupBy(x => x.AmenityId)
-                .Where(g => g.Count() > 1)
-                .ToList();
-
-            if (duplicateAmenities.Any())
+            // Check for duplicate amenities
+            var amenityCount = tripAmenities.GroupBy(ta => ta.Amenity).Count();
+            if (amenityCount != tripAmenities.Count)
             {
                 return SystemErrorCodes.AmenitiesMustBeDistinct;
             }

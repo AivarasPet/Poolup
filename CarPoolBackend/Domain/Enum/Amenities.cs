@@ -12,7 +12,11 @@ namespace Carpool.Domain.Enum
         Music = 2,
         Talking = 3,
         Smoking = 4,
-        GenderPreference = 5,
-        Luggage = 6
+        WomenOnly = 5,
+        Luggage = 6,
+        Bikes = 7,
+        ChildSeat = 8,
+        ChargingPorts = 9,
+        AirConditioning = 10
     }
 }

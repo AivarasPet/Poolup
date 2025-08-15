@@ -1,6 +1,7 @@
 using Carpool.Domain.DomainObjects;
 using Carpool.Application.DTOs;
 using Carpool.Application.DTOs.Trips;
+using Carpool.Domain.Enum;
 using Infrastructure.Entities;
 
 namespace Carpool.Infrastructure.Factories
@@ -20,12 +21,8 @@ namespace Carpool.Infrastructure.Factories
 
             List<TripAmenity> tripAmenities = entity.TripAmenities.Select(q => new TripAmenity()
             {
-                AmenityValueId = q.AmenityValueId,
-                AmenityId = q.AmenityValue.AmenityId,
-                IsBoolean = q.AmenityValue.Amenity.IsBoolean,
-                Value = q.AmenityValue.Value,
-                Name = q.AmenityValue.Amenity.Name,
-                ValueName = q.AmenityValue.Name,
+                TripId = entity.Id,
+                Amenity = q.Amenity
             }).ToList();
 
             return new Trip(entity.Id, entity.CreationDate, tripAmenities, tripLocations)
@@ -58,15 +55,9 @@ namespace Carpool.Infrastructure.Factories
                     }
                 }).ToList();
 
-            List<AmenityDto> tripAmenities = entity.TripAmenities.Select(q => new AmenityDto()
-            {
-                AmenityValueId = q.AmenityValueId,
-                ValueName = q.AmenityValue.Name,
-                Id = q.AmenityValue.AmenityId,
-                IsBoolean = q.AmenityValue.Amenity.IsBoolean,
-                Value = q.AmenityValue.Value,
-                Name = q.AmenityValue.Amenity.Name,
-            }).ToList();
+            List<Amenities> tripAmenities = entity.TripAmenities
+                .Select(q => q.Amenity)
+                .ToList();
 
             return new TripListItemDto()
             {

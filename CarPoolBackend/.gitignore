@@ -367,3 +367,7 @@ appsettings.Development.json
 
 # Firebase service account keys
 poolup-*-firebase-adminsdk-*.json
+
+# Test results and logs
+test_results/
+tests/api/test_results/
