@@ -70,6 +70,15 @@ namespace CarPool.Api.Controllers
         [HttpPatch("{id}/status")]
         public async Task<IActionResult> UpdateStatus(int id, [FromBody] ReservationStatusUpdateDto statusUpdateDto)
         {
+            // Validate that the status is a valid enum value (excluding None)
+            if (!System.Enum.IsDefined(typeof(ReservationStatus), statusUpdateDto.Status) || statusUpdateDto.Status == ReservationStatus.None)
+            {
+                return BadRequest(new { 
+                    errorCode = "InvalidReservationStatus", 
+                    errorMessage = "Invalid reservation status. Valid values are: Pending (1), Approved (2), Declined (3), Revoked (4), Expired (5)" 
+                });
+            }
+
             TripReservationStatueUpdate statusUpdate = new()
             {
                 ReservationStatus = statusUpdateDto.Status,

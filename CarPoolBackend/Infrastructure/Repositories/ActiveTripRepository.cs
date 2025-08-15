@@ -164,6 +164,7 @@ namespace Infrastructure.Repositories
             // Filtering by location
             if(tripFilter.DestinationLocationId != null && tripFilter.DepartureLocationId != null)
             {
+                // Filter for trips that go from departure to destination location
                 queryable = queryable.Where(q =>
                     q.TripLocations.Any(t1 => t1.LocationId == tripFilter.DestinationLocationId) &&
                     q.TripLocations.Any(t2 => t2.LocationId == tripFilter.DepartureLocationId) &&
@@ -172,6 +173,20 @@ namespace Infrastructure.Repositories
                                         .Where(t2 => t2.LocationId == tripFilter.DepartureLocationId)
                                         .Any(t2 => t1.Priority > t2.Priority)
                                    )
+                );
+            }
+            else if(tripFilter.DepartureLocationId != null)
+            {
+                // Filter for trips that include the departure location
+                queryable = queryable.Where(q =>
+                    q.TripLocations.Any(t => t.LocationId == tripFilter.DepartureLocationId)
+                );
+            }
+            else if(tripFilter.DestinationLocationId != null)
+            {
+                // Filter for trips that include the destination location
+                queryable = queryable.Where(q =>
+                    q.TripLocations.Any(t => t.LocationId == tripFilter.DestinationLocationId)
                 );
             }
 

@@ -18,7 +18,7 @@ public class AuthControllerTests : BaseIntegrationTest
         var request = new PhoneLoginDto { PhoneNumber = "+1234567890" };
 
         // Act
-        var response = await _client.PostAsJsonAsync("/api/auth/request-otp", request);
+        var response = await _client.PostAsJsonAsync("/api/auth/otp", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -31,7 +31,7 @@ public class AuthControllerTests : BaseIntegrationTest
         var request = new PhoneLoginDto { PhoneNumber = "" };
 
         // Act
-        var response = await _client.PostAsJsonAsync("/api/auth/request-otp", request);
+        var response = await _client.PostAsJsonAsync("/api/auth/otp", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -45,12 +45,12 @@ public class AuthControllerTests : BaseIntegrationTest
         
         // First request OTP
         var phoneLoginRequest = new PhoneLoginDto { PhoneNumber = phoneNumber };
-        await _client.PostAsJsonAsync("/api/auth/request-otp", phoneLoginRequest);
+        await _client.PostAsJsonAsync("/api/auth/otp", phoneLoginRequest);
 
         var otpRequest = new PhoneLoginVerificationDto { PhoneNumber = phoneNumber, Code = "1111" };
 
         // Act
-        var response = await _client.PostAsJsonAsync("/api/auth/verify-otp", otpRequest);
+        var response = await _client.PutAsJsonAsync("/api/auth/otp", otpRequest);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -72,12 +72,12 @@ public class AuthControllerTests : BaseIntegrationTest
         
         // First request OTP
         var phoneLoginRequest = new PhoneLoginDto { PhoneNumber = phoneNumber };
-        await _client.PostAsJsonAsync("/api/auth/request-otp", phoneLoginRequest);
+        await _client.PostAsJsonAsync("/api/auth/otp", phoneLoginRequest);
 
         var otpRequest = new PhoneLoginVerificationDto { PhoneNumber = phoneNumber, Code = "0000" };
 
         // Act
-        var response = await _client.PostAsJsonAsync("/api/auth/verify-otp", otpRequest);
+        var response = await _client.PutAsJsonAsync("/api/auth/otp", otpRequest);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -90,7 +90,7 @@ public class AuthControllerTests : BaseIntegrationTest
         var otpRequest = new PhoneLoginVerificationDto { PhoneNumber = "+1234567890", Code = "" }; // Empty Code
 
         // Act
-        var response = await _client.PostAsJsonAsync("/api/auth/verify-otp", otpRequest);
+        var response = await _client.PutAsJsonAsync("/api/auth/otp", otpRequest);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
