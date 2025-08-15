@@ -190,17 +190,11 @@ namespace Infrastructure.Repositories
             };
         }
 
-        public async Task<List<AmenityDto>> GetAmenities()
+        public async Task<List<Amenities>> GetAmenities()
         {
             // Return amenities based on enum values - no database lookup needed
             await Task.CompletedTask; // Keep async signature for interface compatibility
-            return Enum.GetValues<Amenities>()
-                .Select(amenity => new AmenityDto
-                {
-                    Amenity = amenity,
-                    Name = amenity.ToString()
-                })
-                .ToList();
+            return Enum.GetValues<Amenities>().ToList();
         }
 
         public async Task DeleteAsync(int id, int userId)
@@ -373,11 +367,7 @@ namespace Infrastructure.Repositories
                                     Longitude = tl.Location.Longitude
                                 }
                             }).ToList(),
-                        Amenities = t.TripAmenities.Select(ta => new AmenityDto
-                        {
-                            Amenity = ta.Amenity,
-                            Name = ta.Amenity.ToString()
-                        }).ToList()
+                        Amenities = t.TripAmenities.Select(ta => ta.Amenity).ToList()
                     },
                     ReservationId = null
                 })
@@ -443,11 +433,7 @@ namespace Infrastructure.Repositories
                                     Longitude = tl.Location.Longitude
                                 }
                             }).ToList(),
-                        Amenities = r.Trip.TripAmenities.Select(ta => new AmenityDto
-                        {
-                            Amenity = ta.Amenity,
-                            Name = ta.Amenity.ToString()
-                        }).ToList()
+                        Amenities = r.Trip.TripAmenities.Select(ta => ta.Amenity).ToList()
                     },
                     ReservationId = r.Id
                 })

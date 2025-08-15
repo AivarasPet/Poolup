@@ -1,6 +1,7 @@
 using Carpool.Domain.DomainObjects;
 using Carpool.Application.DTOs;
 using Carpool.Application.DTOs.Trips;
+using Carpool.Domain.Enum;
 using Infrastructure.Entities;
 
 namespace Carpool.Infrastructure.Factories
@@ -54,11 +55,9 @@ namespace Carpool.Infrastructure.Factories
                     }
                 }).ToList();
 
-            List<AmenityDto> tripAmenities = entity.TripAmenities.Select(q => new AmenityDto()
-            {
-                Amenity = q.Amenity,
-                Name = q.Amenity.ToString()
-            }).ToList();
+            List<Amenities> tripAmenities = entity.TripAmenities
+                .Select(q => q.Amenity)
+                .ToList();
 
             return new TripListItemDto()
             {

@@ -1,3 +1,5 @@
+using Carpool.Domain.Enum;
+
 namespace Carpool.Application.DTOs.Trips
 {
     public record TripListItemDto
@@ -10,6 +12,6 @@ namespace Carpool.Application.DTOs.Trips
         public int TakenSeats { get; set; }
         public required TripCarDto Car { get; set; }
         public required List<TripLocationDto> Locations { get; init; }
-        public required List<AmenityDto> Amenities { get; init; }
+        public required List<Amenities> Amenities { get; init; }
     }
 }

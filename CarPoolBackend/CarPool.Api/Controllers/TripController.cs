@@ -124,11 +124,7 @@ namespace CarPool.Api.Controllers
                 TotalSeats = trip.TotalSeats,
                 TakenSeats = trip.TakenSeats,
                 Status = trip.Status,
-                Amenities = trip.TripAmenities.Select(ta => new AmenityDto
-                {
-                    Amenity = ta.Amenity,
-                    Name = ta.Amenity.ToString()
-                }).ToList(),
+                Amenities = trip.TripAmenities.Select(ta => ta.Amenity).ToList(),
                 Locations = trip.TripLocations.OrderBy(tl => tl.Priority).Select(tl => new TripLocationDto
                 {
                     Id = tl.Id,
