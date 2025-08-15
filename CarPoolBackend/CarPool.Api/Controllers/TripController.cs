@@ -2,6 +2,7 @@
 using Carpool.Application.Interfaces;
 using Carpool.Application.Interfaces.Services;
 using Carpool.Domain.DomainObjects;
+using Carpool.Domain.Enum;
 using Carpool.Application.DTOs;
 using Carpool.Application.DTOs.Trips;
 using Carpool.Application.Queries;
@@ -89,22 +90,15 @@ namespace CarPool.Api.Controllers
             // Create amenity objects from validated user-selected values
             List<TripAmenity> tripAmenities = new List<TripAmenity>();
             
-            foreach (var valueId in tripSaveDto.AmenityValueIds)
+            foreach (var amenityName in tripSaveDto.Amenities)
             {
-                // Find the amenity value across all amenities (validation ensures these exist)
-                var amenityValue = _webCache.Amenities
-                    .SelectMany(a => a.Values.Select(v => new { Amenity = a, Value = v }))
-                    .First(av => av.Value.Id == valueId);
-                
-                tripAmenities.Add(new TripAmenity()
+                if (System.Enum.TryParse<Amenities>(amenityName, out var amenityEnum))
                 {
-                    AmenityValueId = valueId,
-                    AmenityId = (int)amenityValue.Amenity.Id,
-                    Value = amenityValue.Value.Value,
-                    Name = amenityValue.Amenity.Name,
-                    ValueName = amenityValue.Value.Name,
-                    IsBoolean = amenityValue.Amenity.IsBoolean
-                });
+                    tripAmenities.Add(new TripAmenity()
+                    {
+                        Amenity = amenityEnum
+                    });
+                }
             }
 
             Trip trip = isUpdate
@@ -137,12 +131,8 @@ namespace CarPool.Api.Controllers
                 Status = trip.Status,
                 Amenities = trip.TripAmenities.Select(ta => new AmenityDto
                 {
-                    Id = ta.AmenityId,
-                    Name = ta.Name,
-                    Value = ta.Value,
-                    IsBoolean = ta.IsBoolean,
-                    ValueName = ta.ValueName,
-                    AmenityValueId = ta.AmenityValueId
+                    Amenity = ta.Amenity,
+                    Name = ta.Amenity.ToString()
                 }).ToList(),
                 Locations = trip.TripLocations.OrderBy(tl => tl.Priority).Select(tl => new TripLocationDto
                 {

@@ -20,12 +20,8 @@ namespace Carpool.Infrastructure.Factories
 
             List<TripAmenity> tripAmenities = entity.TripAmenities.Select(q => new TripAmenity()
             {
-                AmenityValueId = q.AmenityValueId,
-                AmenityId = q.AmenityValue.AmenityId,
-                IsBoolean = q.AmenityValue.Amenity.IsBoolean,
-                Value = q.AmenityValue.Value,
-                Name = q.AmenityValue.Amenity.Name,
-                ValueName = q.AmenityValue.Name,
+                TripId = entity.Id,
+                Amenity = q.Amenity
             }).ToList();
 
             return new Trip(entity.Id, entity.CreationDate, tripAmenities, tripLocations)
@@ -60,12 +56,8 @@ namespace Carpool.Infrastructure.Factories
 
             List<AmenityDto> tripAmenities = entity.TripAmenities.Select(q => new AmenityDto()
             {
-                AmenityValueId = q.AmenityValueId,
-                ValueName = q.AmenityValue.Name,
-                Id = q.AmenityValue.AmenityId,
-                IsBoolean = q.AmenityValue.Amenity.IsBoolean,
-                Value = q.AmenityValue.Value,
-                Name = q.AmenityValue.Amenity.Name,
+                Amenity = q.Amenity,
+                Name = q.Amenity.ToString()
             }).ToList();
 
             return new TripListItemDto()

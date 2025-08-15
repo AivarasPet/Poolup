@@ -31,8 +31,6 @@ namespace Infrastructure.Repositories
                    .Include(q => q.Driver)
                    .ThenInclude(q => q!.Info)
                    .Include(q => q.TripAmenities)
-                   .ThenInclude(q => q.AmenityValue)
-                   .ThenInclude(q => q.Amenity)
                    .FirstOrDefaultAsync(q => q.Id == id);
 
             if (entity == null)
@@ -52,8 +50,6 @@ namespace Infrastructure.Repositories
                     .Include(q => q.Driver)
                     .ThenInclude(q => q!.Info)
                     .Include(q => q.TripAmenities)
-                    .ThenInclude(q => q.AmenityValue)
-                    .ThenInclude(q => q.Amenity)
                     .Include(q => q.Reservations)
                     .ThenInclude(reservation => reservation.User)
                     .ThenInclude(user => user!.Info)
@@ -94,7 +90,7 @@ namespace Infrastructure.Repositories
                     .Select(a => new ActiveTripAmenityEntity
                     {
                         Trip = entity, // Use navigation property instead of TripId
-                        AmenityValueId = a.AmenityValueId,
+                        Amenity = a.Amenity,
                     })
                     .ToList();
                 _dbContext.ActiveTripAmenity.AddRange(newAmenities);
@@ -160,8 +156,6 @@ namespace Infrastructure.Repositories
                 .Include(q => q.Driver)
                 .ThenInclude(q => q!.Info)
                 .Include(q => q.TripAmenities)
-                .ThenInclude(q => q.AmenityValue)
-                .ThenInclude(q => q.Amenity)
                 .Where(q =>
                     (tripFilter.Id == null || tripFilter.Id == q.Id)
                     && (tripFilter.DriverId == null || tripFilter.DriverId.Value == q.DriverId)
@@ -196,20 +190,17 @@ namespace Infrastructure.Repositories
             };
         }
 
-        public async Task<List<Amenity>> GetAmenities()
+        public async Task<List<AmenityDto>> GetAmenities()
         {
-            return await _dbContext.Amenity.Include(q => q.Values).Select(q => new Amenity()
-            {
-                Id = (Amenities)q.Id,
-                IsBoolean = q.IsBoolean,
-                Name = q.Name,
-                Values = q.Values.Select(z => new AmenityValue()
+            // Return amenities based on enum values - no database lookup needed
+            await Task.CompletedTask; // Keep async signature for interface compatibility
+            return Enum.GetValues<Amenities>()
+                .Select(amenity => new AmenityDto
                 {
-                    Id = z.Id,
-                    Name = z.Name,
-                    Value = z.Value
-                }).ToList()
-            }).ToListAsync();
+                    Amenity = amenity,
+                    Name = amenity.ToString()
+                })
+                .ToList();
         }
 
         public async Task DeleteAsync(int id, int userId)
@@ -337,8 +328,6 @@ namespace Infrastructure.Repositories
                 .ThenInclude(d => d!.Info)
                 .Include(t => t.Car)
                 .Include(t => t.TripAmenities)
-                .ThenInclude(ta => ta.AmenityValue)
-                .ThenInclude(av => av.Amenity)
                 .Where(t => t.DriverId == userId && t.DepartureDate > twoHoursAgo)
                 .OrderBy(t => t.DepartureDate)
                 .Take(5)
@@ -386,12 +375,8 @@ namespace Infrastructure.Repositories
                             }).ToList(),
                         Amenities = t.TripAmenities.Select(ta => new AmenityDto
                         {
-                            Id = ta.AmenityValue.AmenityId,
-                            Name = ta.AmenityValue.Amenity.Name,
-                            Value = ta.AmenityValue.Value,
-                            IsBoolean = ta.AmenityValue.Amenity.IsBoolean,
-                            ValueName = ta.AmenityValue.Name,
-                            AmenityValueId = ta.AmenityValueId
+                            Amenity = ta.Amenity,
+                            Name = ta.Amenity.ToString()
                         }).ToList()
                     },
                     ReservationId = null
@@ -411,8 +396,6 @@ namespace Infrastructure.Repositories
                 .ThenInclude(t => t.Car)
                 .Include(r => r.Trip)
                 .ThenInclude(t => t.TripAmenities)
-                .ThenInclude(ta => ta.AmenityValue)
-                .ThenInclude(av => av.Amenity)
                 .Where(r => r.UserId == userId 
                        && r.Status == ReservationStatus.Approved 
                        && r.Trip.DepartureDate > twoHoursAgo)
@@ -462,12 +445,8 @@ namespace Infrastructure.Repositories
                             }).ToList(),
                         Amenities = r.Trip.TripAmenities.Select(ta => new AmenityDto
                         {
-                            Id = ta.AmenityValue.AmenityId,
-                            Name = ta.AmenityValue.Amenity.Name,
-                            Value = ta.AmenityValue.Value,
-                            IsBoolean = ta.AmenityValue.Amenity.IsBoolean,
-                            ValueName = ta.AmenityValue.Name,
-                            AmenityValueId = ta.AmenityValueId
+                            Amenity = ta.Amenity,
+                            Name = ta.Amenity.ToString()
                         }).ToList()
                     },
                     ReservationId = r.Id

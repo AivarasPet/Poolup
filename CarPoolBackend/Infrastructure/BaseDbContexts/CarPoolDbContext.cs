@@ -21,8 +21,6 @@ namespace Infrastructure.BaseDbContexts
         public DbSet<ArchivedTripAmenityEntity> ArchivedTripAmenity { get; set; }
         public DbSet<ActiveTripReservationEntity> ActiveTripReservation { get; set; }
         public DbSet<ArchivedTripReservationEntity> ArchivedTripReservation { get; set; }
-        public DbSet<AmenityEntity> Amenity { get; set; }    
-        public DbSet<AmenityValueEntity> AmenityValue { get; set; }    
         public DbSet<UserEntity> User { get; set; }
         public DbSet<UserInfoEntity> UserInfo { get; set; }
         public DbSet<CarEntity> Car { get; set; }
@@ -50,8 +48,6 @@ namespace Infrastructure.BaseDbContexts
             modelBuilder.ApplyConfiguration(new ArchivedTripReservationCfg());
             
             // Other entity configurations
-            modelBuilder.ApplyConfiguration(new AmenityCfg());
-            modelBuilder.ApplyConfiguration(new AmenityValueCfg());
             modelBuilder.ApplyConfiguration(new UserCfg());
             modelBuilder.ApplyConfiguration(new UserInfoCfg());
             modelBuilder.ApplyConfiguration(new CarCfg());

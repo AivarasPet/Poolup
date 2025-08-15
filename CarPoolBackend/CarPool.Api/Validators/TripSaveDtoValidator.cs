@@ -1,5 +1,6 @@
 using FluentValidation;
 using CarPool.Api.DTOs.Trip;
+using Carpool.Domain.Enum;
 
 namespace CarPool.Api.Validators
 {
@@ -27,13 +28,13 @@ namespace CarPool.Api.Validators
                 .InclusiveBetween(1, 7)
                 .WithMessage("Total seats must be between 1 and 7.");
 
-            RuleFor(x => x.AmenityValueIds)
+            RuleFor(x => x.Amenities)
                 .NotNull()
-                .WithMessage("Amenity values list is required.")
+                .WithMessage("Amenities list is required.")
                 .NotEmpty()
-                .WithMessage("At least one amenity value must be specified.")
-                .Must(x => x.All(id => id > 0))
-                .WithMessage("All amenity value IDs must be greater than 0.");
+                .WithMessage("At least one amenity must be specified.")
+                .Must(x => x.All(amenity => System.Enum.TryParse<Amenities>(amenity, out _)))
+                .WithMessage("All amenities must be valid amenity names.");
 
             RuleFor(x => x.Locations)
                 .NotNull()
