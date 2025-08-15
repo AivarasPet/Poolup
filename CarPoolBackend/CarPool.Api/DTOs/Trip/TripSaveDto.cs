@@ -1,3 +1,5 @@
+using Carpool.Domain.Enum;
+
 namespace CarPool.Api.DTOs.Trip
 {
     public class TripSaveDto
@@ -8,7 +10,7 @@ namespace CarPool.Api.DTOs.Trip
         public double Price { get; set; }
         public int CarId { get; set; }
         public int TotalSeats { get; set; }
-        public required List<string> Amenities { get; set; }
+        public required List<Amenities> Amenities { get; set; }
         public required List<int> Locations { get; set; }
     }
 }

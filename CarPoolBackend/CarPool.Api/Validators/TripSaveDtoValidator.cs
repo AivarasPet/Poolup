@@ -32,9 +32,7 @@ namespace CarPool.Api.Validators
                 .NotNull()
                 .WithMessage("Amenities list is required.")
                 .NotEmpty()
-                .WithMessage("At least one amenity must be specified.")
-                .Must(x => x.All(amenity => System.Enum.TryParse<Amenities>(amenity, out _)))
-                .WithMessage("All amenities must be valid amenity names.");
+                .WithMessage("At least one amenity must be specified.");
 
             RuleFor(x => x.Locations)
                 .NotNull()

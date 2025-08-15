@@ -87,19 +87,14 @@ namespace CarPool.Api.Controllers
                    Priority =(byte) index
                }).ToList();
 
-            // Create amenity objects from validated user-selected values
-            List<TripAmenity> tripAmenities = new List<TripAmenity>();
-            
-            foreach (var amenityName in tripSaveDto.Amenities)
-            {
-                if (System.Enum.TryParse<Amenities>(amenityName, out var amenityEnum))
+            // Create amenity objects from validated user-selected values (remove duplicates)
+            List<TripAmenity> tripAmenities = tripSaveDto.Amenities
+                .Distinct()
+                .Select(amenity => new TripAmenity()
                 {
-                    tripAmenities.Add(new TripAmenity()
-                    {
-                        Amenity = amenityEnum
-                    });
-                }
-            }
+                    Amenity = amenity
+                })
+                .ToList();
 
             Trip trip = isUpdate
                 ? new Trip(tripSaveDto.Id, tripAmenities, tripLocations)
