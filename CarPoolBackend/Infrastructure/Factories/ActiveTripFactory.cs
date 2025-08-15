@@ -71,7 +71,7 @@ namespace Carpool.Infrastructure.Factories
             return new TripListItemDto()
             {
                 Id = entity.Id,
-                Car = new CarDto()
+                Car = new TripCarDto()
                 {
                     Id = entity.CarId,
                     Model = entity.Car!.Model,

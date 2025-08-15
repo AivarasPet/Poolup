@@ -1,6 +1,6 @@
 namespace Carpool.Application.DTOs
 {
-    public class CarDto
+    public class TripCarDto
     {
         public int Id { get; set; }
         public required string LicenseNumber { get; set; }

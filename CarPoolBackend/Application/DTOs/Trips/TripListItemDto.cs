@@ -8,7 +8,7 @@ namespace Carpool.Application.DTOs.Trips
         public double Price { get; set; }
         public int TotalSeats { get; set; }
         public int TakenSeats { get; set; }
-        public required CarDto Car { get; set; }
+        public required TripCarDto Car { get; set; }
         public required List<TripLocationDto> Locations { get; init; }
         public required List<AmenityDto> Amenities { get; init; }
     }

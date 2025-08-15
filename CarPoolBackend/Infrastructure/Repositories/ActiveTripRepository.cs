@@ -363,7 +363,7 @@ namespace Infrastructure.Repositories
                         Price = t.Price,
                         TotalSeats = t.TotalSeats,
                         TakenSeats = t.TakenSeats,
-                        Car = new CarDto
+                        Car = new TripCarDto
                         {
                             Id = t.Car.Id,
                             LicenseNumber = t.Car.LicenseNumber,
@@ -439,7 +439,7 @@ namespace Infrastructure.Repositories
                         Price = r.Trip.Price,
                         TotalSeats = r.Trip.TotalSeats,
                         TakenSeats = r.Trip.TakenSeats,
-                        Car = new CarDto
+                        Car = new TripCarDto
                         {
                             Id = r.Trip.Car.Id,
                             LicenseNumber = r.Trip.Car.LicenseNumber,
