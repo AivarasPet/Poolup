@@ -68,9 +68,9 @@ namespace Carpool.Infrastructure.Services
         {
             return externalEvent switch
             {
-                ExternalEvent.TripReservationNotification => "trip-reservation-notification",
                 ExternalEvent.UserMessage => "user-message",
                 ExternalEvent.MessageNotification => "user-message-notifications",
+                ExternalEvent.UserMessageDeadLetterQueue => "user-message-dlq",
                 _ => throw new ArgumentOutOfRangeException(nameof(externalEvent), $"Unknown external event: {externalEvent}")
             };
         }
