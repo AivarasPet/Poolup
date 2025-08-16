@@ -90,8 +90,29 @@ public class DebuggingTests : BaseIntegrationTest
         var tripContent = await tripResponse.Content.ReadAsStringAsync();
         System.Console.WriteLine($"Trip response content: {tripContent}");
         
-        // Assert
-        tripResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        
+        // Parse trip response to get trip ID
+        var trip = JsonSerializer.Deserialize<JsonElement>(tripContent, GetJsonOptions());
+        var tripId = trip.GetProperty("id").GetInt32();
+        
+        // Now try to create a reservation for this trip with a different user
+        var passengerToken = await GetAuthTokenAsync("+37060000002");
+        var reservationRequest = new CarPool.Api.DTOs.TripReservation.TripReservationSaveDto
+        {
+            TripId = tripId,
+            Seats = 1,
+            Message = "Test reservation"
+        };
+
+        _client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", passengerToken);
+        var reservationResponse = await _client.PostAsJsonAsync("/api/trip-reservations", reservationRequest);
+        
+        System.Console.WriteLine($"Reservation response status: {reservationResponse.StatusCode}");
+        var reservationContent = await reservationResponse.Content.ReadAsStringAsync();
+        System.Console.WriteLine($"Reservation response content: {reservationContent}");
+        
+         // Assert
+        reservationResponse.StatusCode.Should().Be(HttpStatusCode.OK);
     }
 
     private static JsonSerializerOptions GetJsonOptions()

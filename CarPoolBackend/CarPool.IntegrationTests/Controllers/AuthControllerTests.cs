@@ -109,22 +109,7 @@ public class AuthControllerTests : BaseIntegrationTest
         System.Console.WriteLine($"Health Check Status: {healthResponse.StatusCode}");
 
         // Act
-        var response = await _client.GetAsync("/api/user");
-
-        // Debug: print response content if not OK
-        if (response.StatusCode != HttpStatusCode.OK)
-        {
-            var content = await response.Content.ReadAsStringAsync();
-            System.Console.WriteLine($"Response Status: {response.StatusCode}");
-            System.Console.WriteLine($"Response Content: {content}");
-            
-            // Test if endpoint exists without auth
-            _client.DefaultRequestHeaders.Authorization = null;
-            var noAuthResponse = await _client.GetAsync("/api/user");
-            var noAuthContent = await noAuthResponse.Content.ReadAsStringAsync();
-            System.Console.WriteLine($"No Auth Status: {noAuthResponse.StatusCode}");
-            System.Console.WriteLine($"No Auth Content: {noAuthContent}");
-        }
+        var response = await _client.GetAsync("/api/users");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -138,7 +123,7 @@ public class AuthControllerTests : BaseIntegrationTest
             new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", "invalid-token");
 
         // Act
-        var response = await _client.GetAsync("/api/user");
+        var response = await _client.GetAsync("/api/users");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
@@ -148,7 +133,7 @@ public class AuthControllerTests : BaseIntegrationTest
     public async Task AuthenticatedEndpoint_NoToken_ReturnsUnauthorized()
     {
         // Act
-        var response = await _client.GetAsync("/api/user");
+        var response = await _client.GetAsync("/api/users");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);

@@ -22,7 +22,17 @@ public class HealthCheckTests : BaseIntegrationTest
     public async Task ApiVersionCheck_ShouldReturnOk()
     {
         // Act
-        var response = await _client.GetAsync("/api/version");
+        var response = await _client.GetAsync("/api/version/min-supported-version?currentVersion=1.0.0");
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task ApiHealthCheck_ShouldReturnOk()
+    {
+        // Act
+        var response = await _client.GetAsync("/api/health");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);

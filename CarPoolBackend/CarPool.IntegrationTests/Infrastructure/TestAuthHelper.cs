@@ -48,7 +48,10 @@ public static class TestAuthHelper
         response.EnsureSuccessStatusCode();
         
         var content = await response.Content.ReadAsStringAsync();
-        var userResponse = JsonSerializer.Deserialize<JsonElement>(content);
+        var userResponse = JsonSerializer.Deserialize<JsonElement>(content, new JsonSerializerOptions 
+        { 
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase 
+        });
         
         return userResponse.GetProperty("id").GetInt32();
     }
