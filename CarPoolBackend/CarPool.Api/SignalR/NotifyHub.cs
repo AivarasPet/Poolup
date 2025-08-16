@@ -8,7 +8,6 @@ namespace CarPool.Api.SignalR
     {
         public override async Task OnConnectedAsync()
         {
-            Console.WriteLine(123);
             await base.OnConnectedAsync();
         }
     }
