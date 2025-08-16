@@ -82,7 +82,11 @@ namespace CarPool.Api.Extensions
         {
             // Authentication services
             services.AddScoped<IUserVerifier, VonageUserVerifier>();
-            services.AddScoped<IPhoneAuthService, AuthServiceTest>(); //todo: change to AuthService
+#if DEBUG
+            services.AddScoped<IPhoneAuthService, PhoneOtpServiceDevelopment>();
+#else
+            services.AddScoped<IPhoneAuthService, PhoneOtpServiceProduction>();
+#endif
             services.AddScoped<IFacebookGraphApiService, FacebookGraphApiService>();
             services.AddScoped<IFacebookUserService, FacebookUserService>();
             services.AddScoped<IFacebookAuthService, FacebookTokenValidator>();

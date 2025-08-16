@@ -11,7 +11,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Carpool.Application.Services
 {
-    public class PhoneAuthService : IPhoneAuthService
+    public class PhoneOtpServiceProduction : IPhoneAuthService
     {
         private readonly IUserService _userService;
         private readonly IUserVerifier _userVerifier;
@@ -20,7 +20,7 @@ namespace Carpool.Application.Services
         private const int _verificationRequestLimitPerNumber = 3;
         private const int _verificationRequestLimit = 20;
 
-        public PhoneAuthService(
+        public PhoneOtpServiceProduction(
             IUserService userService,
             IUserVerifier userVerifier,
             IUserAuthCacheService userAuthCacheService
