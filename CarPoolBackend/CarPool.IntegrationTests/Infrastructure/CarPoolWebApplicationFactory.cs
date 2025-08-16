@@ -1,5 +1,5 @@
 using Infrastructure.BaseDbContexts;
-using Infrastructure.Entities;
+using Carpool.Infrastructure.Entities;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
@@ -54,6 +54,10 @@ public class CarPoolWebApplicationFactory<TProgram> : WebApplicationFactory<TPro
             services.RemoveAll(typeof(Carpool.Application.Interfaces.Repositories.IConversationRepository));
             services.AddScoped<Carpool.Application.Interfaces.Repositories.IConversationRepository, MockConversationRepository>();
             
+            // Mock UnitOfWork to avoid transaction issues with InMemory database
+            services.RemoveAll(typeof(Carpool.Application.Interfaces.IUnitOfWork));
+            services.AddScoped<Carpool.Application.Interfaces.IUnitOfWork, MockUnitOfWork>();
+            
             // Don't mock the main repositories - let them use the in-memory database
             // This allows us to test the real business logic and relationships
             
@@ -100,7 +104,7 @@ public class CarPoolWebApplicationFactory<TProgram> : WebApplicationFactory<TPro
             if (!context.Location.Any())
             {
                 // Create LocationEntity objects directly
-                var location1 = new Infrastructure.Entities.LocationEntity
+                var location1 = new LocationEntity
                 {
                     Id = 1,
                     Name = "Vilnius",
@@ -109,7 +113,7 @@ public class CarPoolWebApplicationFactory<TProgram> : WebApplicationFactory<TPro
                     Longitude = 25.2797
                 };
                 
-                var location2 = new Infrastructure.Entities.LocationEntity
+                var location2 = new LocationEntity
                 {
                     Id = 2,
                     Name = "Kaunas", 
@@ -118,7 +122,7 @@ public class CarPoolWebApplicationFactory<TProgram> : WebApplicationFactory<TPro
                     Longitude = 23.9036
                 };
                 
-                var location3 = new Infrastructure.Entities.LocationEntity
+                var location3 = new LocationEntity
                 {
                     Id = 3,
                     Name = "Klaipėda",
