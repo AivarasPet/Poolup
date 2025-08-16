@@ -68,6 +68,12 @@ namespace CarPool.Api.Extensions
             
             // Photo URL transformation service
             services.AddScoped<IPhotoUrlService, PhotoUrlService>();
+            
+            // Failed message handling
+            services.AddScoped<IFailedMessageHandler, FailedMessageHandler>();
+            
+            // Message processing
+            services.AddScoped<IMessageDeserializer, MessageDeserializer>();
 
             return services;
         }
@@ -92,11 +98,21 @@ namespace CarPool.Api.Extensions
                 return new KafkaEventProducer<Message>(config, logger);
             });
 
+            // Add string-based producer for DLQ messages
+            services.AddScoped<IExternalEventProducer<string>>(provider =>
+            {
+                var logger = provider.GetRequiredService<ILogger<KafkaEventProducer<string>>>();
+                return new KafkaEventProducer<string>(config, logger);
+            });
+
             return services;
         }
 
         public static IServiceCollection AddBackgroundServices(this IServiceCollection services, IConfiguration configuration)
         {
+            // Register message processing services
+            RegisterMessageProcessingServices(services, configuration);
+            
             // Core background services
             services.AddHostedService<CacheLoader>();
             services.AddHostedService<MessageInserter>();
@@ -111,6 +127,28 @@ namespace CarPool.Api.Extensions
             }
 
             return services;
+        }
+
+        private static void RegisterMessageProcessingServices(IServiceCollection services, IConfiguration configuration)
+        {
+            // Kafka configuration
+            var kafkaOptions = configuration.GetSection("Kafka").Get<KafkaOptions>()!;
+            var consumerConfig = new ConsumerConfig
+            {
+                GroupId = "messageInserter",
+                AutoOffsetReset = AutoOffsetReset.Earliest,
+                EnableAutoCommit = false,
+                BootstrapServers = kafkaOptions.BootstrapServers
+            };
+
+            // Register message processing services  
+            services.AddSingleton<IMessageConsumer<string>>(provider =>
+            {
+                var logger = provider.GetRequiredService<ILogger<KafkaMessageConsumer<string, string>>>();
+                return new KafkaMessageConsumer<string, string>(consumerConfig, logger);
+            });
+
+            services.AddScoped<IMessageProcessor, MessageProcessor>();
         }
 
     }
