@@ -3,8 +3,8 @@
     public enum ExternalEvent
     {
         None = 0,
-        TripReservationNotification = 1,
-        UserMessage = 2,
-        MessageNotification = 3,
+        UserMessage = 1,
+        MessageNotification = 2,
+        UserMessageDeadLetterQueue = 3,
     }
 }
