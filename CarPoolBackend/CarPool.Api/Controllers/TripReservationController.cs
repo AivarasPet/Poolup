@@ -8,6 +8,7 @@ using Carpool.Application.Queries;
 using CarPool.Api.DTOs.Trip;
 using CarPool.Api.DTOs.TripReservation;
 using CarPool.Api.Mappers;
+using CarPool.Api.Enum;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -20,11 +21,13 @@ namespace CarPool.Api.Controllers
     {
         private readonly ITripReservationService _tripReservationService;
         private readonly IUserTokenService _userTokenService;
+        private readonly ILogger<TripReservationController> _logger;
 
-        public TripReservationController(ITripReservationService tripReservationService, IUserTokenService userTokenService)
+        public TripReservationController(ITripReservationService tripReservationService, IUserTokenService userTokenService, ILogger<TripReservationController> logger)
         {
             _tripReservationService = tripReservationService;
             _userTokenService = userTokenService;
+            _logger = logger;
         }
 
         [HttpPost]
@@ -32,39 +35,50 @@ namespace CarPool.Api.Controllers
             [FromBody] TripReservationSaveDto tripReservationSaveDto
         )
         {
-            TripReservation tripReservation =
-                tripReservationSaveDto.Id > 0
-                    ? new TripReservation(tripReservationSaveDto.Id)
-                    {
-                        Seats = tripReservationSaveDto.Seats,
-                    }
-                    : new TripReservation(
-                        tripReservationSaveDto.TripId,
-                        tripReservationSaveDto.Seats
-                    );
-
-            tripReservation.UserId = _userTokenService.UserId;
-            var result = await _tripReservationService.AddTripReservation(tripReservation);
-
-            if (result.ErrorCode != null)
+            try
             {
-                return BadRequest(ErrorResponseFactory.Get(result.ErrorCode.Value));
+                TripReservation tripReservation =
+                    tripReservationSaveDto.Id > 0
+                        ? new TripReservation(tripReservationSaveDto.Id)
+                        {
+                            Seats = tripReservationSaveDto.Seats,
+                        }
+                        : new TripReservation(
+                            tripReservationSaveDto.TripId,
+                            tripReservationSaveDto.Seats
+                        );
+
+                tripReservation.UserId = _userTokenService.UserId;
+                var result = await _tripReservationService.AddTripReservation(tripReservation);
+
+                if (result.ErrorCode != null)
+                {
+                    return BadRequest(ErrorResponseFactory.Get(result.ErrorCode.Value));
+                }
+
+                if (result.Result!.Status != ReservationStatus.Pending)
+                {
+                    _logger.LogWarning("Trip reservation created with unexpected status {Status} for user {UserId}, trip {TripId}", 
+                        result.Result.Status, _userTokenService.UserId, tripReservationSaveDto.TripId);
+                    return BadRequest(ErrorResponseFactory.Get(CarpoolApiErrorCodes.FailedToAddTripReservation));
+                }
+
+                TripReservationDto tripReservationDto = new()
+                {
+                    Id = result.Result!.Id,
+                    Status = result.Result.Status,
+                    Seats = result.Result.Seats,
+                };
+
+                return Ok(tripReservationDto);
             }
-
-            // TODO: return properly
-            if (result.Result!.Status != ReservationStatus.Pending)
+            catch (Exception ex)
             {
-                return StatusCode(500, "Reservation status should be Pending after creation");
+                _logger.LogError(ex, "Failed to create trip reservation for user {UserId}, trip {TripId}", 
+                    _userTokenService.UserId, tripReservationSaveDto.TripId);
+                
+                return BadRequest(ErrorResponseFactory.Get(CarpoolApiErrorCodes.FailedToAddTripReservation));
             }
-
-            TripReservationDto tripReservationDto = new()
-            {
-                Id = result.Result!.Id,
-                Status = result.Result.Status,
-                Seats = result.Result.Seats,
-            };
-
-            return Ok(tripReservationDto);
         }
 
         [HttpPatch("{id}/status")]
