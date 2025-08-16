@@ -293,7 +293,7 @@ public class TripReservationControllerTests : BaseIntegrationTest
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         
         var responseContent = await response.Content.ReadAsStringAsync();
-        responseContent.Should().Contain("InvalidReservationStatus");
+        responseContent.Should().Contain("Invalid reservation status");
     }
 
     [Fact]
@@ -480,7 +480,7 @@ public class TripReservationControllerTests : BaseIntegrationTest
         var tripContent = await tripResponse.Content.ReadAsStringAsync();
         var trip = JsonSerializer.Deserialize<JsonElement>(tripContent, GetJsonOptions());
         
-        return trip.GetProperty("id").GetInt32();
+        return trip.GetProperty("preview").GetProperty("id").GetInt32();
     }
 
     private async Task<int> CreateTestReservationAsync(string passengerToken, int tripId)

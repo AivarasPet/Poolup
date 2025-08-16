@@ -93,7 +93,7 @@ public class DebuggingTests : BaseIntegrationTest
         
         // Parse trip response to get trip ID
         var trip = JsonSerializer.Deserialize<JsonElement>(tripContent, GetJsonOptions());
-        var tripId = trip.GetProperty("id").GetInt32();
+        var tripId = trip.GetProperty("preview").GetProperty("id").GetInt32();
         
         // Now try to create a reservation for this trip with a different user
         var passengerToken = await GetAuthTokenAsync("+37060000002");
