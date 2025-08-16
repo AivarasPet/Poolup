@@ -35,7 +35,6 @@ namespace Carpool.Application.Services
         public async Task DeleteAsync(int id, int userId)
             => await _activeTripRepository.DeleteAsync(id, userId); 
 
-        public async Task<Trip?> GetByIdAsync(int id) => await _activeTripRepository.GetByIdAsync(id);
         public async Task<TripViewDto?> GetViewByIdAsync(int id) => await _activeTripRepository.GetViewByIdAsync(id);
 
         public async Task<ServiceResult<Trip>> SaveAsync(Trip domainObject)

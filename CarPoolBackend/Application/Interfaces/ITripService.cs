@@ -10,7 +10,6 @@ namespace Carpool.Application.Interfaces
     {
         Task<PagedListDto<TripListItemDto>> SearchAsync(SearchTripsQuery predicate);
         Task<ServiceResult<Trip>> SaveAsync(Trip domainObject);
-        Task<Trip?> GetByIdAsync(int id);
         Task<TripViewDto?> GetViewByIdAsync(int id);
         Task DeleteAsync(int id, int userId);
         Task<List<UserTripDto>> GetUserUpcomingTripsAsync(int userId);

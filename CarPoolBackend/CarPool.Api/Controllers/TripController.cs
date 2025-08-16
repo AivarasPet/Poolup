@@ -52,7 +52,7 @@ namespace CarPool.Api.Controllers
             }
 
             // Return the saved trip using GetById functionality (reuse same method)
-            var response = await _tripService.GetByIdAsync(result.Result!.Id);
+            var response = await _tripService.GetViewByIdAsync(result.Result!.Id);
             return Ok(response);
         }
 
@@ -74,7 +74,7 @@ namespace CarPool.Api.Controllers
             }
 
             // Return the saved trip using GetById functionality (reuse same method)
-            var response = await _tripService.GetByIdAsync(result.Result!.Id);
+            var response = await _tripService.GetViewByIdAsync(result.Result!.Id);
             return Ok(response);
         }
 
