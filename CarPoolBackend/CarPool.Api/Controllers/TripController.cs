@@ -51,8 +51,8 @@ namespace CarPool.Api.Controllers
                 return BadRequest(ErrorResponseFactory.Get(result.ErrorCode!.Value));
             }
 
-            // Return the saved trip directly - no round trip
-            var response = BuildTripResponse(result.Result!);
+            // Return the saved trip using GetById functionality (reuse same method)
+            var response = await _tripService.GetByIdAsync(result.Result!.Id);
             return Ok(response);
         }
 
@@ -73,8 +73,8 @@ namespace CarPool.Api.Controllers
                 return BadRequest(ErrorResponseFactory.Get(result.ErrorCode!.Value));
             }
 
-            // Return the saved trip directly - no round trip
-            var response = BuildTripResponse(result.Result!);
+            // Return the saved trip using GetById functionality (reuse same method)
+            var response = await _tripService.GetByIdAsync(result.Result!.Id);
             return Ok(response);
         }
 
@@ -110,29 +110,6 @@ namespace CarPool.Api.Controllers
             return trip;
         }
 
-        private TripDto BuildTripResponse(Trip trip)
-        {
-            return new TripDto
-            {
-                Id = trip.Id,
-                Description = trip.Description,
-                CreationDate = trip.CreationDate,
-                DriverId = trip.DriverId,
-                DepartureDate = trip.DepartureDate,
-                Price = trip.Price,
-                CarId = trip.CarId,
-                TotalSeats = trip.TotalSeats,
-                TakenSeats = trip.TakenSeats,
-                Status = trip.Status,
-                Amenities = trip.TripAmenities.Select(ta => ta.Amenity).ToList(),
-                Locations = trip.TripLocations.OrderBy(tl => tl.Priority).Select(tl => new TripLocationDto
-                {
-                    Id = tl.Id,
-                    Name = tl.Name,
-                    Coordinates = new CoordinatesDto { Latitude = tl.Latitude, Longitude = tl.Longitude }
-                }).ToList()
-            };
-        }
 
         [HttpGet]
         public async Task<ActionResult<PagedListDto<TripListItemDto>>> List([FromQuery] SearchTripsQuery tripFilter)

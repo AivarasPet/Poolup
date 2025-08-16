@@ -33,6 +33,9 @@ public class TripReservationControllerTests : BaseIntegrationTest
             Message = "Hello, I would like to join your trip!"
         };
 
+        // Debug: Log the request we're sending
+        System.Console.WriteLine($"Sending reservation request: TripId={reservationRequest.TripId}, Seats={reservationRequest.Seats}, Message={reservationRequest.Message}");
+
         // Act
         _client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", passengerToken);
         var response = await _client.PostAsJsonAsync("/api/trip-reservations", reservationRequest);
@@ -42,6 +45,16 @@ public class TripReservationControllerTests : BaseIntegrationTest
         {
             var errorContent = await response.Content.ReadAsStringAsync();
             System.Console.WriteLine($"Reservation creation failed with {response.StatusCode}: {errorContent}");
+            
+            // Also check detailed error headers if available
+            if (response.Headers.Any())
+            {
+                System.Console.WriteLine("Response headers:");
+                foreach (var header in response.Headers)
+                {
+                    System.Console.WriteLine($"{header.Key}: {string.Join(", ", header.Value)}");
+                }
+            }
         }
 
         // Assert
@@ -394,34 +407,74 @@ public class TripReservationControllerTests : BaseIntegrationTest
     private async Task<int> CreateTestTripAsync(string driverToken)
     {
         // First create a car for the driver
-        var carRequest = new CarSaveDto
-        {
-            Maker = "Toyota",
-            Model = "Test Car",
-            Year = 2023,
-            Color = 1, // Red color code
-            LicenseNumber = "TEST001"
-        };
-
         _client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", driverToken);
-        var carResponse = await _client.PostAsJsonAsync("/api/cars", carRequest);
-        carResponse.EnsureSuccessStatusCode();
+        
+        // First check if user already has a car
+        var carsResponse = await _client.GetAsync("/api/cars");
+        carsResponse.EnsureSuccessStatusCode();
 
-        var carContent = await carResponse.Content.ReadAsStringAsync();
-        var car = JsonSerializer.Deserialize<JsonElement>(carContent, GetJsonOptions());
-        var carId = car.GetProperty("id").GetInt32();
+        var carsContent = await carsResponse.Content.ReadAsStringAsync();
+        var cars = JsonSerializer.Deserialize<JsonElement>(carsContent, GetJsonOptions());
+        
+        int carId;
+        if (cars.ValueKind == JsonValueKind.Array && cars.GetArrayLength() > 0)
+        {
+            // Use the first existing car
+            carId = cars[0].GetProperty("id").GetInt32();
+            System.Console.WriteLine($"Using existing car with ID: {carId}");
+        }
+        else
+        {
+            // Create a car only if user doesn't have one
+            var carRequest = new CarSaveDto
+            {
+                Maker = "Toyota",
+                Model = "Test Car",
+                Year = 2023,
+                Color = 1, // Red color code
+                LicenseNumber = "TEST001"
+            };
 
-        // Create trip
+            var carResponse = await _client.PostAsJsonAsync("/api/cars", carRequest);
+            carResponse.EnsureSuccessStatusCode();
+
+            var carContent = await carResponse.Content.ReadAsStringAsync();
+            var car = JsonSerializer.Deserialize<JsonElement>(carContent, GetJsonOptions());
+            carId = car.GetProperty("id").GetInt32();
+            System.Console.WriteLine($"Created new car with ID: {carId}");
+        }
+
+        // Get available locations
+        var locationsResponse = await _client.GetAsync("/api/locations");
+        locationsResponse.EnsureSuccessStatusCode();
+        
+        var locationsContent = await locationsResponse.Content.ReadAsStringAsync();
+        var locations = JsonSerializer.Deserialize<JsonElement>(locationsContent, GetJsonOptions());
+        
+        var locationIds = new List<int>();
+        foreach (var location in locations.EnumerateArray().Take(2))
+        {
+            locationIds.Add(location.GetProperty("id").GetInt32());
+        }
+        
+        if (locationIds.Count < 2)
+        {
+            throw new Exception("Need at least 2 locations for trip creation");
+        }
+
+        // Create trip with actual IDs from database
         var tripRequest = new TripSaveDto
         {
             DepartureDate = DateTime.UtcNow.AddDays(1), // Tomorrow
-            Locations = new List<int> { 1, 2 },
+            Locations = locationIds,
             CarId = carId,
             Price = 25.0,
             TotalSeats = 4,
             Amenities = new List<Amenities> { Amenities.Music },
             Description = "Integration Test Trip"
         };
+        
+        System.Console.WriteLine($"Creating trip with locations: [{string.Join(", ", locationIds)}] and carId: {carId}");
 
         var tripResponse = await _client.PostAsJsonAsync("/api/trips", tripRequest);
         tripResponse.EnsureSuccessStatusCode();
@@ -441,11 +494,23 @@ public class TripReservationControllerTests : BaseIntegrationTest
             Message = "Test reservation message"
         };
 
+        System.Console.WriteLine($"Creating reservation: TripId={tripId}, Seats={reservationRequest.Seats}, Message={reservationRequest.Message}");
+        
         _client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", passengerToken);
         var response = await _client.PostAsJsonAsync("/api/trip-reservations", reservationRequest);
-        response.EnsureSuccessStatusCode();
-
+        
         var content = await response.Content.ReadAsStringAsync();
+        System.Console.WriteLine($"Reservation response status: {response.StatusCode}");
+        System.Console.WriteLine($"Reservation response content: {content}");
+        
+        if (!response.IsSuccessStatusCode)
+        {
+            // Try to get more details from the API logs or response
+            throw new Exception($"Reservation creation failed: {response.StatusCode} - {content}");
+        }
+        
+        response.EnsureSuccessStatusCode();
+        
         var reservation = JsonSerializer.Deserialize<JsonElement>(content, GetJsonOptions());
         
         return reservation.GetProperty("id").GetInt32();
