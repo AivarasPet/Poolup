@@ -473,8 +473,6 @@ public class TripReservationControllerTests : BaseIntegrationTest
             Amenities = new List<Amenities> { Amenities.Music },
             Description = "Integration Test Trip"
         };
-        
-        System.Console.WriteLine($"Creating trip with locations: [{string.Join(", ", locationIds)}] and carId: {carId}");
 
         var tripResponse = await _client.PostAsJsonAsync("/api/trips", tripRequest);
         tripResponse.EnsureSuccessStatusCode();

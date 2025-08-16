@@ -137,5 +137,6 @@ public class CarPoolWebApplicationFactory<TProgram> : WebApplicationFactory<TPro
             // Log the exception but don't fail the tests
             Console.WriteLine($"Database seeding failed: {ex.Message}");
         }
+
     }
 }

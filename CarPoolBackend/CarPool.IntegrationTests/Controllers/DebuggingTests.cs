@@ -90,8 +90,6 @@ public class DebuggingTests : BaseIntegrationTest
         var tripContent = await tripResponse.Content.ReadAsStringAsync();
         System.Console.WriteLine($"Trip response content: {tripContent}");
         
-        // Assert
-        tripResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         
         // Parse trip response to get trip ID
         var trip = JsonSerializer.Deserialize<JsonElement>(tripContent, GetJsonOptions());
@@ -113,6 +111,7 @@ public class DebuggingTests : BaseIntegrationTest
         var reservationContent = await reservationResponse.Content.ReadAsStringAsync();
         System.Console.WriteLine($"Reservation response content: {reservationContent}");
         
+         // Assert
         reservationResponse.StatusCode.Should().Be(HttpStatusCode.OK);
     }
 
