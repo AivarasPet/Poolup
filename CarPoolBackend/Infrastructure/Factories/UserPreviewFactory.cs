@@ -7,22 +7,11 @@ public class UserPreviewFactory
 {
     public static UserPreviewDto Create(UserEntity entity)
     {
-        return
-            new UserPreviewDto(
-                entity.Id,
-                new UserInfoDto()
-                {
-                    BirthDate = DateTime.Now.AddYears(-20),
-                    LastName = "Pavardenis",
-                    FirstName = "Aaivariuxas",
-                    ProfileUrl = null,
-                },
-                new UserRatingDto()
-                {
-                    Average = entity.Rating,
-                    Count = entity.RatingCount,
-                }
-            );
+        return new UserPreviewDto(
+            entity.Id,
+            UserInfoDto.NonExistant(),
+            new UserRatingDto(entity.Rating, entity.RatingCount)
+        );
         // return
         //     new UserPreviewDto(
         //         entity.Id,

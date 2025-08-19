@@ -1,10 +1,13 @@
 namespace Carpool.Application.DTOs
 {
-    public class UserInfoDto
+    public record class UserInfoDto(
+        string FirstName,
+        string LastName,
+        string? ProfileUrl,
+        DateTime BirthDate
+    )
     {
-        public required string FirstName { get; set; }
-        public required string LastName { get; set; }
-        public string? ProfileUrl { get; set; }
-        public required DateTime BirthDate { get; set; }
+        public static UserInfoDto NonExistant() =>
+            new("Unknown", "User", null, DateTime.UtcNow.AddYears(-25));
     }
 }

@@ -1,9 +1,4 @@
 ﻿namespace Carpool.Application.DTOs
 {
-    public class LocationDto
-    {
-        public int Id { get; set; }
-        public required string Name { get; set; }
-        public CoordinatesDto Coordinates { get; set; }
-    }
+    public record LocationDto(int Id, string City, CoordinatesDto Coordinates);
 }
