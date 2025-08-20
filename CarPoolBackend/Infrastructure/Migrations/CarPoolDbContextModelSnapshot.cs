@@ -564,12 +564,6 @@ namespace Carpool.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("device_token_updated_at");
 
-                    b.Property<byte?>("DeviceType")
-                        .HasMaxLength(20)
-                        .IsUnicode(false)
-                        .HasColumnType("smallint")
-                        .HasColumnName("device_type");
-
                     b.Property<string>("Email")
                         .HasMaxLength(320)
                         .IsUnicode(false)

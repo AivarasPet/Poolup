@@ -87,7 +87,7 @@ namespace CarPool.Api.Controllers
         {
             var userId = _userTokenService.UserId;
 
-            var result = await _userService.UpdateDeviceTokenAsync(userId, request.DeviceToken, request.DeviceType);
+            var result = await _userService.UpdateDeviceTokenAsync(userId, request.DeviceToken);
 
             if (!result)
             {

@@ -12,7 +12,7 @@ namespace Carpool.Application.Interfaces
         Task<User> SaveAsync(User domainObject);
         Task<User?> GetByIdAsync(int id);
         Task<UserInfoServiceDto> SaveInfoAsync(SaveUserInfoCommand command);
-        Task<bool> UpdateDeviceTokenAsync(int userId, string deviceToken, DeviceType deviceType);
+        Task<bool> UpdateDeviceTokenAsync(int userId, string deviceToken);
         Task<UserPreviewServiceDto?> GetUserPreviewAsync(int userId);
         Task<ServiceResult<bool>> SoftDeleteUserAsync(int userId);
     }
