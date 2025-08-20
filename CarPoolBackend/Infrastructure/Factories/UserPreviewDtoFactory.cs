@@ -1,5 +1,5 @@
-using Carpool.Application.Services;
 using Carpool.Application.DTOs;
+using Carpool.Application.Services;
 using Infrastructure.Entities;
 
 namespace Carpool.Infrastructure.Factories;
@@ -13,24 +13,19 @@ public class UserPreviewDtoFactory
         _photoUrlService = photoUrlService;
     }
 
-    public UserPreviewDto Create(int userId, UserInfoEntity? userInfo, double rating, int ratingCount)
+    public UserPreviewDto Create(
+        int userId,
+        UserInfoEntity? userInfo,
+        double rating,
+        int ratingCount
+    )
     {
         if (userInfo == null)
         {
             return new UserPreviewDto(
                 userId,
-                new UserInfoDto()
-                {
-                    BirthDate = DateTime.UtcNow.AddYears(-25), // Default age
-                    LastName = "User",
-                    FirstName = "Unknown",
-                    ProfileUrl = null,
-                },
-                new UserRatingDto()
-                {
-                    Average = (decimal)rating,
-                    Count = ratingCount,
-                }
+                UserInfoDto.NonExistant(),
+                new UserRatingDto((decimal)rating, ratingCount)
             );
         }
 
@@ -38,22 +33,23 @@ public class UserPreviewDtoFactory
 
         return new UserPreviewDto(
             userId,
-            new UserInfoDto()
-            {
-                BirthDate = userInfo.BirthDate,
-                LastName = userInfo.LastName,
-                FirstName = userInfo.FirstName,
-                ProfileUrl = transformedProfileUrl,
-            },
-            new UserRatingDto()
-            {
-                Average = (decimal)rating,
-                Count = ratingCount,
-            }
+            new UserInfoDto(
+                userInfo.FirstName,
+                userInfo.LastName,
+                transformedProfileUrl,
+                userInfo.BirthDate
+            ),
+            new UserRatingDto((decimal)rating, ratingCount)
         );
     }
 
-    public static UserPreviewDto CreateWithPhotoUrlTransform(int userId, UserInfoEntity? userInfo, double rating, int ratingCount, IPhotoUrlService photoUrlService)
+    public static UserPreviewDto CreateWithPhotoUrlTransform(
+        int userId,
+        UserInfoEntity? userInfo,
+        double rating,
+        int ratingCount,
+        IPhotoUrlService photoUrlService
+    )
     {
         var factory = new UserPreviewDtoFactory(photoUrlService);
         return factory.Create(userId, userInfo, rating, ratingCount);

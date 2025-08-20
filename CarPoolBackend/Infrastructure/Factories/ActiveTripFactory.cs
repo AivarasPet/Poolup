@@ -1,6 +1,6 @@
-using Carpool.Domain.DomainObjects;
 using Carpool.Application.DTOs;
 using Carpool.Application.DTOs.Trips;
+using Carpool.Domain.DomainObjects;
 using Carpool.Domain.Enum;
 using Infrastructure.Entities;
 
@@ -10,20 +10,24 @@ namespace Carpool.Infrastructure.Factories
     {
         public static Trip Create(ActiveTripEntity entity)
         {
-            List<TripLocation> tripLocations = entity.TripLocations.Select(q => new TripLocation()
-            {
-                Id = q.LocationId,
-                Name = q.Location.Name,
-                Priority = q.Priority,
-                Latitude = q.Location.Latitude,
-                Longitude = q.Location.Longitude
-            }).ToList();
+            List<TripLocation> tripLocations = entity
+                .TripLocations.Select(q => new TripLocation()
+                {
+                    Id = q.LocationId,
+                    Name = q.Location.Name,
+                    Priority = q.Priority,
+                    Latitude = q.Location.Latitude,
+                    Longitude = q.Location.Longitude,
+                })
+                .ToList();
 
-            List<TripAmenity> tripAmenities = entity.TripAmenities.Select(q => new TripAmenity()
-            {
-                TripId = entity.Id,
-                Amenity = q.Amenity
-            }).ToList();
+            List<TripAmenity> tripAmenities = entity
+                .TripAmenities.Select(q => new TripAmenity()
+                {
+                    TripId = entity.Id,
+                    Amenity = q.Amenity,
+                })
+                .ToList();
 
             return new Trip(entity.Id, entity.CreationDate, tripAmenities, tripLocations)
             {
@@ -42,22 +46,16 @@ namespace Carpool.Infrastructure.Factories
 
         public static TripListItemDto CreateListItem(ActiveTripEntity entity)
         {
-            List<TripLocationDto> tripLocations = entity.TripLocations
-                .OrderBy(q => q.Priority)
-                .Select(q => new TripLocationDto()
-                {
-                    Id = q.LocationId,
-                    Name = q.Location.Name,
-                    Coordinates = new CoordinatesDto
-                    {
-                        Latitude = q.Location.Latitude,
-                        Longitude = q.Location.Longitude
-                    }
-                }).ToList();
-
-            List<Amenities> tripAmenities = entity.TripAmenities
-                .Select(q => q.Amenity)
+            List<TripLocationDto> tripLocations = entity
+                .TripLocations.OrderBy(q => q.Priority)
+                .Select(q => new TripLocationDto(
+                    q.LocationId,
+                    q.Location.Name,
+                    new CoordinatesDto(q.Location.Latitude, q.Location.Longitude)
+                ))
                 .ToList();
+
+            List<Amenities> tripAmenities = entity.TripAmenities.Select(q => q.Amenity).ToList();
 
             return new TripListItemDto()
             {
@@ -75,20 +73,21 @@ namespace Carpool.Infrastructure.Factories
                 Price = entity.Price,
                 TakenSeats = entity.TakenSeats,
                 TotalSeats = entity.TotalSeats,
-                Driver = entity.Driver?.Info != null ? new UserPreviewDto(entity.DriverId, new UserInfoDto()
-                {
-                    BirthDate = entity.Driver.Info.BirthDate,
-                    LastName = entity.Driver.Info.LastName,
-                    FirstName = entity.Driver.Info.FirstName,
-                    ProfileUrl = entity.Driver.Info.ProfileUrl,
-                },
-                new UserRatingDto()
-                {
-                    Average = entity.Driver.Rating,
-                    Count = entity.Driver.RatingCount,
-                }) : null,
+                Driver =
+                    entity.Driver?.Info != null
+                        ? new UserPreviewDto(
+                            entity.DriverId,
+                            new UserInfoDto(
+                                entity.Driver.Info.FirstName,
+                                entity.Driver.Info.LastName,
+                                entity.Driver.Info.ProfileUrl,
+                                entity.Driver.Info.BirthDate
+                            ),
+                            new UserRatingDto(entity.Driver!.Rating, entity.Driver.RatingCount)
+                        )
+                        : null,
                 Locations = tripLocations,
-                Amenities = tripAmenities
+                Amenities = tripAmenities,
             };
         }
 
@@ -98,24 +97,22 @@ namespace Carpool.Infrastructure.Factories
             {
                 Preview = CreateListItem(entity),
                 Description = entity.Description ?? "",
-                Passengers = entity.Reservations != null 
-                    ? entity.Reservations
-                        .Where(q => q.Status == Carpool.Domain.Enum.ReservationStatus.Approved)
-                        .Select(q => new UserPreviewDto(q.UserId, 
-                            new UserInfoDto()
-                            {
-                                BirthDate = q.User!.Info!.BirthDate,
-                                LastName = q.User.Info.LastName,
-                                FirstName = q.User.Info.FirstName,
-                                ProfileUrl = q.User.Info.ProfileUrl,
-                            },
-                            new UserRatingDto()
-                            {
-                                Average = entity.Driver!.Rating,
-                                Count = entity.Driver.RatingCount,
-                            }
-                        )) 
-                        .ToList() : new List<UserPreviewDto>() { },
+                Passengers =
+                    entity.Reservations != null
+                        ? entity
+                            .Reservations.Where(q => q.Status == ReservationStatus.Approved)
+                            .Select(q => new UserPreviewDto(
+                                q.UserId,
+                                new UserInfoDto(
+                                    q.User.Info.FirstName,
+                                    q.User.Info.LastName,
+                                    q.User.Info.ProfileUrl,
+                                    q.User.Info.BirthDate
+                                ),
+                                new UserRatingDto(q.User!.Rating, q.User.RatingCount)
+                            ))
+                            .ToList()
+                        : [],
             };
         }
     }

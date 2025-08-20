@@ -19,7 +19,7 @@ namespace Carpool.Application.Interfaces.Repositories
 
         Task<IEnumerable<User>> SearchAsync(GetUsersQuery predicate);
 
-        Task<bool> UpdateDeviceTokenAsync(int userId, string deviceToken, DeviceType deviceType);
+        Task<bool> UpdateDeviceTokenAsync(int userId, string deviceToken);
 
         Task<UserPreviewServiceDto?> GetUserPreviewAsync(int userId);
 

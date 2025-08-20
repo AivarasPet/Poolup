@@ -1,10 +1,10 @@
-using Carpool.Application.Interfaces.Repositories;
-using Carpool.Application.Services;
-using Carpool.Domain.DomainObjects;
 using Carpool.Application.DTOs;
 using Carpool.Application.DTOs.Trips;
-using Carpool.Domain.Enum;
+using Carpool.Application.Interfaces.Repositories;
 using Carpool.Application.Queries;
+using Carpool.Application.Services;
+using Carpool.Domain.DomainObjects;
+using Carpool.Domain.Enum;
 using Carpool.Infrastructure.Factories;
 using Infrastructure.BaseDbContexts;
 using Infrastructure.Entities;
@@ -25,13 +25,13 @@ namespace Infrastructure.Repositories
 
         public async Task<Trip?> GetByIdAsync(int id)
         {
-            var entity = await _dbContext.ActiveTrip
-                   .Include(q => q.TripLocations)
-                   .ThenInclude(q => q.Location)
-                   .Include(q => q.Driver)
-                   .ThenInclude(q => q!.Info)
-                   .Include(q => q.TripAmenities)
-                   .FirstOrDefaultAsync(q => q.Id == id);
+            var entity = await _dbContext
+                .ActiveTrip.Include(q => q.TripLocations)
+                .ThenInclude(q => q.Location)
+                .Include(q => q.Driver)
+                .ThenInclude(q => q!.Info)
+                .Include(q => q.TripAmenities)
+                .FirstOrDefaultAsync(q => q.Id == id);
 
             if (entity == null)
             {
@@ -43,17 +43,17 @@ namespace Infrastructure.Repositories
 
         public async Task<TripViewDto?> GetViewByIdAsync(int id)
         {
-            var entity = await _dbContext.ActiveTrip
-                    .Include(q => q.Car)
-                    .Include(q => q.TripLocations)
-                    .ThenInclude(q => q.Location)
-                    .Include(q => q.Driver)
-                    .ThenInclude(q => q!.Info)
-                    .Include(q => q.TripAmenities)
-                    .Include(q => q.Reservations)
-                    .ThenInclude(reservation => reservation.User)
-                    .ThenInclude(user => user!.Info)
-                    .FirstOrDefaultAsync(q => q.Id == id);
+            var entity = await _dbContext
+                .ActiveTrip.Include(q => q.Car)
+                .Include(q => q.TripLocations)
+                .ThenInclude(q => q.Location)
+                .Include(q => q.Driver)
+                .ThenInclude(q => q!.Info)
+                .Include(q => q.TripAmenities)
+                .Include(q => q.Reservations)
+                .ThenInclude(reservation => reservation.User)
+                .ThenInclude(user => user!.Info)
+                .FirstOrDefaultAsync(q => q.Id == id);
 
             if (entity == null)
             {
@@ -86,8 +86,8 @@ namespace Infrastructure.Repositories
                 _dbContext.ActiveTrip.Add(entity);
 
                 // Add amenities with navigation property
-                var newAmenities = domainObject.TripAmenities
-                    .Select(a => new ActiveTripAmenityEntity
+                var newAmenities = domainObject
+                    .TripAmenities.Select(a => new ActiveTripAmenityEntity
                     {
                         Trip = entity, // Use navigation property instead of TripId
                         Amenity = a.Amenity,
@@ -95,9 +95,9 @@ namespace Infrastructure.Repositories
                     .ToList();
                 _dbContext.ActiveTripAmenity.AddRange(newAmenities);
 
-                // Add locations with navigation property  
-                var newLocations = domainObject.TripLocations
-                    .Select(a => new ActiveTripLocationEntity
+                // Add locations with navigation property
+                var newLocations = domainObject
+                    .TripLocations.Select(a => new ActiveTripLocationEntity
                     {
                         Trip = entity, // Use navigation property instead of TripId
                         LocationId = a.Id,
@@ -109,10 +109,12 @@ namespace Infrastructure.Repositories
             else
             {
                 // Existing Trip
-                entity = await _dbContext.ActiveTrip
-                    .Include(t => t.TripLocations)
+                entity = await _dbContext
+                    .ActiveTrip.Include(t => t.TripLocations)
                     .Include(t => t.TripAmenities)
-                    .FirstOrDefaultAsync(t => t.Id == domainObject.Id && t.DriverId == domainObject.DriverId);
+                    .FirstOrDefaultAsync(t =>
+                        t.Id == domainObject.Id && t.DriverId == domainObject.DriverId
+                    );
 
                 if (entity == null)
                 {
@@ -148,8 +150,8 @@ namespace Infrastructure.Repositories
 
         public async Task<PagedListDto<TripListItemDto>> SearchAsync(SearchTripsQuery tripFilter)
         {
-            IQueryable<ActiveTripEntity> queryable = _dbContext.ActiveTrip
-                .AsNoTracking()
+            IQueryable<ActiveTripEntity> queryable = _dbContext
+                .ActiveTrip.AsNoTracking()
                 .Include(q => q.Car)
                 .Include(q => q.TripLocations)
                 .ThenInclude(q => q.Location)
@@ -162,27 +164,31 @@ namespace Infrastructure.Repositories
                 );
 
             // Filtering by location
-            if(tripFilter.DestinationLocationId != null && tripFilter.DepartureLocationId != null)
+            if (tripFilter.DestinationLocationId != null && tripFilter.DepartureLocationId != null)
             {
                 // Filter for trips that go from departure to destination location
                 queryable = queryable.Where(q =>
-                    q.TripLocations.Any(t1 => t1.LocationId == tripFilter.DestinationLocationId) &&
-                    q.TripLocations.Any(t2 => t2.LocationId == tripFilter.DepartureLocationId) &&
-                    q.TripLocations.Where(t1 => t1.LocationId == tripFilter.DestinationLocationId)
-                                   .Any(t1 => q.TripLocations
-                                        .Where(t2 => t2.LocationId == tripFilter.DepartureLocationId)
-                                        .Any(t2 => t1.Priority > t2.Priority)
-                                   )
+                    q.TripLocations.Any(t1 => t1.LocationId == tripFilter.DestinationLocationId)
+                    && q.TripLocations.Any(t2 => t2.LocationId == tripFilter.DepartureLocationId)
+                    && q.TripLocations.Where(t1 =>
+                            t1.LocationId == tripFilter.DestinationLocationId
+                        )
+                        .Any(t1 =>
+                            q.TripLocations.Where(t2 =>
+                                    t2.LocationId == tripFilter.DepartureLocationId
+                                )
+                                .Any(t2 => t1.Priority > t2.Priority)
+                        )
                 );
             }
-            else if(tripFilter.DepartureLocationId != null)
+            else if (tripFilter.DepartureLocationId != null)
             {
                 // Filter for trips that include the departure location
                 queryable = queryable.Where(q =>
                     q.TripLocations.Any(t => t.LocationId == tripFilter.DepartureLocationId)
                 );
             }
-            else if(tripFilter.DestinationLocationId != null)
+            else if (tripFilter.DestinationLocationId != null)
             {
                 // Filter for trips that include the destination location
                 queryable = queryable.Where(q =>
@@ -191,7 +197,10 @@ namespace Infrastructure.Repositories
             }
 
             var totalCount = await queryable.CountAsync();
-            var results = await queryable.OrderBy(q => q.DepartureDate).Skip((tripFilter.CurrentPage - 1) * tripFilter.PageSize).Take(tripFilter.PageSize)
+            var results = await queryable
+                .OrderBy(q => q.DepartureDate)
+                .Skip((tripFilter.CurrentPage - 1) * tripFilter.PageSize)
+                .Take(tripFilter.PageSize)
                 .Select(entity => ActiveTripFactory.CreateListItem(entity))
                 .ToListAsync();
 
@@ -201,7 +210,7 @@ namespace Infrastructure.Repositories
                 PageSize = results.Count,
                 TotalCount = totalCount,
                 TotalPages = (int)Math.Ceiling(totalCount / (double)tripFilter.PageSize),
-                Data = results
+                Data = results,
             };
         }
 
@@ -214,16 +223,18 @@ namespace Infrastructure.Repositories
 
         public async Task DeleteAsync(int id, int userId)
         {
-            await _dbContext.ActiveTrip.Where(q => q.Id == id && q.DriverId == userId).ExecuteDeleteAsync();
+            await _dbContext
+                .ActiveTrip.Where(q => q.Id == id && q.DriverId == userId)
+                .ExecuteDeleteAsync();
         }
 
         public async Task<List<UserTripDto>> GetUserUpcomingTripsAsync(int userId)
         {
             var twoHoursAgo = DateTime.UtcNow.AddHours(-2);
-            
+
             // Get trips where user is driver
-            var driverTrips = await _dbContext.ActiveTrip
-                .AsNoTracking()
+            var driverTrips = await _dbContext
+                .ActiveTrip.AsNoTracking()
                 .Include(t => t.TripLocations)
                 .ThenInclude(tl => tl.Location)
                 .Include(t => t.Driver)
@@ -233,104 +244,103 @@ namespace Infrastructure.Repositories
                 {
                     TripId = t.Id,
                     DepartureDate = t.DepartureDate,
-                    Driver = t.Driver!.Info != null ? new UserPreviewDto(t.DriverId, new UserInfoDto()
-                    {
-                        BirthDate = t.Driver.Info.BirthDate,
-                        LastName = t.Driver.Info.LastName,
-                        FirstName = t.Driver.Info.FirstName,
-                        ProfileUrl = _photoUrlService.TransformPhotoUrl(t.Driver.Info.ProfileUrl, t.DriverId),
-                    },
-                    new UserRatingDto()
-                    {
-                        Average = t.Driver.Rating,
-                        Count = t.Driver.RatingCount,
-                    }) : null,
+                    Driver =
+                        t.Driver!.Info != null
+                            ? new UserPreviewDto(
+                                t.DriverId,
+                                new UserInfoDto(
+                                    t.Driver.Info.FirstName,
+                                    t.Driver.Info.LastName,
+                                    _photoUrlService.TransformPhotoUrl(
+                                        t.Driver.Info.ProfileUrl,
+                                        t.DriverId
+                                    ),
+                                    t.Driver.Info.BirthDate
+                                ),
+                                new UserRatingDto(t.Driver.Rating, t.Driver.RatingCount)
+                            )
+                            : null,
                     Price = t.Price,
                     TotalSeats = t.TotalSeats,
                     TakenSeats = t.TakenSeats,
-                    Locations = t.TripLocations
-                        .OrderBy(tl => tl.Priority)
-                        .Select(tl => new TripLocationDto()
-                        {
-                            Id = tl.LocationId,
-                            Name = tl.Location.Name,
-                            Coordinates = new CoordinatesDto
-                            {
-                                Latitude = tl.Location.Latitude,
-                                Longitude = tl.Location.Longitude
-                            }
-                        }).ToList(),
+                    Locations = t
+                        .TripLocations.OrderBy(tl => tl.Priority)
+                        .Select(tl => new TripLocationDto(
+                            tl.LocationId,
+                            tl.Location.Name,
+                            new(tl.Location.Latitude, tl.Location.Longitude)
+                        ))
+                        .ToList(),
                     IsDriver = true,
                     ReservationId = null,
                     ReservedSeats = null,
-                    ReservationStatus = null
+                    ReservationStatus = null,
                 })
                 .ToListAsync();
 
             // Get trips where user is passenger (has approved reservation)
-            var passengerTrips = await _dbContext.ActiveTripReservation
-                .AsNoTracking()
+            var passengerTrips = await _dbContext
+                .ActiveTripReservation.AsNoTracking()
                 .Include(r => r.Trip)
                 .ThenInclude(t => t.TripLocations)
                 .ThenInclude(tl => tl.Location)
                 .Include(r => r.Trip)
                 .ThenInclude(t => t.Driver)
                 .ThenInclude(d => d!.Info)
-                .Where(r => r.UserId == userId 
-                       && r.Status == ReservationStatus.Approved 
-                       && r.Trip.DepartureDate > twoHoursAgo)
+                .Where(r =>
+                    r.UserId == userId
+                    && r.Status == ReservationStatus.Approved
+                    && r.Trip.DepartureDate > twoHoursAgo
+                )
                 .Select(r => new UserTripDto
                 {
                     TripId = r.Trip.Id,
                     DepartureDate = r.Trip.DepartureDate,
-                    Driver = r.Trip.Driver!.Info != null ? new UserPreviewDto(r.Trip.DriverId, new UserInfoDto()
-                    {
-                        BirthDate = r.Trip.Driver.Info.BirthDate,
-                        LastName = r.Trip.Driver.Info.LastName,
-                        FirstName = r.Trip.Driver.Info.FirstName,
-                        ProfileUrl = _photoUrlService.TransformPhotoUrl(r.Trip.Driver.Info.ProfileUrl, r.Trip.DriverId),
-                    },
-                    new UserRatingDto()
-                    {
-                        Average = r.Trip.Driver.Rating,
-                        Count = r.Trip.Driver.RatingCount,
-                    }) : null,
+                    Driver =
+                        r.Trip.Driver!.Info != null
+                            ? new UserPreviewDto(
+                                r.Trip.DriverId,
+                                new UserInfoDto(
+                                    r.Trip.Driver.Info.FirstName,
+                                    r.Trip.Driver.Info.LastName,
+                                    _photoUrlService.TransformPhotoUrl(
+                                        r.Trip.Driver.Info.ProfileUrl,
+                                        r.Trip.DriverId
+                                    ),
+                                    r.Trip.Driver.Info.BirthDate
+                                ),
+                                new UserRatingDto(r.Trip.Driver.Rating, r.Trip.Driver.RatingCount)
+                            )
+                            : null,
                     Price = r.Trip.Price,
                     TotalSeats = r.Trip.TotalSeats,
                     TakenSeats = r.Trip.TakenSeats,
-                    Locations = r.Trip.TripLocations
-                        .OrderBy(tl => tl.Priority)
-                        .Select(tl => new TripLocationDto()
-                        {
-                            Id = tl.LocationId,
-                            Name = tl.Location.Name,
-                            Coordinates = new CoordinatesDto
-                            {
-                                Latitude = tl.Location.Latitude,
-                                Longitude = tl.Location.Longitude
-                            }
-                        }).ToList(),
+                    Locations = r
+                        .Trip.TripLocations.OrderBy(tl => tl.Priority)
+                        .Select(tl => new TripLocationDto(
+                            tl.LocationId,
+                            tl.Location.Name,
+                            new(tl.Location.Latitude, tl.Location.Longitude)
+                        ))
+                        .ToList(),
                     IsDriver = false,
                     ReservationId = r.Id,
                     ReservedSeats = r.Seats,
-                    ReservationStatus = r.Status
+                    ReservationStatus = r.Status,
                 })
                 .ToListAsync();
 
             // Combine and sort by departure date
-            return driverTrips
-                .Concat(passengerTrips)
-                .OrderBy(t => t.DepartureDate)
-                .ToList();
+            return driverTrips.Concat(passengerTrips).OrderBy(t => t.DepartureDate).ToList();
         }
 
         public async Task<MyUpcomingTripsDto> GetMyUpcomingTripsAsync(int userId)
         {
             var twoHoursAgo = DateTime.UtcNow.AddHours(-2);
-            
+
             // Get trips where user is driver (top 5, most upcoming)
-            var driverTrips = await _dbContext.ActiveTrip
-                .AsNoTracking()
+            var driverTrips = await _dbContext
+                .ActiveTrip.AsNoTracking()
                 .Include(t => t.TripLocations)
                 .ThenInclude(tl => tl.Location)
                 .Include(t => t.Driver)
@@ -346,18 +356,22 @@ namespace Infrastructure.Repositories
                     {
                         Id = t.Id,
                         DepartureDate = t.DepartureDate,
-                        Driver = t.Driver!.Info != null ? new UserPreviewDto(t.DriverId, new UserInfoDto()
-                        {
-                            BirthDate = t.Driver.Info.BirthDate,
-                            LastName = t.Driver.Info.LastName,
-                            FirstName = t.Driver.Info.FirstName,
-                            ProfileUrl = _photoUrlService.TransformPhotoUrl(t.Driver.Info.ProfileUrl, t.DriverId),
-                        },
-                        new UserRatingDto()
-                        {
-                            Average = t.Driver.Rating,
-                            Count = t.Driver.RatingCount,
-                        }) : null,
+                        Driver =
+                            t.Driver!.Info != null
+                                ? new UserPreviewDto(
+                                    t.DriverId,
+                                    new UserInfoDto(
+                                        t.Driver.Info.FirstName,
+                                        t.Driver.Info.LastName,
+                                        _photoUrlService.TransformPhotoUrl(
+                                            t.Driver.Info.ProfileUrl,
+                                            t.DriverId
+                                        ),
+                                        t.Driver.Info.BirthDate
+                                    ),
+                                    new UserRatingDto(t.Driver.Rating, t.Driver.RatingCount)
+                                )
+                                : null,
                         Price = t.Price,
                         TotalSeats = t.TotalSeats,
                         TakenSeats = t.TakenSeats,
@@ -368,29 +382,25 @@ namespace Infrastructure.Repositories
                             Maker = t.Car.Maker,
                             Model = t.Car.Model,
                             Year = t.Car.Year,
-                            Color = t.Car.Color
+                            Color = t.Car.Color,
                         },
-                        Locations = t.TripLocations
-                            .OrderBy(tl => tl.Priority)
-                            .Select(tl => new TripLocationDto()
-                            {
-                                Id = tl.LocationId,
-                                Name = tl.Location.Name,
-                                Coordinates = new CoordinatesDto
-                                {
-                                    Latitude = tl.Location.Latitude,
-                                    Longitude = tl.Location.Longitude
-                                }
-                            }).ToList(),
-                        Amenities = t.TripAmenities.Select(ta => ta.Amenity).ToList()
+                        Locations = t
+                            .TripLocations.OrderBy(tl => tl.Priority)
+                            .Select(tl => new TripLocationDto(
+                                tl.LocationId,
+                                tl.Location.Name,
+                                new(tl.Location.Latitude, tl.Location.Longitude)
+                            ))
+                            .ToList(),
+                        Amenities = t.TripAmenities.Select(ta => ta.Amenity).ToList(),
                     },
-                    ReservationId = null
+                    ReservationId = null,
                 })
                 .ToListAsync();
 
             // Get trips where user is passenger (has approved reservation, top 5, most upcoming)
-            var passengerTrips = await _dbContext.ActiveTripReservation
-                .AsNoTracking()
+            var passengerTrips = await _dbContext
+                .ActiveTripReservation.AsNoTracking()
                 .Include(r => r.Trip)
                 .ThenInclude(t => t.TripLocations)
                 .ThenInclude(tl => tl.Location)
@@ -401,9 +411,11 @@ namespace Infrastructure.Repositories
                 .ThenInclude(t => t.Car)
                 .Include(r => r.Trip)
                 .ThenInclude(t => t.TripAmenities)
-                .Where(r => r.UserId == userId 
-                       && r.Status == ReservationStatus.Approved 
-                       && r.Trip.DepartureDate > twoHoursAgo)
+                .Where(r =>
+                    r.UserId == userId
+                    && r.Status == ReservationStatus.Approved
+                    && r.Trip.DepartureDate > twoHoursAgo
+                )
                 .OrderBy(r => r.Trip.DepartureDate)
                 .Take(5)
                 .Select(r => new MyTripDto
@@ -412,18 +424,25 @@ namespace Infrastructure.Repositories
                     {
                         Id = r.Trip.Id,
                         DepartureDate = r.Trip.DepartureDate,
-                        Driver = r.Trip.Driver!.Info != null ? new UserPreviewDto(r.Trip.DriverId, new UserInfoDto()
-                        {
-                            BirthDate = r.Trip.Driver.Info.BirthDate,
-                            LastName = r.Trip.Driver.Info.LastName,
-                            FirstName = r.Trip.Driver.Info.FirstName,
-                            ProfileUrl = _photoUrlService.TransformPhotoUrl(r.Trip.Driver.Info.ProfileUrl, r.Trip.DriverId),
-                        },
-                        new UserRatingDto()
-                        {
-                            Average = r.Trip.Driver.Rating,
-                            Count = r.Trip.Driver.RatingCount,
-                        }) : null,
+                        Driver =
+                            r.Trip.Driver!.Info != null
+                                ? new UserPreviewDto(
+                                    r.Trip.DriverId,
+                                    new UserInfoDto(
+                                        r.Trip.Driver.Info.FirstName,
+                                        r.Trip.Driver.Info.LastName,
+                                        _photoUrlService.TransformPhotoUrl(
+                                            r.Trip.Driver.Info.ProfileUrl,
+                                            r.Trip.DriverId
+                                        ),
+                                        r.Trip.Driver.Info.BirthDate
+                                    ),
+                                    new UserRatingDto(
+                                        r.Trip.Driver.Rating,
+                                        r.Trip.Driver.RatingCount
+                                    )
+                                )
+                                : null,
                         Price = r.Trip.Price,
                         TotalSeats = r.Trip.TotalSeats,
                         TakenSeats = r.Trip.TakenSeats,
@@ -434,31 +453,23 @@ namespace Infrastructure.Repositories
                             Maker = r.Trip.Car.Maker,
                             Model = r.Trip.Car.Model,
                             Year = r.Trip.Car.Year,
-                            Color = r.Trip.Car.Color
+                            Color = r.Trip.Car.Color,
                         },
-                        Locations = r.Trip.TripLocations
-                            .OrderBy(tl => tl.Priority)
-                            .Select(tl => new TripLocationDto()
-                            {
-                                Id = tl.LocationId,
-                                Name = tl.Location.Name,
-                                Coordinates = new CoordinatesDto
-                                {
-                                    Latitude = tl.Location.Latitude,
-                                    Longitude = tl.Location.Longitude
-                                }
-                            }).ToList(),
-                        Amenities = r.Trip.TripAmenities.Select(ta => ta.Amenity).ToList()
+                        Locations = r
+                            .Trip.TripLocations.OrderBy(tl => tl.Priority)
+                            .Select(tl => new TripLocationDto(
+                                tl.LocationId,
+                                tl.Location.Name,
+                                new(tl.Location.Latitude, tl.Location.Longitude)
+                            ))
+                            .ToList(),
+                        Amenities = r.Trip.TripAmenities.Select(ta => ta.Amenity).ToList(),
                     },
-                    ReservationId = r.Id
+                    ReservationId = r.Id,
                 })
                 .ToListAsync();
 
-            return new MyUpcomingTripsDto
-            {
-                AsDriver = driverTrips,
-                AsPassenger = passengerTrips
-            };
+            return new MyUpcomingTripsDto { AsDriver = driverTrips, AsPassenger = passengerTrips };
         }
     }
 }

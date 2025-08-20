@@ -14,7 +14,6 @@ namespace Infrastructure.Entities
         public int RatingCount { get; set; }
         public string? FacebookId { get; set; }
         public string? DeviceToken { get; set; }
-        public DeviceType? DeviceType { get; set; }
         public DateTime? DeviceTokenUpdatedAt { get; set; }
         public bool IsDeleted { get; set; } = false;
         public DateTime? DeletedAt { get; set; }

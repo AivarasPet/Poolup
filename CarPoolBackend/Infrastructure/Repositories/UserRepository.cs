@@ -57,7 +57,6 @@ namespace Infrastructure.Repositories
                 Rating = domainObject.Rating,
                 RatingCount = domainObject.Count,
                 DeviceToken = domainObject.DeviceToken,
-                DeviceType = domainObject.DeviceType,
                 DeviceTokenUpdatedAt = domainObject.DeviceTokenUpdatedAt,
                 IsDeleted = domainObject.IsDeleted,
                 DeletedAt = domainObject.DeletedAt
@@ -115,7 +114,7 @@ namespace Infrastructure.Repositories
             return userInfo;
         }
 
-        public async Task<bool> UpdateDeviceTokenAsync(int userId, string deviceToken, DeviceType deviceType)
+        public async Task<bool> UpdateDeviceTokenAsync(int userId, string deviceToken)
         {
             var user = await _dbContext.User.FindAsync(userId);
             
@@ -125,7 +124,6 @@ namespace Infrastructure.Repositories
             }
 
             user.DeviceToken = deviceToken;
-            user.DeviceType = deviceType;
             user.DeviceTokenUpdatedAt = DateTime.UtcNow;
 
             _dbContext.Entry(user).State = EntityState.Modified;
@@ -151,7 +149,6 @@ namespace Infrastructure.Repositories
                     PhoneNumber = entity.PhoneNumber,
                     Email = entity.Email,
                     DeviceToken = entity.DeviceToken,
-                    DeviceType = entity.DeviceType,
                     DeviceTokenUpdatedAt = entity.DeviceTokenUpdatedAt,
                     FacebookId = entity.FacebookId,
                     Rating = entity.Rating,
@@ -211,7 +208,6 @@ namespace Infrastructure.Repositories
             userEntity.PhoneNumber = null;
             userEntity.FacebookId = null;
             userEntity.DeviceToken = null;
-            userEntity.DeviceType = null;
             userEntity.DeviceTokenUpdatedAt = null;
 
             _dbContext.Entry(userEntity).State = EntityState.Modified;

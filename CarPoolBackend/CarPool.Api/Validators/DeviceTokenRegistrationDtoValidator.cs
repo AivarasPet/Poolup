@@ -13,10 +13,6 @@ namespace CarPool.Api.Validators
                 .WithMessage("Device token is required.")
                 .MinimumLength(10)
                 .WithMessage("Device token appears to be invalid.");
-
-            RuleFor(x => x.DeviceType)
-                .Must(x => System.Enum.IsDefined(typeof(DeviceType), x))
-                .WithMessage("Device type must be a valid value.");
         }
     }
 }
