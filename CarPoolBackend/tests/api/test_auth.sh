@@ -44,16 +44,23 @@ test_otp_verification_success() {
         -d "{\"phoneNumber\": \"$PHONE_NUMBER\", \"code\": \"$OTP_CODE\"}")
     
     local token=$(echo "$response" | grep -o '"accessToken":"[^"]*' | cut -d'"' -f4)
+    local refresh_token=$(echo "$response" | grep -o '"refreshToken":"[^"]*' | cut -d'"' -f4)
     
     if [[ -z "$token" ]]; then
         log_fail "No access token returned: $response"
         return 1
     fi
     
-    # Store token for other tests
-    echo "$token" > /tmp/api_test_token
+    if [[ -z "$refresh_token" ]]; then
+        log_fail "No refresh token returned: $response"
+        return 1
+    fi
     
-    log_pass "OTP verification successful, token obtained"
+    # Store tokens for other tests
+    echo "$token" > /tmp/api_test_token
+    echo "$refresh_token" > /tmp/api_test_refresh_token
+    
+    log_pass "OTP verification successful, tokens obtained"
     return 0
 }
 
@@ -144,6 +151,76 @@ test_missing_token() {
     fi
 }
 
+test_refresh_token_success() {
+    log_test "Refresh Token Success"
+    
+    local refresh_token=$(cat /tmp/api_test_refresh_token 2>/dev/null || echo "")
+    
+    if [[ -z "$refresh_token" ]]; then
+        log_fail "No refresh token available for test"
+        return 1
+    fi
+    
+    local response=$(curl -s -X POST "$API_BASE/api/auth/refresh" \
+        -H "Content-Type: application/json" \
+        -d "{\"refreshToken\": \"$refresh_token\"}")
+    
+    local new_access_token=$(echo "$response" | grep -o '"accessToken":"[^"]*' | cut -d'"' -f4)
+    local new_refresh_token=$(echo "$response" | grep -o '"refreshToken":"[^"]*' | cut -d'"' -f4)
+    
+    if [[ -z "$new_access_token" ]]; then
+        log_fail "No new access token returned: $response"
+        return 1
+    fi
+    
+    if [[ -z "$new_refresh_token" ]]; then
+        log_fail "No new refresh token returned: $response"
+        return 1
+    fi
+    
+    # Note: We don't check if tokens are different as they might have same timestamp
+    # The important thing is that we get valid tokens back
+    
+    # Update stored tokens
+    echo "$new_access_token" > /tmp/api_test_token
+    echo "$new_refresh_token" > /tmp/api_test_refresh_token
+    
+    log_pass "Refresh token successful, new tokens obtained"
+    return 0
+}
+
+test_refresh_token_invalid() {
+    log_test "Refresh Token Invalid"
+    
+    local response=$(curl -s -X POST "$API_BASE/api/auth/refresh" \
+        -H "Content-Type: application/json" \
+        -d '{"refreshToken": "invalid_refresh_token"}')
+    
+    if ! echo "$response" | grep -q "InvalidToken"; then
+        log_fail "Should reject invalid refresh token: $response"
+        return 1
+    fi
+    
+    log_pass "Invalid refresh token properly rejected"
+    return 0
+}
+
+test_refresh_token_missing() {
+    log_test "Refresh Token Missing Field"
+    
+    local response=$(curl -s -X POST "$API_BASE/api/auth/refresh" \
+        -H "Content-Type: application/json" \
+        -d '{}')
+    
+    if ! echo "$response" | grep -qE "(InvalidModel|errorCode)"; then
+        log_fail "Should reject missing refresh token: $response"
+        return 1
+    fi
+    
+    log_pass "Missing refresh token properly rejected"
+    return 0
+}
+
 # Run all authentication tests
 main() {
     log_header "Authentication Tests"
@@ -155,6 +232,9 @@ main() {
     test_token_validation
     test_invalid_token
     test_missing_token
+    test_refresh_token_success
+    test_refresh_token_invalid
+    test_refresh_token_missing
     
     log_summary
 }

@@ -50,5 +50,34 @@ namespace Application.Utils
                 RefreshTokenExpiresAt: refreshTokenExpiresAt
             );
         }
+
+        public static string? ValidateRefreshToken(string refreshToken, string jwtSecretKey)
+        {
+            try
+            {
+                var tokenHandler = new JwtSecurityTokenHandler();
+                var key = Encoding.ASCII.GetBytes(jwtSecretKey);
+
+                var validationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuerSigningKey = true,
+                    IssuerSigningKey = new SymmetricSecurityKey(key),
+                    ValidateIssuer = false,
+                    ValidateAudience = false,
+                    ValidateLifetime = true,
+                    ClockSkew = TimeSpan.Zero
+                };
+
+                SecurityToken validatedToken;
+                var principal = tokenHandler.ValidateToken(refreshToken, validationParameters, out validatedToken);
+
+                var userIdClaim = principal.FindFirst("userId");
+                return userIdClaim?.Value;
+            }
+            catch
+            {
+                return null;
+            }
+        }
     }
 }

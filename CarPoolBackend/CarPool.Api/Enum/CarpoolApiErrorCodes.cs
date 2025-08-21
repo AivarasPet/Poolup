@@ -32,5 +32,6 @@
         CannotUpdateTheSameStatusCode = 28,
         FailedToInsertAutoReviewAndRevoke = 29,
         PhotoUploadFailed = 30,
+        InvalidToken = 31,
     }
 }

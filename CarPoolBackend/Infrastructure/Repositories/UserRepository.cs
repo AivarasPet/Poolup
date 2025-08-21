@@ -174,11 +174,44 @@ namespace Infrastructure.Repositories
 
         public async Task<UserPreviewServiceDto?> GetUserPreviewAsync(int userId)
         {
-            return await _dbContext.User
+            var userEntity = await _dbContext.User
                 .Include(u => u.Info)
-                .Where(u => u.Id == userId && !u.IsDeleted && u.Info != null)
-                .ProjectTo<UserPreviewServiceDto>(_mapper.ConfigurationProvider)
+                .Where(u => u.Id == userId && !u.IsDeleted)
                 .FirstOrDefaultAsync();
+
+            if (userEntity == null)
+                return null;
+
+            // Manually construct the DTO to avoid AutoMapper issues
+            var userInfoServiceDto = userEntity.Info != null ? new UserInfoServiceDto
+            {
+                Id = 0, // UserInfoEntity doesn't have Id
+                UserId = userEntity.Info.UserId,
+                FirstName = userEntity.Info.FirstName,
+                LastName = userEntity.Info.LastName,
+                ProfileUrl = userEntity.Info.ProfileUrl,
+                BirthDate = userEntity.Info.BirthDate,
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow
+            } : new UserInfoServiceDto
+            {
+                Id = 0,
+                UserId = userEntity.Id,
+                FirstName = "Unknown",
+                LastName = "User",
+                ProfileUrl = null,
+                BirthDate = DateTime.UtcNow.AddYears(-25),
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow
+            };
+
+            var userRatingServiceDto = new UserRatingServiceDto
+            {
+                Average = userEntity.Rating,
+                Count = userEntity.RatingCount
+            };
+
+            return new UserPreviewServiceDto(userEntity.Id, userInfoServiceDto, userRatingServiceDto);
         }
 
         public async Task<bool> SoftDeleteAsync(int userId)
