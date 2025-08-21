@@ -79,5 +79,37 @@ namespace Application.Utils
                 return null;
             }
         }
+
+        public static JwtToken RefreshAccessToken(string userId, string existingRefreshToken, string jwtSecretKey)
+        {
+            var tokenHandler = new JwtSecurityTokenHandler();
+            var key = Encoding.ASCII.GetBytes(jwtSecretKey);
+
+            var accessTokenExpiresAt = DateTime.UtcNow.AddDays(30);
+            var accessTokenDescriptor = new SecurityTokenDescriptor
+            {
+                Subject = new ClaimsIdentity([new Claim("userId", userId)]),
+                Expires = accessTokenExpiresAt,
+                SigningCredentials = new SigningCredentials(
+                    new SymmetricSecurityKey(key),
+                    SecurityAlgorithms.HmacSha256Signature
+                ),
+            };
+
+            var accessToken = tokenHandler.WriteToken(
+                tokenHandler.CreateToken(accessTokenDescriptor)
+            );
+
+            // Parse the existing refresh token to get its expiration date
+            var refreshTokenJwt = tokenHandler.ReadJwtToken(existingRefreshToken);
+            var refreshTokenExpiresAt = refreshTokenJwt.ValidTo;
+
+            return new JwtToken(
+                AccessToken: accessToken,
+                RefreshToken: existingRefreshToken, // Return the same refresh token
+                AccessTokenExpiresAt: accessTokenExpiresAt,
+                RefreshTokenExpiresAt: refreshTokenExpiresAt
+            );
+        }
     }
 }

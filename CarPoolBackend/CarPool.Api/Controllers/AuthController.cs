@@ -106,8 +106,8 @@ namespace CarPool.Api.Controllers
                 return Unauthorized(ErrorResponseFactory.Get(Enum.CarpoolApiErrorCodes.InvalidToken, "Invalid or expired refresh token"));
             }
 
-            var newTokens = JwtUtils.GenerateJwtToken(userId, _jwtOptions.JwtSecretKey);
-            return Ok(newTokens);
+            var refreshedTokens = JwtUtils.RefreshAccessToken(userId, refreshTokenDto.RefreshToken, _jwtOptions.JwtSecretKey);
+            return Ok(refreshedTokens);
         }
     }
 }

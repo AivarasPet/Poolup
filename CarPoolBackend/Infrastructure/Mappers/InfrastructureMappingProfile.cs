@@ -45,10 +45,7 @@ namespace Carpool.Infrastructure.Mappers
                     }));
             CreateMap<UserInfoEntity, UserInfoServiceDto>();
             
-            // UserReview mappings (basic fields only, author info handled separately)
-            CreateMap<UserReviewEntity, UserReviewListItemServiceDto>()
-                .ForMember(dest => dest.AuthorFirstName, opt => opt.Ignore())
-                .ForMember(dest => dest.AuthorLastName, opt => opt.Ignore());
+            // UserReview mappings removed - using manual mapping in repository for better control
             
             // Location mappings
             CreateMap<LocationEntity, LocationServiceDto>()
