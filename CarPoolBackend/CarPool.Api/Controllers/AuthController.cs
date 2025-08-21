@@ -95,5 +95,19 @@ namespace CarPool.Api.Controllers
 
             return Ok(result.Result);
         }
+
+        [HttpPost("refresh")]
+        public IActionResult RefreshToken([FromBody] RefreshTokenDto refreshTokenDto)
+        {
+            var userId = JwtUtils.ValidateRefreshToken(refreshTokenDto.RefreshToken, _jwtOptions.JwtSecretKey);
+            
+            if (userId == null)
+            {
+                return Unauthorized(ErrorResponseFactory.Get(Enum.CarpoolApiErrorCodes.InvalidToken, "Invalid or expired refresh token"));
+            }
+
+            var refreshedTokens = JwtUtils.RefreshAccessToken(userId, refreshTokenDto.RefreshToken, _jwtOptions.JwtSecretKey);
+            return Ok(refreshedTokens);
+        }
     }
 }

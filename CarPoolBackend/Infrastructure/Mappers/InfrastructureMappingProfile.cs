@@ -15,18 +15,37 @@ namespace Carpool.Infrastructure.Mappers
             
             // User-related mappings
             CreateMap<UserEntity, UserPreviewServiceDto>()
-                .ForMember(dest => dest.Info, opt => opt.MapFrom(src => src.Info))
-                .ForMember(dest => dest.Rating, opt => opt.MapFrom(src => new UserRatingServiceDto 
-                { 
-                    Average = src.Rating, 
-                    Count = src.RatingCount 
-                }));
+                .ConstructUsing(src => new UserPreviewServiceDto(
+                    src.Id,
+                    src.Info != null ? new UserInfoServiceDto
+                    {
+                        Id = 0, // UserInfoEntity doesn't have Id field
+                        UserId = src.Info.UserId,
+                        FirstName = src.Info.FirstName,
+                        LastName = src.Info.LastName,
+                        ProfileUrl = src.Info.ProfileUrl,
+                        BirthDate = src.Info.BirthDate,
+                        CreatedAt = DateTime.UtcNow, // Default value
+                        UpdatedAt = DateTime.UtcNow  // Default value
+                    } : new UserInfoServiceDto
+                    {
+                        Id = 0,
+                        UserId = src.Id,
+                        FirstName = "Unknown",
+                        LastName = "User",
+                        ProfileUrl = null,
+                        BirthDate = DateTime.UtcNow.AddYears(-25),
+                        CreatedAt = DateTime.UtcNow,
+                        UpdatedAt = DateTime.UtcNow
+                    },
+                    new UserRatingServiceDto
+                    {
+                        Average = src.Rating,
+                        Count = src.RatingCount
+                    }));
             CreateMap<UserInfoEntity, UserInfoServiceDto>();
             
-            // UserReview mappings (basic fields only, author info handled separately)
-            CreateMap<UserReviewEntity, UserReviewListItemServiceDto>()
-                .ForMember(dest => dest.AuthorFirstName, opt => opt.Ignore())
-                .ForMember(dest => dest.AuthorLastName, opt => opt.Ignore());
+            // UserReview mappings removed - using manual mapping in repository for better control
             
             // Location mappings
             CreateMap<LocationEntity, LocationServiceDto>()

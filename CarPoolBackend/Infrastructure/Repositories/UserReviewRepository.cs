@@ -31,11 +31,19 @@ namespace Carpool.Infrastructure.Repositories
 
         public async Task<List<UserReviewListItemServiceDto>> GetListAsync(int userId)
         {
-            // Get reviews first
+            // Get reviews first with manual mapping to avoid AutoMapper type conversion issues
             var reviews = await _dbContext
                 .UserReview
                 .Where(q => q.UserId == userId)
-                .ProjectTo<UserReviewListItemServiceDto>(_mapper.ConfigurationProvider)
+                .Select(r => new UserReviewListItemServiceDto
+                {
+                    Id = r.Id, // AutoMapper converts int to long automatically in Select
+                    Content = r.Content,
+                    Stars = r.Stars,
+                    CreationDate = r.CreationDate,
+                    AuthorFirstName = null, // Will be populated later
+                    AuthorLastName = null   // Will be populated later
+                })
                 .ToListAsync();
 
             // Get author information separately and populate
@@ -50,7 +58,10 @@ namespace Carpool.Infrastructure.Repositories
                 .User
                 .Include(u => u.Info)
                 .Where(u => authorIds.Contains(u.Id))
-                .ToDictionaryAsync(u => u.Id, u => new { u.Info!.FirstName, u.Info.LastName });
+                .ToDictionaryAsync(u => u.Id, u => new { 
+                    FirstName = u.Info != null ? u.Info.FirstName : "Unknown",
+                    LastName = u.Info != null ? u.Info.LastName : "User"
+                });
 
             // Populate author information
             var reviewsWithAuthors = await _dbContext

@@ -173,6 +173,7 @@ main() {
     # Define test suite
     declare -a tests=(
         "Authentication Tests:test_auth.sh"
+        "User Management:test_users.sh"
         "User Reviews:test_user_reviews.sh"
         "Messaging System:test_messaging.sh"
         "User Photos:test_user_photos.sh"
