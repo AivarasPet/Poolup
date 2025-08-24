@@ -41,8 +41,16 @@ setup_user_tokens() {
 
 get_user_id() {
     local token="$1"
-    local response=$(curl -s -H "Authorization: Bearer $token" "$API_BASE/api/users")
-    echo "$response" | grep -o '"id":[0-9]*' | cut -d':' -f2
+    # Extract user ID directly from JWT token payload (much simpler than API call)
+    local payload=$(echo "$token" | cut -d'.' -f2)
+    # Add padding if needed for base64 decode
+    local padded_payload="$payload"
+    case $((${#payload} % 4)) in
+        2) padded_payload="${payload}==" ;;
+        3) padded_payload="${payload}=" ;;
+    esac
+    echo "$padded_payload" | base64 -d 2>/dev/null | grep -o '"userId":"[^"]*' | cut -d'"' -f4
+
 }
 
 test_user_preview_own_user() {
