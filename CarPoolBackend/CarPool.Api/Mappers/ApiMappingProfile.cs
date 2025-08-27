@@ -20,7 +20,8 @@ namespace CarPool.Api.Mappers
             CreateMap<UserInfoServiceDto, UserInfoResponseDto>();
             CreateMap<CarServiceDto, CarResponseDto>();
             CreateMap<CarServiceDto, CarPool.Api.DTOs.Car.CarDto>();
-            CreateMap<MessageServiceDto, MessageResponseDto>();
+            CreateMap<MessageServiceDto, MessageResponseDto>()
+                .ForMember(dest => dest.IsMy, opt => opt.Ignore());
             
             // Paged results mapping
             CreateMap<PagedResult<MessageServiceDto>, PagedResponseDto<MessageResponseDto>>();

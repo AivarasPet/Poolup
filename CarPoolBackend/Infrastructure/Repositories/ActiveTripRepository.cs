@@ -41,7 +41,7 @@ namespace Infrastructure.Repositories
             return ActiveTripFactory.Create(entity);
         }
 
-        public async Task<TripViewDto?> GetViewByIdAsync(int id)
+        public async Task<TripViewDto?> GetViewByIdAsync(int id, int currentUserId)
         {
             var entity = await _dbContext
                 .ActiveTrip.Include(q => q.Car)
@@ -60,7 +60,7 @@ namespace Infrastructure.Repositories
                 return null;
             }
 
-            return ActiveTripFactory.CreateView(entity);
+            return ActiveTripFactory.CreateView(entity, currentUserId);
         }
 
         public async Task<Trip> SaveAsync(Trip domainObject)
@@ -148,7 +148,7 @@ namespace Infrastructure.Repositories
             return domainObject;
         }
 
-        public async Task<PagedListDto<TripListItemDto>> SearchAsync(SearchTripsQuery tripFilter)
+        public async Task<PagedListDto<TripListItemDto>> SearchAsync(SearchTripsQuery tripFilter, int currentUserId)
         {
             IQueryable<ActiveTripEntity> queryable = _dbContext
                 .ActiveTrip.AsNoTracking()
@@ -201,7 +201,7 @@ namespace Infrastructure.Repositories
                 .OrderBy(q => q.DepartureDate)
                 .Skip((tripFilter.CurrentPage - 1) * tripFilter.PageSize)
                 .Take(tripFilter.PageSize)
-                .Select(entity => ActiveTripFactory.CreateListItem(entity))
+                .Select(entity => ActiveTripFactory.CreateListItem(entity, currentUserId))
                 .ToListAsync();
 
             return new PagedListDto<TripListItemDto>
@@ -350,11 +350,9 @@ namespace Infrastructure.Repositories
                 .Where(t => t.DriverId == userId && t.DepartureDate > twoHoursAgo)
                 .OrderBy(t => t.DepartureDate)
                 .Take(5)
-                .Select(t => new MyTripDto
+                .Select(t => new TripListItemDto
                 {
-                    Preview = new TripListItemDto
-                    {
-                        Id = t.Id,
+                                            Id = t.Id,
                         DepartureDate = t.DepartureDate,
                         Driver =
                             t.Driver!.Info != null
@@ -393,8 +391,7 @@ namespace Infrastructure.Repositories
                             ))
                             .ToList(),
                         Amenities = t.TripAmenities.Select(ta => ta.Amenity).ToList(),
-                    },
-                    ReservationId = null,
+                        IsMy = t.DriverId == userId,
                 })
                 .ToListAsync();
 
@@ -418,11 +415,9 @@ namespace Infrastructure.Repositories
                 )
                 .OrderBy(r => r.Trip.DepartureDate)
                 .Take(5)
-                .Select(r => new MyTripDto
+                .Select(r => new TripListItemDto
                 {
-                    Preview = new TripListItemDto
-                    {
-                        Id = r.Trip.Id,
+                   Id = r.Trip.Id,
                         DepartureDate = r.Trip.DepartureDate,
                         Driver =
                             r.Trip.Driver!.Info != null
@@ -464,8 +459,7 @@ namespace Infrastructure.Repositories
                             ))
                             .ToList(),
                         Amenities = r.Trip.TripAmenities.Select(ta => ta.Amenity).ToList(),
-                    },
-                    ReservationId = r.Id,
+                        IsMy = r.Trip.DriverId == userId,
                 })
                 .ToListAsync();
 
