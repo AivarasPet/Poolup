@@ -44,7 +44,7 @@ namespace Carpool.Infrastructure.Factories
             };
         }
 
-        public static TripListItemDto CreateListItem(ActiveTripEntity entity)
+        public static TripListItemDto CreateListItem(ActiveTripEntity entity, int currentUserId)
         {
             List<TripLocationDto> tripLocations = entity
                 .TripLocations.OrderBy(q => q.Priority)
@@ -88,14 +88,15 @@ namespace Carpool.Infrastructure.Factories
                         : null,
                 Locations = tripLocations,
                 Amenities = tripAmenities,
+                IsMy = entity.DriverId == currentUserId,
             };
         }
 
-        public static TripViewDto CreateView(ActiveTripEntity entity)
+        public static TripViewDto CreateView(ActiveTripEntity entity, int currentUserId)
         {
             return new TripViewDto()
             {
-                Preview = CreateListItem(entity),
+                Preview = CreateListItem(entity, currentUserId),
                 Description = entity.Description ?? "",
                 Passengers =
                     entity.Reservations != null

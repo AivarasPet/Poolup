@@ -35,7 +35,7 @@ namespace Carpool.Application.Services
         public async Task DeleteAsync(int id, int userId)
             => await _activeTripRepository.DeleteAsync(id, userId); 
 
-        public async Task<TripViewDto?> GetViewByIdAsync(int id) => await _activeTripRepository.GetViewByIdAsync(id);
+        public async Task<TripViewDto?> GetViewByIdAsync(int id) => await _activeTripRepository.GetViewByIdAsync(id, _userTokenService.UserId);
 
         public async Task<ServiceResult<Trip>> SaveAsync(Trip domainObject)
         {
@@ -88,7 +88,7 @@ namespace Carpool.Application.Services
 
         public async Task<PagedListDto<TripListItemDto>> SearchAsync(SearchTripsQuery predicate)
         {
-            var results = await _activeTripRepository.SearchAsync(predicate);
+            var results = await _activeTripRepository.SearchAsync(predicate, _userTokenService.UserId);
             return results;
         }
 

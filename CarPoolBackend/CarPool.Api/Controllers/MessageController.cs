@@ -2,8 +2,8 @@
 using CarPool.Api.DTOs.Responses;
 using Carpool.Application.DTOs;
 using Carpool.Application.Interfaces;
-using Carpool.Application.Services;
 using Carpool.Application.Queries;
+using Carpool.Application.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -23,7 +23,8 @@ namespace CarPool.Api.Controllers
             IMessageService messageService,
             IUserTokenService userTokenService,
             ConversationParticipantCache conversationParticipantCache,
-            IMapper mapper)
+            IMapper mapper
+        )
         {
             _messageService = messageService;
             _userTokenService = userTokenService;
@@ -32,9 +33,16 @@ namespace CarPool.Api.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult<MessageResponseDto>> Create([FromBody] SendMessageDto sendMessageDto)
+        public async Task<ActionResult<MessageResponseDto>> Create(
+            [FromBody] SendMessageDto sendMessageDto
+        )
         {
-            if(_conversationParticipantCache.ConversationParticipants.TryGetValue(sendMessageDto.ConversationId, out var participants))
+            if (
+                _conversationParticipantCache.ConversationParticipants.TryGetValue(
+                    sendMessageDto.ConversationId,
+                    out var participants
+                )
+            )
             {
                 if (!participants.Contains(_userTokenService.UserId))
                 {
@@ -52,22 +60,41 @@ namespace CarPool.Api.Controllers
 
             // Call application service
             var serviceDto = await _messageService.SendMessageAsync(command);
-            
+
             // Convert Application Service DTO to API Response DTO
             var apiResponse = _mapper.Map<MessageResponseDto>(serviceDto);
+            apiResponse = apiResponse with
+            {
+                IsMy = serviceDto.SenderId == _userTokenService.UserId,
+            };
 
             return Ok(apiResponse);
         }
 
         [HttpGet]
-        public async Task<ActionResult<PagedResponseDto<MessageResponseDto>>> GetMessages([FromQuery] GetMessagesQuery filter)
+        public async Task<ActionResult<PagedResponseDto<MessageResponseDto>>> GetMessages(
+            [FromQuery] GetMessagesQuery filter
+        )
         {
             // Call application service
-            var serviceResult = await _messageService.GetMessagesAsync(filter, _userTokenService.UserId);
-            
+            var serviceResult = await _messageService.GetMessagesAsync(
+                filter,
+                _userTokenService.UserId
+            );
+
             // Convert Application Service DTO to API Response DTO using AutoMapper
             var apiResponse = _mapper.Map<PagedResponseDto<MessageResponseDto>>(serviceResult);
-            
+
+            // Set IsMy field for each message
+            apiResponse.Items = apiResponse
+                .Items.Select(message =>
+                    message with
+                    {
+                        IsMy = message.SenderId == _userTokenService.UserId,
+                    }
+                )
+                .ToList();
+
             return Ok(apiResponse);
         }
     }

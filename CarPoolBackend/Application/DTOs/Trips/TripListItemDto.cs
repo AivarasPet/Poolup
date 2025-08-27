@@ -13,5 +13,6 @@ namespace Carpool.Application.DTOs.Trips
         public required TripCarDto Car { get; set; }
         public required List<TripLocationDto> Locations { get; init; }
         public required List<Amenities> Amenities { get; init; }
+        public required bool IsMy { get; set; }
     }
 }

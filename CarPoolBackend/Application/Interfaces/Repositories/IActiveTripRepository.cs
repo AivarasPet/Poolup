@@ -9,9 +9,9 @@ namespace Carpool.Application.Interfaces.Repositories
     public interface IActiveTripRepository
     {
         Task<Trip?> GetByIdAsync(int id);
-        Task<TripViewDto?> GetViewByIdAsync(int id);
+        Task<TripViewDto?> GetViewByIdAsync(int id, int currentUserId);
         Task<Trip> SaveAsync(Trip domainObject);
-        Task<PagedListDto<TripListItemDto>> SearchAsync(SearchTripsQuery tripFilter);
+        Task<PagedListDto<TripListItemDto>> SearchAsync(SearchTripsQuery tripFilter, int currentUserId);
         Task<List<Amenities>> GetAmenities();
         Task DeleteAsync(int id, int userId);
         Task<List<UserTripDto>> GetUserUpcomingTripsAsync(int userId);
