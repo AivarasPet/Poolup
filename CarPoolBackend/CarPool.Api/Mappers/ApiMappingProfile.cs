@@ -21,19 +21,32 @@ namespace CarPool.Api.Mappers
             CreateMap<CarServiceDto, CarResponseDto>();
             CreateMap<CarServiceDto, CarPool.Api.DTOs.Car.CarDto>();
             CreateMap<MessageServiceDto, MessageResponseDto>()
-                .ForMember(dest => dest.IsMy, opt => opt.Ignore());
+                .ConstructUsing(src => new MessageResponseDto(
+                    src.Id,
+                    src.Content,
+                    src.SenderId,
+                    src.MessageType,
+                    src.Timestamp,
+                    src.ConversationId,
+                    false // IsMy will be set by the controller
+                ));
             
             // Paged results mapping
             CreateMap<PagedResult<MessageServiceDto>, PagedResponseDto<MessageResponseDto>>();
+            CreateMap<PagedResult<UserTripServiceDto>, PagedResponseDto<UserTripDto>>();
             
             // Application Service DTOs to Application DTOs
             CreateMap<UserRatingServiceDto, UserRatingDto>();
             CreateMap<UserInfoServiceDto, UserInfoDto>();
             CreateMap<UserPreviewServiceDto, UserPreviewDto>();
-            CreateMap<LocationServiceDto, LocationDto>();
-            CreateMap<CoordinatesServiceDto, CoordinatesDto>();
+            CreateMap<LocationServiceDto, LocationDto>()
+                .ConstructUsing(src => new LocationDto(src.Id, src.Name ?? string.Empty, 
+                    src.Coordinates != null ? new CoordinatesDto(src.Coordinates.Latitude, src.Coordinates.Longitude) : new CoordinatesDto(0, 0)));
+            CreateMap<CoordinatesServiceDto, CoordinatesDto>()
+                .ConstructUsing(src => new CoordinatesDto(src.Latitude, src.Longitude));
             CreateMap<UserTripServiceDto, UserTripDto>();
-            CreateMap<TripLocationServiceDto, TripLocationDto>();
+            CreateMap<TripLocationServiceDto, TripLocationDto>()
+                .ConstructUsing(src => new TripLocationDto(src.Id, src.Name ?? string.Empty, new CoordinatesDto(src.Coordinates.Latitude, src.Coordinates.Longitude)));
             CreateMap<TripReservationViewServiceDto, TripReservationViewDto>();
             CreateMap<ConversationListItemServiceDto, ConversationListItemDto>();
             CreateMap<MessageServiceDto, MessageDto>();
