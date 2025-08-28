@@ -63,7 +63,12 @@ namespace CarPool.Api.Controllers
                     return BadRequest(ErrorResponseFactory.Get(CarpoolApiErrorCodes.FailedToAddTripReservation));
                 }
 
-                return Ok();
+                // Return the reservation data that matches test expectations
+                return Ok(new { 
+                    id = result.Result.Id,
+                    seats = result.Result.Seats,
+                    status = result.Result.Status.ToString()
+                });
             }
             catch (Exception ex)
             {

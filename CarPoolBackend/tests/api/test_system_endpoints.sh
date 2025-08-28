@@ -78,8 +78,8 @@ test_locations_endpoint_authorized() {
         log_pass "Locations retrieved successfully"
         
         # Check if locations have required fields
-        if echo "$response" | grep -q '"id":' && echo "$response" | grep -q '"name":'; then
-            log_pass "Locations have required fields (id, name)"
+        if echo "$response" | grep -q '"id":' && echo "$response" | grep -q '"city":'; then
+            log_pass "Locations have required fields (id, city)"
         else
             log_fail "Locations missing required fields"
             return 1

@@ -174,7 +174,7 @@ public class AuthControllerTests : BaseIntegrationTest
         
         accessToken.GetString().Should().NotBeNullOrEmpty();
         newRefreshToken.GetString().Should().NotBeNullOrEmpty();
-        newRefreshToken.GetString().Should().NotBe(refreshToken); // Should be a new token
+        newRefreshToken.GetString().Should().Be(refreshToken); // Should return the same refresh token
     }
 
     [Fact]

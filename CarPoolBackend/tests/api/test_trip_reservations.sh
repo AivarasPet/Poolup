@@ -7,15 +7,53 @@ set -e
 
 source "$(dirname "$0")/test_helpers.sh"
 
-setup_test_trip() {
-    local token=$(get_auth_token)
+PHONE_NUMBER_1="+1234567890"
+PHONE_NUMBER_2="+1234567891" 
+OTP_CODE="1111"
+
+cleanup_existing_reservations() {
+    echo "Cleaning up existing reservations..."
+    timeout 5 docker exec poolup-postgres-1 psql -U test_user -d carpool -c "DELETE FROM active_trip_reservation;" 2>/dev/null || true
+}
+
+setup_user_tokens() {
+    # Create two users for testing
+    local user1_response=$(curl -s -X POST "$API_BASE/api/auth/otp" \
+        -H "Content-Type: application/json" \
+        -d "{\"phoneNumber\": \"$PHONE_NUMBER_1\"}")
     
-    # Try to get existing cars first
+    local user1_token_response=$(curl -s -X PUT "$API_BASE/api/auth/otp" \
+        -H "Content-Type: application/json" \
+        -d "{\"phoneNumber\": \"$PHONE_NUMBER_1\", \"code\": \"$OTP_CODE\"}")
+    
+    local user2_response=$(curl -s -X POST "$API_BASE/api/auth/otp" \
+        -H "Content-Type: application/json" \
+        -d "{\"phoneNumber\": \"$PHONE_NUMBER_2\"}")
+    
+    local user2_token_response=$(curl -s -X PUT "$API_BASE/api/auth/otp" \
+        -H "Content-Type: application/json" \
+        -d "{\"phoneNumber\": \"$PHONE_NUMBER_2\", \"code\": \"$OTP_CODE\"}")
+    
+    # Extract tokens
+    local user1_token=$(echo "$user1_token_response" | grep -o '"accessToken":"[^"]*' | cut -d'"' -f4)
+    local user2_token=$(echo "$user2_token_response" | grep -o '"accessToken":"[^"]*' | cut -d'"' -f4)
+    
+    # Save tokens to temp files
+    echo "$user1_token" > /tmp/api_test_user1_token
+    echo "$user2_token" > /tmp/api_test_user2_token
+}
+
+setup_test_trip() {
+    # Use user1 token to create trip (driver)
+    local token=$(cat /tmp/api_test_user1_token 2>/dev/null || get_auth_token)
+    
+    # Try to get existing cars for this user
     local cars_response=$(curl -s -H "Authorization: Bearer $token" "$API_BASE/api/cars")
     local car_id=$(echo "$cars_response" | grep -o '"id":[0-9]*' | head -1 | cut -d':' -f2)
     
-    # If no cars exist, create one
-    if [[ -z "$car_id" ]]; then
+    # If no cars exist for this user, create one
+    if [[ -z "$car_id" ]] || [[ "$car_id" == "" ]]; then
+        echo "No cars found for user, creating one..."
         local car_response=$(curl -s -X POST "$API_BASE/api/cars" \
             -H "Content-Type: application/json" \
             -H "Authorization: Bearer $token" \
@@ -27,6 +65,9 @@ setup_test_trip() {
                 "color": 2
             }')
         car_id=$(echo "$car_response" | grep -o '"id":[0-9]*' | head -1 | cut -d':' -f2)
+        echo "Created car with ID: $car_id"
+    else
+        echo "Using existing car with ID: $car_id"
     fi
     
     # Create a trip
@@ -45,7 +86,14 @@ setup_test_trip() {
             \"locations\": [1, 2]
         }")
     
+    echo "Trip creation response: $trip_response"
     local trip_id=$(echo "$trip_response" | grep -o '"id":[0-9]*' | head -1 | cut -d':' -f2)
+    
+    if [[ -z "$trip_id" ]]; then
+        echo "Failed to create trip. Response: $trip_response"
+        return 1
+    fi
+    echo "Created trip with ID: $trip_id"
     
     echo "$trip_id" > /tmp/test_trip_id
     echo "$car_id" > /tmp/test_car_id
@@ -54,7 +102,8 @@ setup_test_trip() {
 test_create_reservation() {
     log_test "Create Trip Reservation"
     
-    local token=$(get_auth_token)
+    # Use user2 token to create reservation for user1's trip
+    local token=$(cat /tmp/api_test_user2_token 2>/dev/null || get_auth_token)
     local trip_id=$(cat /tmp/test_trip_id 2>/dev/null || echo "1")
     
     local response=$(curl -s -X POST "$API_BASE/api/trip-reservations" \
@@ -63,7 +112,7 @@ test_create_reservation() {
         -d "{
             \"tripId\": $trip_id,
             \"seats\": 2,
-            \"message\": \"Hi! I would like to join your trip. Can you pick me up from the city center?\"
+            \"message\": \"I would like to join your trip\"
         }")
     
     if echo "$response" | grep -q '"id":' && ! echo "$response" | grep -q "errorCode"; then
@@ -469,6 +518,8 @@ cleanup_test_data() {
 main() {
     log_header "Trip Reservation Tests"
     
+    cleanup_existing_reservations
+    setup_user_tokens
     setup_test_trip
     test_create_reservation
     test_reservation_validation_missing_fields
