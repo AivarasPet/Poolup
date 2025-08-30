@@ -1,11 +1,11 @@
-using CarPool.Api.DTOs.User;
+using Carpool.Application.DTOs;
 using Carpool.Application.Objects;
 
 namespace Carpool.Application.Interfaces
 {
     public interface IAppleAuthService
     {
-        Task<ServiceResult<JwtToken>> VerifyAppleToken(
+        Task<ServiceResult<AuthResponse>> VerifyAppleToken(
             string identityToken,
             string jwtSecret
         );

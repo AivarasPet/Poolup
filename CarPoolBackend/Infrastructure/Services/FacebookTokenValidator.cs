@@ -9,6 +9,7 @@ using Carpool.Application.Objects;
 using Carpool.Domain.Enum;
 using Carpool.Infrastructure.Options;
 using CarPool.Api.DTOs.User;
+using Carpool.Application.DTOs;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -111,18 +112,18 @@ namespace Carpool.Infrastructure.Services
 
 
 
-        public async Task<ServiceResult<JwtToken>> VerifyFacebookBasicToken(string accessToken, string jwtSecret)
+        public async Task<ServiceResult<AuthResponse>> VerifyFacebookBasicToken(string accessToken, string jwtSecret)
         {
             var validationResult = await _graphApiService.ValidateAccessTokenAsync(accessToken);
             if (!validationResult.IsSuccess || !validationResult.Result)
             {
-                return ServiceResult<JwtToken>.Error(validationResult.ErrorCode ?? SystemErrorCodes.FacebookTokenInvalid);
+                return ServiceResult<AuthResponse>.Error(validationResult.ErrorCode ?? SystemErrorCodes.FacebookTokenInvalid);
             }
 
             var userDataResult = await _graphApiService.GetUserDataAsync(accessToken);
             if (!userDataResult.IsSuccess || string.IsNullOrEmpty(userDataResult.Result?.FacebookId))
             {
-                return ServiceResult<JwtToken>.Error(userDataResult.ErrorCode ?? SystemErrorCodes.FacebookTokenInvalid);
+                return ServiceResult<AuthResponse>.Error(userDataResult.ErrorCode ?? SystemErrorCodes.FacebookTokenInvalid);
             }
 
             var userData = userDataResult.Result;
@@ -133,14 +134,21 @@ namespace Carpool.Infrastructure.Services
             
             if (!userResult.IsSuccess)
             {
-                return ServiceResult<JwtToken>.Error(userResult.ErrorCode!.Value);
+                return ServiceResult<AuthResponse>.Error(userResult.ErrorCode!.Value);
             }
 
             await _profilePictureService.UpdateProfilePictureIfNeededAsync(
                 userResult.Result!.UserId, userData.PictureUrl);
 
             var token = JwtUtils.GenerateJwtToken(userResult.Result.UserId.ToString(), jwtSecret);
-            return ServiceResult<JwtToken>.Success(token);
+            var authResponse = new AuthResponse(
+                token.AccessToken,
+                token.RefreshToken, 
+                token.AccessTokenExpiresAt,
+                token.RefreshTokenExpiresAt,
+                userResult.Result.IsNewUser
+            );
+            return ServiceResult<AuthResponse>.Success(authResponse);
         }
 
         private static (string? firstName, string? lastName) ParseName(string? fullName)
@@ -154,13 +162,13 @@ namespace Carpool.Infrastructure.Services
             return (firstName, lastName);
         }
 
-        public async Task<ServiceResult<JwtToken>> VerifyFacebookLimitedToken(string authenticationToken, string jwtSecret)
+        public async Task<ServiceResult<AuthResponse>> VerifyFacebookLimitedToken(string authenticationToken, string jwtSecret)
         {
             var (isValid, principal, isExpired) = await ValidateLimitedLoginTokenAsync(authenticationToken);
             
             if (!isValid || principal == null)
             {
-                return ServiceResult<JwtToken>.Error(isExpired ? 
+                return ServiceResult<AuthResponse>.Error(isExpired ? 
                     SystemErrorCodes.FacebookTokenExpired : 
                     SystemErrorCodes.FacebookTokenInvalid);
             }
@@ -168,7 +176,7 @@ namespace Carpool.Infrastructure.Services
             var claims = ExtractClaimsFromPrincipal(principal);
             if (string.IsNullOrEmpty(claims.FacebookId))
             {
-                return ServiceResult<JwtToken>.Error(SystemErrorCodes.FacebookTokenInvalid);
+                return ServiceResult<AuthResponse>.Error(SystemErrorCodes.FacebookTokenInvalid);
             }
 
             var userResult = await _facebookUserService.GetOrCreateUserFromFacebookDataAsync(
@@ -176,14 +184,21 @@ namespace Carpool.Infrastructure.Services
             
             if (!userResult.IsSuccess)
             {
-                return ServiceResult<JwtToken>.Error(userResult.ErrorCode!.Value);
+                return ServiceResult<AuthResponse>.Error(userResult.ErrorCode!.Value);
             }
 
             await _profilePictureService.UpdateProfilePictureIfNeededAsync(
                 userResult.Result!.UserId, claims.PictureUrl);
 
             var token = JwtUtils.GenerateJwtToken(userResult.Result.UserId.ToString(), jwtSecret);
-            return ServiceResult<JwtToken>.Success(token);
+            var authResponse = new AuthResponse(
+                token.AccessToken,
+                token.RefreshToken, 
+                token.AccessTokenExpiresAt,
+                token.RefreshTokenExpiresAt,
+                userResult.Result.IsNewUser
+            );
+            return ServiceResult<AuthResponse>.Success(authResponse);
         }
 
         private static LimitedLoginClaims ExtractClaimsFromPrincipal(ClaimsPrincipal principal)

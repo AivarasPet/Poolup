@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.Json;
 using Application.Utils;
 using CarPool.Api.DTOs.User;
+using Carpool.Application.DTOs;
 using Carpool.Application.Interfaces;
 using Carpool.Application.Interfaces.Services;
 using Carpool.Application.Objects;
@@ -36,7 +37,7 @@ namespace Carpool.Infrastructure.Services
             _httpClient = httpClient;
         }
 
-        public async Task<ServiceResult<JwtToken>> VerifyAppleToken(string identityToken, string jwtSecret)
+        public async Task<ServiceResult<AuthResponse>> VerifyAppleToken(string identityToken, string jwtSecret)
         {
             try
             {
@@ -47,7 +48,7 @@ namespace Carpool.Infrastructure.Services
                 if (appleKeys == null)
                 {
                     _logger.LogError("Failed to retrieve Apple public keys");
-                    return ServiceResult<JwtToken>.Error(SystemErrorCodes.FacebookTokenInvalid);
+                    return ServiceResult<AuthResponse>.Error(SystemErrorCodes.FacebookTokenInvalid);
                 }
 
                 // Validate the token
@@ -59,7 +60,7 @@ namespace Carpool.Infrastructure.Services
                 if (string.IsNullOrEmpty(kid))
                 {
                     _logger.LogError("Apple token missing key ID");
-                    return ServiceResult<JwtToken>.Error(SystemErrorCodes.FacebookTokenInvalid);
+                    return ServiceResult<AuthResponse>.Error(SystemErrorCodes.FacebookTokenInvalid);
                 }
 
                 // Find the corresponding key
@@ -67,7 +68,7 @@ namespace Carpool.Infrastructure.Services
                 if (key == null)
                 {
                     _logger.LogError($"Apple key with ID {kid} not found");
-                    return ServiceResult<JwtToken>.Error(SystemErrorCodes.FacebookTokenInvalid);
+                    return ServiceResult<AuthResponse>.Error(SystemErrorCodes.FacebookTokenInvalid);
                 }
 
                 // Create the security key
@@ -103,7 +104,7 @@ namespace Carpool.Infrastructure.Services
                 if (string.IsNullOrEmpty(subject))
                 {
                     _logger.LogError("Apple token missing subject claim");
-                    return ServiceResult<JwtToken>.Error(SystemErrorCodes.FacebookTokenInvalid);
+                    return ServiceResult<AuthResponse>.Error(SystemErrorCodes.FacebookTokenInvalid);
                 }
 
                 _logger.LogInformation($"Apple token validated successfully for subject: {subject}");
@@ -119,25 +120,32 @@ namespace Carpool.Infrastructure.Services
                 if (!userResult.IsSuccess)
                 {
                     _logger.LogError("Failed to create or retrieve user from Apple data");
-                    return ServiceResult<JwtToken>.Error(userResult.ErrorCode!.Value);
+                    return ServiceResult<AuthResponse>.Error(userResult.ErrorCode!.Value);
                 }
 
                 // Generate JWT token for the application
                 var token = JwtUtils.GenerateJwtToken(userResult.Result!.UserId.ToString(), jwtSecret);
+                var authResponse = new AuthResponse(
+                    token.AccessToken,
+                    token.RefreshToken, 
+                    token.AccessTokenExpiresAt,
+                    token.RefreshTokenExpiresAt,
+                    userResult.Result.IsNewUser
+                );
 
                 _logger.LogInformation($"Apple authentication successful for user ID: {userResult.Result.UserId}");
 
-                return ServiceResult<JwtToken>.Success(token);
+                return ServiceResult<AuthResponse>.Success(authResponse);
             }
             catch (SecurityTokenValidationException ex)
             {
                 _logger.LogError(ex, "Apple token validation failed");
-                return ServiceResult<JwtToken>.Error(SystemErrorCodes.FacebookTokenInvalid);
+                return ServiceResult<AuthResponse>.Error(SystemErrorCodes.FacebookTokenInvalid);
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Unexpected error during Apple token verification");
-                return ServiceResult<JwtToken>.Error(SystemErrorCodes.UnexpectedError);
+                return ServiceResult<AuthResponse>.Error(SystemErrorCodes.UnexpectedError);
             }
         }
 
