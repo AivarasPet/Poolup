@@ -28,7 +28,7 @@ namespace CarPool.Api.Mappers
                     src.MessageType,
                     src.Timestamp,
                     src.ConversationId,
-                    false // IsMine will be set by the controller
+                    src.IsMine
                 ));
             
             // Paged results mapping

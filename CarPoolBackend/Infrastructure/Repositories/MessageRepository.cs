@@ -28,16 +28,23 @@ namespace Carpool.Infrastructure.Repositories
                 join msg in _context.Message on cp.ConversationId equals msg.ConversationId
                 where cp.ConversationId == messageFilter.ConversationId && cp.UserId == userId
                 orderby msg.Timestamp descending
-                select msg
+                select new MessageServiceDto
+                {
+                    Id = msg.Id,
+                    Content = msg.Content ?? string.Empty,
+                    SenderId = msg.SenderId,
+                    MessageType = msg.MessageType,
+                    Timestamp = msg.Timestamp,
+                    ConversationId = msg.ConversationId,
+                    IsMine = msg.SenderId == userId
+                }
             ).AsQueryable();
 
             var totalCount = await messagesQuery.CountAsync();
             
-            // Use AutoMapper ProjectTo for efficient EF Select
             var data = await messagesQuery
                 .Skip((messageFilter.CurrentPage - 1) * messageFilter.PageSize)
                 .Take(messageFilter.PageSize)
-                .ProjectTo<MessageServiceDto>(_mapper.ConfigurationProvider)
                 .ToListAsync();
 
             // Read status functionality

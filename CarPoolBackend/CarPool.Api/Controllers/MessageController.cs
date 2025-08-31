@@ -63,10 +63,6 @@ namespace CarPool.Api.Controllers
 
             // Convert Application Service DTO to API Response DTO
             var apiResponse = _mapper.Map<MessageResponseDto>(serviceDto);
-            apiResponse = apiResponse with
-            {
-                IsMine = serviceDto.SenderId == _userTokenService.UserId,
-            };
 
             return Ok(apiResponse);
         }
@@ -84,16 +80,6 @@ namespace CarPool.Api.Controllers
 
             // Convert Application Service DTO to API Response DTO using AutoMapper
             var apiResponse = _mapper.Map<PagedResponseDto<MessageResponseDto>>(serviceResult);
-
-            // Set IsMine field for each message
-            apiResponse.Items = apiResponse
-                .Items.Select(message =>
-                    message with
-                    {
-                        IsMine = message.SenderId == _userTokenService.UserId,
-                    }
-                )
-                .ToList();
 
             return Ok(apiResponse);
         }

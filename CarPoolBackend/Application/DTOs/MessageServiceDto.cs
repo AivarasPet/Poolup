@@ -10,5 +10,6 @@ namespace Carpool.Application.DTOs
         public MessageType MessageType { get; set; }
         public DateTime Timestamp { get; set; }
         public int ConversationId { get; set; }
+        public bool IsMine { get; set; }
     }
 }
