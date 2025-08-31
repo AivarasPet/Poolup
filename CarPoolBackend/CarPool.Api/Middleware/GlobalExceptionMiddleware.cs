@@ -1,4 +1,6 @@
-﻿namespace CarPool.Api.Middleware
+﻿using System.Security.Claims;
+
+namespace CarPool.Api.Middleware
 {
     public class GlobalExceptionMiddleware
     {
@@ -19,7 +21,10 @@
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "An unhandled exception occurred.");
+                // Extract user ID from JWT token if available
+                var userId = context.User?.FindFirst("userId")?.Value ?? "Anonymous";
+                
+                _logger.LogError(ex, "An unhandled exception occurred for user {UserId}", userId);
 
                 context.Response.StatusCode = 500;
                 context.Response.ContentType = "application/json";

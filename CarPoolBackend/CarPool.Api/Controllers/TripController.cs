@@ -150,7 +150,7 @@ namespace CarPool.Api.Controllers
         }
 
         [HttpGet("my-history")]
-        public async Task<ActionResult<PagedResponseDto<UserTripDto>>> GetMyArchivedTripsPaged([FromQuery] GetArchivedTripsQuery query)
+        public async Task<ActionResult<PagedResponseDto<TripListItemDto>>> GetMyArchivedTripsPaged([FromQuery] GetArchivedTripsQuery query)
         {
             // Set user ID from token
             query.UserId = _userTokenService.UserId;
@@ -159,7 +159,7 @@ namespace CarPool.Api.Controllers
             var serviceResult = await _archivedTripService.GetUserArchivedTripsPagedAsync(query);
             
             // Convert Application Service DTO to API Response DTO using AutoMapper
-            var apiResult = _mapper.Map<PagedResponseDto<UserTripDto>>(serviceResult);
+            var apiResult = _mapper.Map<PagedResponseDto<TripListItemDto>>(serviceResult);
             
             return Ok(apiResult);
         }

@@ -68,7 +68,6 @@ public class CarPoolWebApplicationFactory<TProgram> : WebApplicationFactory<TPro
             // Configure TripArchival options for testing
             services.Configure<CarPool.Api.Options.TripArchivalOptions>(options =>
             {
-                options.IntervalMinutes = 60;
                 options.GracePeriodHours = 24;
                 options.RunOnStartup = false;
                 options.Enabled = false;

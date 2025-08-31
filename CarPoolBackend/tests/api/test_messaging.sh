@@ -238,7 +238,7 @@ test_get_conversations() {
     local response=$(curl -s -H "Authorization: Bearer $token" \
         "$API_BASE/api/conversations")
     
-    if echo "$response" | grep -q '"data":' && ! echo "$response" | grep -q "errorCode"; then
+    if echo "$response" | grep -q '"items":' && ! echo "$response" | grep -q "errorCode"; then
         log_pass "Conversations retrieved successfully"
         return 0
     else

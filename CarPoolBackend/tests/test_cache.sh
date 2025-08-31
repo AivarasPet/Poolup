@@ -1,41 +1,35 @@
 #!/bin/bash
 
 # CarPool Test Cache Manager
-# Caches test results to avoid re-running unchanged tests
+# Caches test results based on content hash to avoid re-running unchanged code
 
 CACHE_DIR="test_results/.cache"
-CACHE_VALIDITY_HOURS=1
 
 get_cache_key() {
     local test_type="$1"
-    local project_hash=""
+    local content_hash=""
     
     case "$test_type" in
         "dotnet")
-            # Hash based on .csproj and source files modification time
-            project_hash=$(find ../CarPool.IntegrationTests ../Application ../Domain ../Infrastructure -name "*.cs" -o -name "*.csproj" -exec stat -c %Y {} \; | sort | md5sum | cut -d' ' -f1)
+            # Hash based on actual file contents for .NET projects
+            content_hash=$(find ../CarPool.IntegrationTests ../Application ../Domain ../Infrastructure ../CarPool.Api -name "*.cs" -o -name "*.csproj" -type f | \
+                sort | xargs cat | md5sum | cut -d' ' -f1)
             ;;
         "api")
-            # Hash based on API test scripts and API source
-            project_hash=$(find api ../CarPool.Api -name "*.sh" -o -name "*.cs" -exec stat -c %Y {} \; | sort | md5sum | cut -d' ' -f1)
+            # Hash based on API test scripts and API source content
+            content_hash=$(find api ../CarPool.Api -name "*.sh" -o -name "*.cs" -type f | \
+                sort | xargs cat | md5sum | cut -d' ' -f1)
             ;;
     esac
     
-    echo "${test_type}_${project_hash}"
+    echo "${test_type}_${content_hash}"
 }
 
 is_cache_valid() {
     local cache_file="$1"
     
-    if [[ ! -f "$cache_file" ]]; then
-        return 1
-    fi
-    
-    local cache_time=$(stat -c %Y "$cache_file" 2>/dev/null || echo 0)
-    local current_time=$(date +%s)
-    local age_hours=$(( (current_time - cache_time) / 3600 ))
-    
-    [[ $age_hours -lt $CACHE_VALIDITY_HOURS ]]
+    # Cache is valid if file exists (content-based, no time expiration)
+    [[ -f "$cache_file" ]]
 }
 
 get_cached_result() {

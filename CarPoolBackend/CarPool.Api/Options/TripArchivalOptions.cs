@@ -4,11 +4,6 @@ namespace CarPool.Api.Options
     {
         public const string SectionName = "TripArchival";
 
-        /// <summary>
-        /// Interval in minutes between archival runs
-        /// Default: 60 minutes (1 hour)
-        /// </summary>
-        public int IntervalMinutes { get; set; } = 60;
 
         /// <summary>
         /// Whether the archival service is enabled

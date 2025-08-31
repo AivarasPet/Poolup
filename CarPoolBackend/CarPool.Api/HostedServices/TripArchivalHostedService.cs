@@ -14,6 +14,7 @@ namespace CarPool.Api.HostedServices
         private DateTime _lastSuccessfulRun = DateTime.MinValue;
         private int _consecutiveFailures = 0;
         private const int MAX_CONSECUTIVE_FAILURES = 5;
+        private const int ARCHIVAL_INTERVAL_SECONDS = 10;
 
         public TripArchivalHostedService(
             IServiceProvider serviceProvider,
@@ -27,8 +28,8 @@ namespace CarPool.Api.HostedServices
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            _logger.LogInformation("Trip Archival Hosted Service started with interval: {IntervalMinutes} minutes, Grace Period: {GracePeriodHours} hours", 
-                _options.IntervalMinutes, _options.GracePeriodHours);
+            _logger.LogInformation("Trip Archival Hosted Service started with {IntervalSeconds} second interval, Grace Period: {GracePeriodHours} hours", 
+                ARCHIVAL_INTERVAL_SECONDS, _options.GracePeriodHours);
 
             // Run immediately on startup if configured
             if (_options.RunOnStartup)
@@ -41,7 +42,8 @@ namespace CarPool.Api.HostedServices
             {
                 try
                 {
-                    await Task.Delay(TimeSpan.FromMinutes(_options.IntervalMinutes), stoppingToken);
+                    // Run every ARCHIVAL_INTERVAL_SECONDS
+                    await Task.Delay(TimeSpan.FromSeconds(ARCHIVAL_INTERVAL_SECONDS), stoppingToken);
                     
                     if (!stoppingToken.IsCancellationRequested)
                     {
@@ -108,7 +110,7 @@ namespace CarPool.Api.HostedServices
         {
             var timeSinceLastRun = DateTime.UtcNow - _lastSuccessfulRun;
             var isHealthy = _consecutiveFailures < MAX_CONSECUTIVE_FAILURES && 
-                           (_lastSuccessfulRun == DateTime.MinValue || timeSinceLastRun < TimeSpan.FromMinutes(_options.IntervalMinutes * 2));
+                           (_lastSuccessfulRun == DateTime.MinValue || timeSinceLastRun < TimeSpan.FromSeconds(ARCHIVAL_INTERVAL_SECONDS * 2));
             
             var status = isHealthy ? "Healthy" : 
                         _consecutiveFailures >= MAX_CONSECUTIVE_FAILURES ? "Critical" : "Warning";
