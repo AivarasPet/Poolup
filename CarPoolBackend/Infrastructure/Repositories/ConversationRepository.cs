@@ -89,11 +89,11 @@ namespace Carpool.Infrastructure.Repositories
 
                 // Step 5: Build conversation list items
                 var conversationItems = new List<ConversationListItemServiceDto>();
-                
+
                 foreach (var participant in conversationParticipants)
                 {
-                    var lastMessage = latestMessages.ContainsKey(participant.ConversationId) 
-                        ? latestMessages[participant.ConversationId] 
+                    var lastMessage = latestMessages.ContainsKey(participant.ConversationId)
+                        ? latestMessages[participant.ConversationId]
                         : null;
 
                     var lastReadMessageId = userParticipantInfo.ContainsKey(participant.ConversationId)
@@ -111,14 +111,42 @@ namespace Carpool.Infrastructure.Repositories
                     });
                 }
 
-                // Step 6: Get user previews
+                // Step 6: Get user previews - FIXED: Use manual mapping instead of ProjectTo
                 var otherUserIds = conversationParticipants.Select(cp => cp.UserId).Distinct().ToList();
-                var userPreviews = await _context
+                var userEntities = await _context
                     .User
                     .Include(u => u.Info)
                     .Where(u => otherUserIds.Contains(u.Id))
-                    .ProjectTo<UserPreviewServiceDto>(_mapper.ConfigurationProvider)
-                    .ToDictionaryAsync(up => up.Id);
+                    .ToListAsync();
+
+                var userPreviews = userEntities.ToDictionary(u => u.Id, u => new UserPreviewServiceDto(
+                    u.Id,
+                    u.Info != null ? new UserInfoServiceDto
+                    {
+                        Id = 0,
+                        UserId = u.Info.UserId,
+                        FirstName = u.Info.FirstName,
+                        LastName = u.Info.LastName,
+                        ProfileUrl = u.Info.ProfileUrl,
+                        BirthDate = u.Info.BirthDate,
+                        CreatedAt = DateTime.UtcNow,
+                        UpdatedAt = DateTime.UtcNow
+                    } : new UserInfoServiceDto
+                    {
+                        Id = 0,
+                        UserId = u.Id,
+                        FirstName = "Unknown",
+                        LastName = "User",
+                        ProfileUrl = null,
+                        BirthDate = DateTime.UtcNow.AddYears(-25),
+                        CreatedAt = DateTime.UtcNow,
+                        UpdatedAt = DateTime.UtcNow
+                    },
+                    new UserRatingServiceDto
+                    {
+                        Average = u.Rating,
+                        Count = u.RatingCount
+                    }));
 
                 // Step 7: Populate user previews
                 foreach (var item in conversationItems)
@@ -148,7 +176,7 @@ namespace Carpool.Infrastructure.Repositories
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting conversations for user {UserId}", conversationFilter.UserId);
-                
+
                 // Return empty result on error
                 return new PagedResult<ConversationListItemServiceDto>
                 {
