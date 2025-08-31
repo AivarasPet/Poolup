@@ -216,11 +216,9 @@ public class UserControllerTests : BaseIntegrationTest
         // Should have paged response structure
         jsonResponse.TryGetProperty("items", out var items).Should().BeTrue();
         jsonResponse.TryGetProperty("totalCount", out var totalCount).Should().BeTrue();
-        jsonResponse.TryGetProperty("page", out var page).Should().BeTrue();
+        jsonResponse.TryGetProperty("currentPage", out var currentPage).Should().BeTrue();
         jsonResponse.TryGetProperty("pageSize", out var pageSize).Should().BeTrue();
         jsonResponse.TryGetProperty("totalPages", out var totalPages).Should().BeTrue();
-        jsonResponse.TryGetProperty("hasNext", out var hasNext).Should().BeTrue();
-        jsonResponse.TryGetProperty("hasPrevious", out var hasPrevious).Should().BeTrue();
         
         // For a new user, should have empty items array
         items.GetArrayLength().Should().Be(0);

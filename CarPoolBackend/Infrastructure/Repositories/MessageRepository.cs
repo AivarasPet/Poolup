@@ -21,23 +21,30 @@ namespace Carpool.Infrastructure.Repositories
             _mapper = mapper;
         }
 
-        public async Task<PagedResult<MessageServiceDto>> GetPagedMessagesAsync(GetMessagesQuery messageFilter, int userId)
+        public async Task<PagedListDto<MessageServiceDto>> GetPagedMessagesAsync(GetMessagesQuery messageFilter, int userId)
         {
             var messagesQuery = (
                 from cp in _context.ConversationParticipant
                 join msg in _context.Message on cp.ConversationId equals msg.ConversationId
                 where cp.ConversationId == messageFilter.ConversationId && cp.UserId == userId
                 orderby msg.Timestamp descending
-                select msg
+                select new MessageServiceDto
+                {
+                    Id = msg.Id,
+                    Content = msg.Content ?? string.Empty,
+                    SenderId = msg.SenderId,
+                    MessageType = msg.MessageType,
+                    Timestamp = msg.Timestamp,
+                    ConversationId = msg.ConversationId,
+                    IsMine = msg.SenderId == userId
+                }
             ).AsQueryable();
 
             var totalCount = await messagesQuery.CountAsync();
             
-            // Use AutoMapper ProjectTo for efficient EF Select
             var data = await messagesQuery
                 .Skip((messageFilter.CurrentPage - 1) * messageFilter.PageSize)
                 .Take(messageFilter.PageSize)
-                .ProjectTo<MessageServiceDto>(_mapper.ConfigurationProvider)
                 .ToListAsync();
 
             // Read status functionality
@@ -54,16 +61,16 @@ namespace Carpool.Infrastructure.Repositories
                 }
             }
 
+            var totalPages = (int)Math.Ceiling((double)totalCount / messageFilter.PageSize);
 
-            PagedResult<MessageServiceDto> toReturn = new()
+            return new PagedListDto<MessageServiceDto>
             {
-                Page = messageFilter.CurrentPage,
-                PageSize = messageFilter.PageSize,
+                CurrentPage = messageFilter.CurrentPage,
+                PageSize = data.Count,
                 TotalCount = totalCount,
+                TotalPages = totalPages,
                 Items = data
             };
-
-            return toReturn;
         }
 
         public async Task<bool> InsertMessagesAsync(IEnumerable<Message> messages)

@@ -125,23 +125,26 @@ namespace Infrastructure.Repositories
                 .ToList();
         }
 
-        public async Task<PagedResult<UserTripServiceDto>> GetUserArchivedTripsPagedAsync(GetArchivedTripsQuery query)
+        public async Task<PagedListDto<UserTripServiceDto>> GetUserArchivedTripsPagedAsync(GetArchivedTripsQuery query)
         {
             // For now, use the existing method and apply pagination in memory
             // In a real implementation, you might want to implement true database pagination
             var allTrips = await GetUserArchivedTripsAsync(query.UserId);
-            var totalCount = allTrips.Count;
+            var totalCount = allTrips.Count();
 
             var pagedTrips = allTrips
                 .Skip((query.CurrentPage - 1) * query.PageSize)
                 .Take(query.PageSize)
                 .ToList();
 
-            return new PagedResult<UserTripServiceDto>
+            var totalPages = (int)Math.Ceiling((double)totalCount / query.PageSize);
+
+            return new PagedListDto<UserTripServiceDto>
             {
-                Page = query.CurrentPage,
+                CurrentPage = query.CurrentPage,
                 PageSize = pagedTrips.Count,
                 TotalCount = totalCount,
+                TotalPages = totalPages,
                 Items = pagedTrips
             };
         }

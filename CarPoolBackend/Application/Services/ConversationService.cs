@@ -14,7 +14,7 @@ namespace Carpool.Application.Services
             _conversationRepository = conversationRepository;
         }
 
-        public async Task<PagedResult<ConversationListItemServiceDto>> GetConversations(GetConversationsQuery conversationSearchPredicate)
+        public async Task<PagedListDto<ConversationListItemServiceDto>> GetConversations(GetConversationsQuery conversationSearchPredicate)
             => await _conversationRepository.GetConversationsAsync(conversationSearchPredicate);
 
         public async Task<int> GetOrCreateConversationAsync(int userId, int driverId)

@@ -38,14 +38,15 @@ public class MockConversationRepository : IConversationRepository
         return Task.FromResult(conversationId);
     }
 
-    public Task<PagedResult<ConversationListItemServiceDto>> GetConversationsAsync(GetConversationsQuery conversationFilter)
+    public Task<PagedListDto<ConversationListItemServiceDto>> GetConversationsAsync(GetConversationsQuery conversationFilter)
     {
         // Mock implementation - return empty paged result
-        var result = new PagedResult<ConversationListItemServiceDto>
+        var result = new PagedListDto<ConversationListItemServiceDto>
         {
-            Page = conversationFilter.CurrentPage,
+            CurrentPage = conversationFilter.CurrentPage,
             PageSize = 0,
             TotalCount = 0,
+            TotalPages = 0,
             Items = new List<ConversationListItemServiceDto>()
         };
         

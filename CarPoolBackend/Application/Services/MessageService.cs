@@ -29,9 +29,8 @@ namespace Carpool.Application.Services
             _externalEventProducer = externalEventProducer;
         }
 
-        public async Task<PagedResult<MessageServiceDto>> GetMessagesAsync(GetMessagesQuery messageFilter, int userId)
+        public async Task<PagedListDto<MessageServiceDto>> GetMessagesAsync(GetMessagesQuery messageFilter, int userId)
         {
-            // Use repository to get efficient paged data using EF Select
             return await _messageRepository.GetPagedMessagesAsync(messageFilter, userId);
         }
 
@@ -44,7 +43,10 @@ namespace Carpool.Application.Services
             // Publish event
             await _externalEventProducer.ProduceEventAsync(ExternalEvent.UserMessage, message);
 
-            return _mapper.Map<MessageServiceDto>(message);
+            var serviceDto = _mapper.Map<MessageServiceDto>(message);
+            serviceDto.IsMine = true; // The sender is always the current user
+            
+            return serviceDto;
         }
 
         public async Task<bool> InsertMessagesAsync(IEnumerable<Message> messages)
