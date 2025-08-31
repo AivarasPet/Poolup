@@ -4,6 +4,7 @@ using Carpool.Application.Interfaces.Repositories;
 using Carpool.Application.Interfaces.Services;
 using Carpool.Application.Services;
 using Carpool.Domain.DomainObjects;
+using Carpool.Infrastructure.Options;
 using Carpool.Infrastructure.Repositories;
 using Carpool.Infrastructure.Services;
 using CarPool.Api.BackgroundServices;
@@ -14,6 +15,7 @@ using Confluent.Kafka;
 using Infrastructure.BaseDbContexts;
 using Infrastructure.Repositories;
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.Extensions.Options;
 
 namespace CarPool.Api.Extensions
 {
@@ -46,7 +48,8 @@ namespace CarPool.Api.Extensions
         {
             services.AddScoped<ILocationService, LocationService>();
             services.AddScoped<IUserService, UserService>();
-            services.AddScoped<IPhotoStorageService, FilePhotoStorageService>();
+            // Configure photo storage - now only supports ImgBB
+            services.AddSingleton<IPhotoStorageService, ImgBBPhotoStorageService>();
             services.AddScoped<IUserReviewService, UserReviewService>();
             services.AddScoped<IUserTokenService, UserTokenService>();
             services.AddScoped<ITripService, TripService>();
