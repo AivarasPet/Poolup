@@ -9,6 +9,6 @@ namespace CarPool.Api.DTOs.Responses
         MessageType MessageType,
         DateTime Timestamp,
         int ConversationId,
-        bool IsMy
+        bool IsMine
     );
 }

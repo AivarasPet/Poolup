@@ -28,12 +28,12 @@ namespace CarPool.Api.Mappers
                     src.MessageType,
                     src.Timestamp,
                     src.ConversationId,
-                    false // IsMy will be set by the controller
+                    false // IsMine will be set by the controller
                 ));
             
             // Paged results mapping
-            CreateMap<PagedResult<MessageServiceDto>, PagedResponseDto<MessageResponseDto>>();
-            CreateMap<PagedResult<UserTripServiceDto>, PagedResponseDto<UserTripDto>>();
+            CreateMap<PagedListDto<MessageServiceDto>, PagedResponseDto<MessageResponseDto>>();
+            CreateMap<PagedListDto<UserTripServiceDto>, PagedResponseDto<UserTripDto>>();
             
             // Application Service DTOs to Application DTOs
             CreateMap<UserRatingServiceDto, UserRatingDto>();
@@ -50,9 +50,7 @@ namespace CarPool.Api.Mappers
             CreateMap<TripReservationViewServiceDto, TripReservationViewDto>();
             CreateMap<ConversationListItemServiceDto, ConversationListItemDto>();
             CreateMap<MessageServiceDto, MessageDto>();
-            CreateMap<PagedResult<ConversationListItemServiceDto>, PagedListDto<ConversationListItemDto>>()
-                .ForMember(dest => dest.CurrentPage, opt => opt.MapFrom(src => src.Page))
-                .ForMember(dest => dest.Data, opt => opt.MapFrom(src => src.Items));
+            CreateMap<PagedListDto<ConversationListItemServiceDto>, PagedListDto<ConversationListItemDto>>();
         }
     }
 }

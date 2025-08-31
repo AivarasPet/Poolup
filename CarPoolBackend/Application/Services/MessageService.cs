@@ -29,9 +29,8 @@ namespace Carpool.Application.Services
             _externalEventProducer = externalEventProducer;
         }
 
-        public async Task<PagedResult<MessageServiceDto>> GetMessagesAsync(GetMessagesQuery messageFilter, int userId)
+        public async Task<PagedListDto<MessageServiceDto>> GetMessagesAsync(GetMessagesQuery messageFilter, int userId)
         {
-            // Use repository to get efficient paged data using EF Select
             return await _messageRepository.GetPagedMessagesAsync(messageFilter, userId);
         }
 

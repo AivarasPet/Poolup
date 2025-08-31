@@ -88,7 +88,7 @@ namespace Carpool.Infrastructure.Factories
                         : null,
                 Locations = tripLocations,
                 Amenities = tripAmenities,
-                IsMy = entity.DriverId == currentUserId,
+                IsMine = entity.DriverId == currentUserId,
             };
         }
 
@@ -105,10 +105,10 @@ namespace Carpool.Infrastructure.Factories
                             .Select(q => new UserPreviewDto(
                                 q.UserId,
                                 new UserInfoDto(
-                                    q.User.Info.FirstName,
-                                    q.User.Info.LastName,
-                                    q.User.Info.ProfileUrl,
-                                    q.User.Info.BirthDate
+                                    q.User.Info!.FirstName,
+                                    q.User.Info!.LastName,
+                                    q.User.Info!.ProfileUrl,
+                                    q.User.Info!.BirthDate
                                 ),
                                 new UserRatingDto(q.User!.Rating, q.User.RatingCount)
                             ))

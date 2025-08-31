@@ -6,6 +6,6 @@ namespace Carpool.Application.Interfaces
     public interface IArchivedTripService
     {
         Task<List<UserTripServiceDto>> GetUserArchivedTripsAsync(int userId);
-        Task<PagedResult<UserTripServiceDto>> GetUserArchivedTripsPagedAsync(GetArchivedTripsQuery query);
+        Task<PagedListDto<UserTripServiceDto>> GetUserArchivedTripsPagedAsync(GetArchivedTripsQuery query);
     }
 }

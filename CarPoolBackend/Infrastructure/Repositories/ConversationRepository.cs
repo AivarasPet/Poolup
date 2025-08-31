@@ -27,7 +27,7 @@ namespace Carpool.Infrastructure.Repositories
             _mapper = mapper;
         }
 
-        public async Task<PagedResult<ConversationListItemServiceDto>> GetConversationsAsync(
+        public async Task<PagedListDto<ConversationListItemServiceDto>> GetConversationsAsync(
             GetConversationsQuery conversationFilter
         )
         {
@@ -42,11 +42,12 @@ namespace Carpool.Infrastructure.Repositories
 
                 if (!userConversationIds.Any())
                 {
-                    return new PagedResult<ConversationListItemServiceDto>
+                    return new PagedListDto<ConversationListItemServiceDto>
                     {
-                        Page = conversationFilter.CurrentPage,
+                        CurrentPage = conversationFilter.CurrentPage,
                         PageSize = 0,
                         TotalCount = 0,
+                        TotalPages = 0,
                         Items = new List<ConversationListItemServiceDto>()
                     };
                 }
@@ -89,11 +90,11 @@ namespace Carpool.Infrastructure.Repositories
 
                 // Step 5: Build conversation list items
                 var conversationItems = new List<ConversationListItemServiceDto>();
-
+                
                 foreach (var participant in conversationParticipants)
                 {
-                    var lastMessage = latestMessages.ContainsKey(participant.ConversationId)
-                        ? latestMessages[participant.ConversationId]
+                    var lastMessage = latestMessages.ContainsKey(participant.ConversationId) 
+                        ? latestMessages[participant.ConversationId] 
                         : null;
 
                     var lastReadMessageId = userParticipantInfo.ContainsKey(participant.ConversationId)
@@ -111,7 +112,7 @@ namespace Carpool.Infrastructure.Repositories
                     });
                 }
 
-                // Step 6: Get user previews - FIXED: Use manual mapping instead of ProjectTo
+                // Step 6: Get user previews - Use manual mapping instead of ProjectTo
                 var otherUserIds = conversationParticipants.Select(cp => cp.UserId).Distinct().ToList();
                 var userEntities = await _context
                     .User
@@ -160,29 +161,32 @@ namespace Carpool.Infrastructure.Repositories
 
                 // Step 8: Apply pagination
                 var totalCount = conversationItems.Count;
+                var totalPages = (int)Math.Ceiling((double)totalCount / conversationFilter.PageSize);
                 var paginatedData = conversationItems
                     .Skip((conversationFilter.CurrentPage - 1) * conversationFilter.PageSize)
                     .Take(conversationFilter.PageSize)
                     .ToList();
 
-                return new PagedResult<ConversationListItemServiceDto>
+                return new PagedListDto<ConversationListItemServiceDto>
                 {
-                    Page = conversationFilter.CurrentPage,
+                    CurrentPage = conversationFilter.CurrentPage,
                     PageSize = paginatedData.Count,
                     TotalCount = totalCount,
+                    TotalPages = totalPages,
                     Items = paginatedData
                 };
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting conversations for user {UserId}", conversationFilter.UserId);
-
+                
                 // Return empty result on error
-                return new PagedResult<ConversationListItemServiceDto>
+                return new PagedListDto<ConversationListItemServiceDto>
                 {
-                    Page = conversationFilter.CurrentPage,
+                    CurrentPage = conversationFilter.CurrentPage,
                     PageSize = 0,
                     TotalCount = 0,
+                    TotalPages = 0,
                     Items = new List<ConversationListItemServiceDto>()
                 };
             }

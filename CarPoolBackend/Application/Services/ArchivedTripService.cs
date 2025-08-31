@@ -19,7 +19,7 @@ namespace Carpool.Application.Services
             return await _archivedTripRepository.GetUserArchivedTripsAsync(userId);
         }
 
-        public async Task<PagedResult<UserTripServiceDto>> GetUserArchivedTripsPagedAsync(GetArchivedTripsQuery query)
+        public async Task<PagedListDto<UserTripServiceDto>> GetUserArchivedTripsPagedAsync(GetArchivedTripsQuery query)
         {
             return await _archivedTripRepository.GetUserArchivedTripsPagedAsync(query);
         }

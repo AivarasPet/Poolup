@@ -210,7 +210,7 @@ namespace Infrastructure.Repositories
                 PageSize = results.Count,
                 TotalCount = totalCount,
                 TotalPages = (int)Math.Ceiling(totalCount / (double)tripFilter.PageSize),
-                Data = results,
+                Items = results,
             };
         }
 
@@ -375,12 +375,12 @@ namespace Infrastructure.Repositories
                         TakenSeats = t.TakenSeats,
                         Car = new TripCarDto
                         {
-                            Id = t.Car.Id,
-                            LicenseNumber = t.Car.LicenseNumber,
-                            Maker = t.Car.Maker,
-                            Model = t.Car.Model,
-                            Year = t.Car.Year,
-                            Color = t.Car.Color,
+                            Id = t.Car!.Id,
+                            LicenseNumber = t.Car!.LicenseNumber,
+                            Maker = t.Car!.Maker,
+                            Model = t.Car!.Model,
+                            Year = t.Car!.Year,
+                            Color = t.Car!.Color,
                         },
                         Locations = t
                             .TripLocations.OrderBy(tl => tl.Priority)
@@ -391,7 +391,7 @@ namespace Infrastructure.Repositories
                             ))
                             .ToList(),
                         Amenities = t.TripAmenities.Select(ta => ta.Amenity).ToList(),
-                        IsMy = t.DriverId == userId,
+                        IsMine = t.DriverId == userId,
                 })
                 .ToListAsync();
 
@@ -443,12 +443,12 @@ namespace Infrastructure.Repositories
                         TakenSeats = r.Trip.TakenSeats,
                         Car = new TripCarDto
                         {
-                            Id = r.Trip.Car.Id,
-                            LicenseNumber = r.Trip.Car.LicenseNumber,
-                            Maker = r.Trip.Car.Maker,
-                            Model = r.Trip.Car.Model,
-                            Year = r.Trip.Car.Year,
-                            Color = r.Trip.Car.Color,
+                            Id = r.Trip.Car!.Id,
+                            LicenseNumber = r.Trip.Car!.LicenseNumber,
+                            Maker = r.Trip.Car!.Maker,
+                            Model = r.Trip.Car!.Model,
+                            Year = r.Trip.Car!.Year,
+                            Color = r.Trip.Car!.Color,
                         },
                         Locations = r
                             .Trip.TripLocations.OrderBy(tl => tl.Priority)
@@ -459,7 +459,7 @@ namespace Infrastructure.Repositories
                             ))
                             .ToList(),
                         Amenities = r.Trip.TripAmenities.Select(ta => ta.Amenity).ToList(),
-                        IsMy = r.Trip.DriverId == userId,
+                        IsMine = r.Trip.DriverId == userId,
                 })
                 .ToListAsync();
 

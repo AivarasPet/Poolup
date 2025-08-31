@@ -6,7 +6,7 @@ namespace Carpool.Application.Interfaces.Repositories
 {
     public interface IMessageRepository
     {
-        public Task<PagedResult<MessageServiceDto>> GetPagedMessagesAsync(GetMessagesQuery messageFilter, int userId);
+        public Task<PagedListDto<MessageServiceDto>> GetPagedMessagesAsync(GetMessagesQuery messageFilter, int userId);
         public Task<bool> InsertMessagesAsync(IEnumerable<Message> messages);
         public Task UpdateSenderLastReadStatusAsync(IEnumerable<Message> messages);
         public Task<Message?> GetByIdAsync(long messageId);

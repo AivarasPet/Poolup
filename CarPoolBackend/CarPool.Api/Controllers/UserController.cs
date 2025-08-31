@@ -167,17 +167,8 @@ namespace CarPool.Api.Controllers
             // Call application service
             var serviceResult = await _archivedTripService.GetUserArchivedTripsPagedAsync(query);
             
-            // Convert Application Service DTO to API Response DTO
-            var apiResult = new PagedResponseDto<UserTripDto>
-            {
-                Items = _mapper.Map<List<UserTripDto>>(serviceResult.Items),
-                TotalCount = serviceResult.TotalCount,
-                Page = serviceResult.Page,
-                PageSize = serviceResult.PageSize,
-                TotalPages = serviceResult.TotalPages,
-                HasNext = serviceResult.HasNext,
-                HasPrevious = serviceResult.HasPrevious
-            };
+            // Use AutoMapper to convert PagedListDto to PagedResponseDto
+            var apiResult = _mapper.Map<PagedResponseDto<UserTripDto>>(serviceResult);
             
             return Ok(apiResult);
         }
