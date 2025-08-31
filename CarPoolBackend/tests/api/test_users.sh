@@ -232,7 +232,7 @@ test_user_trip_history() {
     # Check if response contains expected paged structure
     if ! echo "$response" | grep -q '"items":' || \
        ! echo "$response" | grep -q '"totalCount":' || \
-       ! echo "$response" | grep -q '"page":' || \
+       ! echo "$response" | grep -q '"currentPage":' || \
        ! echo "$response" | grep -q '"pageSize":'; then
         log_fail "Missing paged response fields: $response"
         return 1
