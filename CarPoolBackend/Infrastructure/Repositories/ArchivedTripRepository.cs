@@ -31,6 +31,8 @@ namespace Infrastructure.Repositories
                 .ThenInclude(tl => tl.Location)
                 .Include(t => t.Driver)
                 .ThenInclude(d => d!.Info)
+                .Include(t => t.Car)
+                .Include(t => t.TripAmenities)
                 .Where(t => t.DriverId == userId)
                 .Select(t => new UserTripServiceDto
                 {
@@ -63,6 +65,16 @@ namespace Infrastructure.Repositories
                                 Longitude = tl.Location.Longitude
                             }
                         }).ToList(),
+                    Car = new TripCarDto
+                    {
+                        Id = t.Car!.Id,
+                        LicenseNumber = t.Car.LicenseNumber,
+                        Maker = t.Car.Maker,
+                        Model = t.Car.Model,
+                        Year = t.Car.Year,
+                        Color = t.Car.Color
+                    },
+                    Amenities = t.TripAmenities.Select(ta => ta.Amenity).ToList(),
                     IsDriver = true,
                     ReservationId = null,
                     ReservedSeats = null,
@@ -79,6 +91,10 @@ namespace Infrastructure.Repositories
                 .Include(r => r.Trip)
                 .ThenInclude(t => t.Driver)
                 .ThenInclude(d => d!.Info)
+                .Include(r => r.Trip)
+                .ThenInclude(t => t.Car)
+                .Include(r => r.Trip)
+                .ThenInclude(t => t.TripAmenities)
                 .Where(r => r.UserId == userId && r.Status == ReservationStatus.Approved)
                 .Select(r => new UserTripServiceDto
                 {
@@ -111,6 +127,16 @@ namespace Infrastructure.Repositories
                                 Longitude = tl.Location.Longitude
                             }
                         }).ToList(),
+                    Car = new TripCarDto
+                    {
+                        Id = r.Trip.Car!.Id,
+                        LicenseNumber = r.Trip.Car.LicenseNumber,
+                        Maker = r.Trip.Car.Maker,
+                        Model = r.Trip.Car.Model,
+                        Year = r.Trip.Car.Year,
+                        Color = r.Trip.Car.Color
+                    },
+                    Amenities = r.Trip.TripAmenities.Select(ta => ta.Amenity).ToList(),
                     IsDriver = false,
                     ReservationId = r.Id,
                     ReservedSeats = r.Seats,

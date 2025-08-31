@@ -11,6 +11,8 @@ namespace Carpool.Application.DTOs
         public int TotalSeats { get; set; }
         public int TakenSeats { get; set; }
         public required List<TripLocationServiceDto> Locations { get; init; }
+        public required TripCarDto Car { get; init; }
+        public required List<Amenities> Amenities { get; init; }
         
         // User-specific fields
         public bool IsDriver { get; set; }

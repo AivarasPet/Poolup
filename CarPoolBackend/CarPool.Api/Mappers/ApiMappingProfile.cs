@@ -34,6 +34,7 @@ namespace CarPool.Api.Mappers
             // Paged results mapping
             CreateMap<PagedListDto<MessageServiceDto>, PagedResponseDto<MessageResponseDto>>();
             CreateMap<PagedListDto<UserTripServiceDto>, PagedResponseDto<UserTripDto>>();
+            CreateMap<PagedListDto<UserTripServiceDto>, PagedResponseDto<TripListItemDto>>();
             
             // Application Service DTOs to Application DTOs
             CreateMap<UserRatingServiceDto, UserRatingDto>();
@@ -45,6 +46,9 @@ namespace CarPool.Api.Mappers
             CreateMap<CoordinatesServiceDto, CoordinatesDto>()
                 .ConstructUsing(src => new CoordinatesDto(src.Latitude, src.Longitude));
             CreateMap<UserTripServiceDto, UserTripDto>();
+            CreateMap<UserTripServiceDto, TripListItemDto>()
+                .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.TripId))
+                .ForMember(dest => dest.IsMine, opt => opt.MapFrom(src => src.IsDriver));
             CreateMap<TripLocationServiceDto, TripLocationDto>()
                 .ConstructUsing(src => new TripLocationDto(src.Id, src.Name ?? string.Empty, new CoordinatesDto(src.Coordinates.Latitude, src.Coordinates.Longitude)));
             CreateMap<TripReservationViewServiceDto, TripReservationViewDto>();
