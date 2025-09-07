@@ -1,6 +1,7 @@
 using Carpool.Application.DTOs;
 using Carpool.Application.DTOs.Trips;
 using Carpool.Application.Interfaces.Repositories;
+using Carpool.Application.Interfaces.Services;
 using Carpool.Application.Queries;
 using Carpool.Application.Services;
 using Carpool.Domain.DomainObjects;

@@ -1,4 +1,5 @@
 using Carpool.Application.DTOs;
+using Carpool.Application.DTOs.Trips;
 using Carpool.Application.Interfaces;
 using Carpool.Application.Interfaces.Repositories;
 using Carpool.Application.Queries;
@@ -22,6 +23,11 @@ namespace Carpool.Application.Services
         public async Task<PagedListDto<UserTripServiceDto>> GetUserArchivedTripsPagedAsync(GetArchivedTripsQuery query)
         {
             return await _archivedTripRepository.GetUserArchivedTripsPagedAsync(query);
+        }
+
+        public async Task<TripViewDto?> GetViewByIdAsync(int id, int currentUserId)
+        {
+            return await _archivedTripRepository.GetViewByIdAsync(id, currentUserId);
         }
     }
 }

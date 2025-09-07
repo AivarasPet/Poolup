@@ -113,6 +113,7 @@ namespace CarPool
             builder.Services.Configure<FacebookAppOptions>(builder.Configuration.GetSection("FacebookApp"));
             builder.Services.Configure<Carpool.Infrastructure.Options.AppleAuthOptions>(builder.Configuration.GetSection("AppleAuth"));
             builder.Services.Configure<FirebaseOptions>(builder.Configuration.GetSection("Firebase"));
+            builder.Services.Configure<Carpool.Infrastructure.Options.ImgBBOptions>(builder.Configuration.GetSection("ImgBB"));
 
             // Adding IdGen (you can also add it to appsettings if needed)
             builder.Services.AddIdGen(1);

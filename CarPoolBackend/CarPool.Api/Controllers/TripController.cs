@@ -128,6 +128,25 @@ namespace CarPool.Api.Controllers
 
             if (trip == null)
             {
+                // Fallback to archived trips
+                trip = await _archivedTripService.GetViewByIdAsync(id, _userTokenService.UserId);
+                
+                if (trip == null)
+                {
+                    return NotFound();
+                }
+            }
+
+            return Ok(trip);
+        }
+
+        [HttpGet("archived/{id}")]
+        public async Task<ActionResult<TripViewDto>> GetArchivedById(int id)
+        {
+            var trip = await _archivedTripService.GetViewByIdAsync(id, _userTokenService.UserId);
+
+            if (trip == null)
+            {
                 return NotFound();
             }
 

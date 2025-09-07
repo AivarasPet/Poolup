@@ -1,6 +1,8 @@
 using AutoMapper;
 using Carpool.Application.DTOs;
+using Carpool.Application.DTOs.Trips;
 using Carpool.Application.Interfaces.Repositories;
+using Carpool.Application.Interfaces.Services;
 using Carpool.Application.Services;
 using Carpool.Domain.Enum;
 using Carpool.Application.Queries;
@@ -172,6 +174,89 @@ namespace Infrastructure.Repositories
                 TotalCount = totalCount,
                 TotalPages = totalPages,
                 Items = pagedTrips
+            };
+        }
+
+        public async Task<TripViewDto?> GetViewByIdAsync(int id, int currentUserId)
+        {
+            var entity = await _dbContext.ArchivedTrip
+                .AsNoTracking()
+                .Include(t => t.TripLocations)
+                .ThenInclude(tl => tl.Location)
+                .Include(t => t.Driver)
+                .ThenInclude(d => d!.Info)
+                .Include(t => t.Car)
+                .Include(t => t.TripAmenities)
+                .Include(t => t.Reservations)
+                .ThenInclude(r => r.User)
+                .ThenInclude(u => u!.Info)
+                .FirstOrDefaultAsync(t => t.Id == id);
+
+            if (entity == null)
+            {
+                return null;
+            }
+
+            // Create TripListItemDto (Preview)
+            var preview = new TripListItemDto()
+            {
+                Id = entity.Id,
+                Car = new TripCarDto()
+                {
+                    Id = entity.CarId,
+                    Model = entity.Car!.Model,
+                    Maker = entity.Car!.Maker,
+                    Year = entity.Car!.Year,
+                    LicenseNumber = entity.Car!.LicenseNumber,
+                    Color = entity.Car!.Color,
+                },
+                DepartureDate = entity.DepartureDate,
+                Price = entity.Price,
+                TakenSeats = entity.TakenSeats,
+                TotalSeats = entity.TotalSeats,
+                Driver = entity.Driver?.Info != null
+                    ? new UserPreviewDto(
+                        entity.DriverId,
+                        new UserInfoDto(
+                            entity.Driver.Info.FirstName,
+                            entity.Driver.Info.LastName,
+                            _photoUrlService.TransformPhotoUrl(entity.Driver.Info.ProfileUrl, entity.DriverId),
+                            entity.Driver.Info.BirthDate
+                        ),
+                        new UserRatingDto(entity.Driver!.Rating, entity.Driver.RatingCount)
+                    )
+                    : null,
+                Locations = entity.TripLocations
+                    .OrderBy(tl => tl.Priority)
+                    .Select(tl => new TripLocationDto(
+                        tl.LocationId,
+                        tl.Location.Name,
+                        new CoordinatesDto(tl.Location.Latitude, tl.Location.Longitude)
+                    ))
+                    .ToList(),
+                Amenities = entity.TripAmenities.Select(ta => ta.Amenity).ToList(),
+                IsMine = entity.DriverId == currentUserId,
+            };
+
+            // Create passengers list from approved reservations
+            var passengers = entity.Reservations?.Where(r => r.Status == ReservationStatus.Approved)
+                .Select(r => new UserPreviewDto(
+                    r.UserId,
+                    new UserInfoDto(
+                        r.User.Info!.FirstName,
+                        r.User.Info!.LastName,
+                        _photoUrlService.TransformPhotoUrl(r.User.Info!.ProfileUrl, r.UserId),
+                        r.User.Info!.BirthDate
+                    ),
+                    new UserRatingDto(r.User!.Rating, r.User.RatingCount)
+                ))
+                .ToList() ?? [];
+
+            return new TripViewDto()
+            {
+                Preview = preview,
+                Description = entity.Description ?? "",
+                Passengers = passengers
             };
         }
     }

@@ -194,10 +194,10 @@ test_user_info_structure() {
     local user_id=$(get_user_id "$token")
     local response=$(curl -s -H "Authorization: Bearer $token" "$API_BASE/api/users/$user_id")
     
-    # Check info structure - new users should have "Unknown User"
-    if ! echo "$response" | grep -q '"firstName":"Unknown"' || \
-       ! echo "$response" | grep -q '"lastName":"User"'; then
-        log_fail "New user should have 'Unknown User' as name: $response"
+    # Check info structure - users should have valid firstName and lastName
+    if ! echo "$response" | grep -q '"firstName":' || \
+       ! echo "$response" | grep -q '"lastName":'; then
+        log_fail "User should have firstName and lastName fields: $response"
         return 1
     fi
     

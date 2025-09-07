@@ -105,6 +105,19 @@ namespace CarPool.Api.Controllers
         [HttpGet("photo/{id}")]
         public async Task<IActionResult> GetImage(int id)
         {
+            var user = await _userService.GetByIdAsync(id);
+            if (user?.Info?.PhotoUrl == null)
+            {
+                return NotFound();
+            }
+
+            // If using external photo storage (like ImgBB), redirect to the external URL
+            if (user.Info.PhotoUrl.StartsWith("http"))
+            {
+                return Redirect(user.Info.PhotoUrl);
+            }
+
+            // For local file storage, serve the file data
             var photoExists = await _photoStorageService.PhotoExistsAsync(id);
             if (!photoExists)
             {

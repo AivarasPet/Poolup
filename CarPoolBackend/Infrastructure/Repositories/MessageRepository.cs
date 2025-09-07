@@ -47,17 +47,17 @@ namespace Carpool.Infrastructure.Repositories
                 .Take(messageFilter.PageSize)
                 .ToListAsync();
 
-            // Read status functionality
-            if (messageFilter.CurrentPage == 1)
+            // Update read status - mark the most recent message as read when fetching first page
+            if (messageFilter.CurrentPage == 1 && data.Any())
             {
-                var lastMessageId = data.LastOrDefault()?.Id;
+                var mostRecentMessageId = data.FirstOrDefault()?.Id; // First item is most recent due to descending order
 
-                if (lastMessageId.HasValue)
+                if (mostRecentMessageId.HasValue)
                 {
                     await _context.ConversationParticipant
                         .Where(cp => cp.ConversationId == messageFilter.ConversationId && cp.UserId == userId)
                         .ExecuteUpdateAsync(setters => setters
-                            .SetProperty(cp => cp.LastReadMessageId, lastMessageId.Value));
+                            .SetProperty(cp => cp.LastReadMessageId, mostRecentMessageId.Value));
                 }
             }
 
