@@ -50,6 +50,8 @@ namespace CarPool.Api.Extensions
             services.AddScoped<IUserService, UserService>();
             // Configure photo storage - now only supports ImgBB
             services.AddSingleton<IPhotoStorageService, ImgBBPhotoStorageService>();
+            services.AddScoped<IPhotoUrlService, PhotoUrlService>();
+            services.AddScoped<IProfilePictureService, ProfilePictureService>();
             services.AddScoped<IUserReviewService, UserReviewService>();
             services.AddScoped<IUserTokenService, UserTokenService>();
             services.AddScoped<ITripService, TripService>();
@@ -58,7 +60,6 @@ namespace CarPool.Api.Extensions
             services.AddScoped<IMessageService, MessageService>();
             services.AddScoped<IConversationService, ConversationService>();
             services.AddScoped<IUserAuthCacheService, UserAuthCacheService>();
-            services.AddScoped<IProfilePictureService, ProfilePictureService>();
             
             // Trip archival services
             services.AddScoped<ITripArchivalService, TripArchivalService>();
@@ -68,9 +69,6 @@ namespace CarPool.Api.Extensions
             
             // Firebase notification service
             services.AddScoped<IFirebaseNotificationService, FirebaseNotificationService>();
-            
-            // Photo URL transformation service
-            services.AddScoped<IPhotoUrlService, PhotoUrlService>();
             
             // Failed message handling
             services.AddScoped<IFailedMessageHandler, FailedMessageHandler>();

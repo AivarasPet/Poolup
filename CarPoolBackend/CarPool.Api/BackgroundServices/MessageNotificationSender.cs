@@ -2,6 +2,7 @@
 using Carpool.Application.Objects;
 using Carpool.Application.Services;
 using Carpool.Domain.DomainObjects;
+using CarPool.Api.DTOs.Responses;
 using CarPool.Api.Options;
 using CarPool.Api.SignalR;
 using Confluent.Kafka;
@@ -129,9 +130,20 @@ namespace CarPool.Api.BackgroundServices
         {
             try
             {
+                // Create MessageResponseDto with IsMine property set correctly
+                var messageDto = new MessageResponseDto(
+                    message.Id,
+                    message.Content,
+                    message.SenderId,
+                    message.MessageType,
+                    message.Timestamp,
+                    message.ConversationId,
+                    message.SenderId == userId  // IsMine is true if the receiving user is the sender
+                );
+
                 await _hubContext.Clients
                     .User(userId.ToString())
-                    .SendAsync(SignalRNotificationMethodName, message, cancellationToken);
+                    .SendAsync(SignalRNotificationMethodName, messageDto, cancellationToken);
                     
                 _logger.LogDebug("SignalR notification sent to user {userId} for message {messageId}", userId, message.Id);
             }

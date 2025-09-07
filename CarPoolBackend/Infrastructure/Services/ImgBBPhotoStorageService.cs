@@ -156,12 +156,16 @@ namespace Carpool.Infrastructure.Services
 
     internal class ImgBBResponse
     {
+        [JsonPropertyName("success")]
         public bool Success { get; set; }
+        
+        [JsonPropertyName("data")]
         public ImgBBData? Data { get; set; }
     }
 
     internal class ImgBBData
     {
+        [JsonPropertyName("url")]
         public string? Url { get; set; }
         
         [JsonPropertyName("delete_url")]

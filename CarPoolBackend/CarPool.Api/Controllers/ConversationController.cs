@@ -81,7 +81,7 @@ namespace CarPool.Api.Controllers
             
             if (reservation == null)
             {
-                return Ok(null);
+                return NoContent();
             }
 
             // We need to get the trip details to build the response
@@ -90,7 +90,7 @@ namespace CarPool.Api.Controllers
             
             if (tripView == null)
             {
-                return Ok(null);
+                return NoContent();
             }
 
             // Get the message content if MessageId is set

@@ -1,4 +1,5 @@
 using Carpool.Application.DTOs;
+using Carpool.Application.Interfaces.Services;
 using Carpool.Application.Services;
 using Infrastructure.Entities;
 
