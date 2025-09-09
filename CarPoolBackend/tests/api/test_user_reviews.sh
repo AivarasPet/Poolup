@@ -200,21 +200,57 @@ test_review_validation_long_content() {
     fi
 }
 
-test_get_user_reviews() {
-    log_test "Get User Reviews"
+test_get_received_reviews() {
+    log_test "Get Received Reviews"
+    
+    local token=$(get_auth_token)
+    
+    # Get reviews received by the current user
+    local response=$(curl -s -H "Authorization: Bearer $token" \
+        "$API_BASE/api/user-reviews/received")
+    
+    if echo "$response" | grep -q '\[' && ! echo "$response" | grep -q "errorCode"; then
+        log_pass "Received reviews retrieved successfully"
+        return 0
+    else
+        log_fail "Failed to get received reviews: $response"
+        return 1
+    fi
+}
+
+test_get_written_reviews() {
+    log_test "Get Written Reviews"
+    
+    local token=$(get_auth_token)
+    
+    # Get reviews written by the current user
+    local response=$(curl -s -H "Authorization: Bearer $token" \
+        "$API_BASE/api/user-reviews/written")
+    
+    if echo "$response" | grep -q '\[' && ! echo "$response" | grep -q "errorCode"; then
+        log_pass "Written reviews retrieved successfully"
+        return 0
+    else
+        log_fail "Failed to get written reviews: $response"
+        return 1
+    fi
+}
+
+test_get_reviews_by_user_id() {
+    log_test "Get Reviews By User ID"
     
     local token=$(get_auth_token)
     local user_id=$(cat /tmp/test_user_id 2>/dev/null || echo "1")
     
-    # Get reviews for the test user
+    # Get reviews about a specific user
     local response=$(curl -s -H "Authorization: Bearer $token" \
-        "$API_BASE/api/user-reviews?userId=$user_id")
+        "$API_BASE/api/user-reviews/by-user/$user_id")
     
     if echo "$response" | grep -q '\[' && ! echo "$response" | grep -q "errorCode"; then
-        log_pass "User reviews retrieved successfully"
+        log_pass "Reviews by user ID retrieved successfully"
         return 0
     else
-        log_fail "Failed to get user reviews: $response"
+        log_fail "Failed to get reviews by user ID: $response"
         return 1
     fi
 }
@@ -302,7 +338,9 @@ main() {
     test_review_validation_invalid_stars
     test_review_validation_invalid_ids
     test_review_validation_long_content
-    test_get_user_reviews
+    test_get_received_reviews
+    test_get_written_reviews
+    test_get_reviews_by_user_id
     test_review_with_empty_content
     test_review_edge_cases
     

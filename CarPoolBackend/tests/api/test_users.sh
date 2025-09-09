@@ -305,7 +305,7 @@ test_user_reviews_endpoint() {
         return 1
     fi
     
-    local response=$(curl -s -H "Authorization: Bearer $token" "$API_BASE/api/users/$user_id/reviews")
+    local response=$(curl -s -H "Authorization: Bearer $token" "$API_BASE/api/user-reviews/by-user/$user_id")
     
     # Should be an array (check if starts with [ and ends with ])
     if ! echo "$response" | grep -q '^\[.*\]$'; then
@@ -327,14 +327,14 @@ test_user_reviews_nonexistent() {
     fi
     
     local nonexistent_id=999999
-    local response=$(curl -s -H "Authorization: Bearer $token" "$API_BASE/api/users/$nonexistent_id/reviews")
+    local response=$(curl -s -H "Authorization: Bearer $token" "$API_BASE/api/user-reviews/by-user/$nonexistent_id")
     
-    if ! echo "$response" | grep -q "UserNotFound"; then
-        log_fail "Should return UserNotFound error: $response"
+    if ! echo "$response" | grep -q '^\[.*\]$'; then
+        log_fail "Should return empty array: $response"
         return 1
     fi
     
-    log_pass "Nonexistent user reviews properly rejected"
+    log_pass "Nonexistent user reviews returns empty array"
     return 0
 }
 
@@ -351,7 +351,7 @@ test_new_endpoints_no_auth() {
     fi
     
     # Test reviews without auth
-    local reviews_status=$(curl -s -o /dev/null -w "%{http_code}" "$API_BASE/api/users/$user_id/reviews")
+    local reviews_status=$(curl -s -o /dev/null -w "%{http_code}" "$API_BASE/api/user-reviews/by-user/$user_id")
     if [[ "$reviews_status" != "401" ]]; then
         log_fail "Reviews should return 401 Unauthorized, got: $reviews_status"
         return 1

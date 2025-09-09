@@ -173,18 +173,5 @@ namespace CarPool.Api.Controllers
             return Ok(apiResult);
         }
 
-        [HttpGet("{userId}/reviews")]
-        public async Task<ActionResult<List<UserReviewListItemDto>>> GetUserReviews(int userId)
-        {
-            // Check if user exists
-            var user = await _userService.GetByIdAsync(userId);
-            if (user == null)
-            {
-                return NotFound(ErrorResponseFactory.Get(Enum.CarpoolApiErrorCodes.UserNotFound));
-            }
-
-            var userReviews = await _userReviewService.GetList(userId);
-            return Ok(userReviews);
-        }
     }
 }

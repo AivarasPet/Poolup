@@ -23,6 +23,15 @@ namespace Carpool.Application.Services
         public async Task<List<UserReviewListItemServiceDto>> GetList(int userId) =>
             await _userReviewRepository.GetListAsync(userId);
 
+        public async Task<List<UserReviewListItemServiceDto>> GetReceivedReviews(int userId) =>
+            await _userReviewRepository.GetReceivedReviewsAsync(userId);
+
+        public async Task<List<UserReviewListItemServiceDto>> GetWrittenReviews(int authorId) =>
+            await _userReviewRepository.GetWrittenReviewsAsync(authorId);
+
+        public async Task<List<UserReviewListItemServiceDto>> GetReviewsAboutUser(int userId) =>
+            await _userReviewRepository.GetReviewsAboutUserAsync(userId);
+
         public async Task<ServiceResult<UserReview>> SaveAsync(UserReview domainObject)
         {
             // Validate basic data

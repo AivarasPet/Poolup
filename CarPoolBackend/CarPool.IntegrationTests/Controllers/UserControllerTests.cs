@@ -299,8 +299,8 @@ public class UserControllerTests : BaseIntegrationTest
         var currentUserJson = JsonSerializer.Deserialize<JsonElement>(currentUserContent);
         var userId = currentUserJson.GetProperty("id").GetInt32();
 
-        // Act - Get reviews for this user
-        var response = await _client.GetAsync($"/api/users/{userId}/reviews");
+        // Act - Get reviews for this user using the new endpoint
+        var response = await _client.GetAsync($"/api/user-reviews/by-user/{userId}");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -326,16 +326,17 @@ public class UserControllerTests : BaseIntegrationTest
         var nonExistentUserId = 999999;
 
         // Act
-        var response = await _client.GetAsync($"/api/users/{nonExistentUserId}/reviews");
+        var response = await _client.GetAsync($"/api/user-reviews/by-user/{nonExistentUserId}");
 
         // Assert
-        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
         
         var content = await response.Content.ReadAsStringAsync();
         var jsonResponse = JsonSerializer.Deserialize<JsonElement>(content);
         
-        jsonResponse.TryGetProperty("errorCode", out var errorCode).Should().BeTrue();
-        errorCode.GetString().Should().Be("UserNotFound");
+        // Should return empty array for non-existent user rather than error
+        jsonResponse.ValueKind.Should().Be(JsonValueKind.Array);
+        jsonResponse.GetArrayLength().Should().Be(0);
     }
 
     [Fact]
@@ -358,7 +359,7 @@ public class UserControllerTests : BaseIntegrationTest
         var userId = 1;
 
         // Act
-        var response = await _client.GetAsync($"/api/users/{userId}/reviews");
+        var response = await _client.GetAsync($"/api/user-reviews/by-user/{userId}");
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
