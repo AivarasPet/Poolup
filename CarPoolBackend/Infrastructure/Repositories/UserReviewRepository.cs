@@ -84,6 +84,73 @@ namespace Carpool.Infrastructure.Repositories
             return reviews;
         }
 
+        public async Task<List<UserReviewListItemServiceDto>> GetReceivedReviewsAsync(int userId)
+        {
+            // This is the same as GetListAsync - reviews received by a user (reviews about them)
+            return await GetListAsync(userId);
+        }
+
+        public async Task<List<UserReviewListItemServiceDto>> GetWrittenReviewsAsync(int authorId)
+        {
+            // Get reviews written by the author (where AuthorId = authorId)
+            var reviews = await _dbContext
+                .UserReview
+                .Where(q => q.AuthorId == authorId)
+                .Select(r => new UserReviewListItemServiceDto
+                {
+                    Id = r.Id,
+                    Content = r.Content,
+                    Stars = r.Stars,
+                    CreationDate = r.CreationDate,
+                    AuthorFirstName = null, // Will be populated later
+                    AuthorLastName = null   // Will be populated later
+                })
+                .ToListAsync();
+
+            // Get the reviewed users' information
+            var reviewedUserIds = await _dbContext
+                .UserReview
+                .Where(q => q.AuthorId == authorId)
+                .Select(r => r.UserId)
+                .Distinct()
+                .ToListAsync();
+
+            var reviewedUserInfo = await _dbContext
+                .User
+                .Include(u => u.Info)
+                .Where(u => reviewedUserIds.Contains(u.Id))
+                .ToDictionaryAsync(u => u.Id, u => new { 
+                    FirstName = u.Info != null ? u.Info.FirstName : "Unknown",
+                    LastName = u.Info != null ? u.Info.LastName : "User"
+                });
+
+            // Populate reviewed user information (showing who was reviewed, not who wrote it)
+            var reviewsWithUsers = await _dbContext
+                .UserReview
+                .Where(q => q.AuthorId == authorId)
+                .Select(r => new { r.Id, r.UserId })
+                .ToListAsync();
+
+            foreach (var review in reviews)
+            {
+                var reviewData = reviewsWithUsers.FirstOrDefault(r => r.Id == review.Id);
+                if (reviewData != null && reviewedUserInfo.ContainsKey(reviewData.UserId))
+                {
+                    var reviewedUser = reviewedUserInfo[reviewData.UserId];
+                    review.AuthorFirstName = reviewedUser.FirstName;
+                    review.AuthorLastName = reviewedUser.LastName;
+                }
+            }
+
+            return reviews;
+        }
+
+        public async Task<List<UserReviewListItemServiceDto>> GetReviewsAboutUserAsync(int userId)
+        {
+            // This is the same as GetListAsync and GetReceivedReviewsAsync - reviews about a specific user
+            return await GetListAsync(userId);
+        }
+
         public async Task<UserRatingServiceDto> GetUserRating(int userId)
         {
             var averageRating = 

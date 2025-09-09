@@ -22,11 +22,24 @@ namespace CarPool.Api.Controllers
             _userTokenService = userTokenService;
         }
 
-        [HttpGet]
-        public async Task<ActionResult<List<UserReviewListItemDto>>> List(int userId)
+        [HttpGet("received")]
+        public async Task<ActionResult<List<UserReviewListItemDto>>> GetReceivedReviews()
         {
-           var userReviews = await _userReviewService.GetList(userId);
+            var userReviews = await _userReviewService.GetReceivedReviews(_userTokenService.UserId);
+            return Ok(userReviews);
+        }
 
+        [HttpGet("written")]
+        public async Task<ActionResult<List<UserReviewListItemDto>>> GetWrittenReviews()
+        {
+            var userReviews = await _userReviewService.GetWrittenReviews(_userTokenService.UserId);
+            return Ok(userReviews);
+        }
+
+        [HttpGet("by-user/{userId}")]
+        public async Task<ActionResult<List<UserReviewListItemDto>>> GetReviewsByUserId(int userId)
+        {
+            var userReviews = await _userReviewService.GetReviewsAboutUser(userId);
             return Ok(userReviews);
         }
 
