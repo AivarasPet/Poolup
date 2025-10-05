@@ -23,6 +23,7 @@ namespace CarPool.Api.Controllers
         }
 
         [HttpGet]
+        [AllowAnonymous]
         public async Task<ActionResult<List<UserReviewListItemDto>>> List(int userId)
         {
            var userReviews = await _userReviewService.GetList(userId);

@@ -189,23 +189,27 @@ namespace CarPool
                 Console.WriteLine("Push notifications will not work.");
             }
 
+            Console.WriteLine("→ Configuring DbContext...");
             // Configure the DbContext
             builder.Services.AddDbContext<CarPoolDbContext>(options =>
             {
                 // Use InMemory database for testing environment
-                if (builder.Environment.IsEnvironment("Testing") || 
+                if (builder.Environment.IsEnvironment("Testing") ||
                     builder.Configuration.GetValue<bool>("UseInMemoryDatabase"))
                 {
                     options.UseInMemoryDatabase($"TestDatabase_{Guid.NewGuid()}")
                            .EnableSensitiveDataLogging()
                            .EnableDetailedErrors();
+                    Console.WriteLine("  Using InMemory database");
                 }
                 else
                 {
                     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"));
                     options.UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking);
+                    Console.WriteLine("  Using PostgreSQL database");
                 }
             });
+            Console.WriteLine("✓ DbContext configured");
 
             builder.Services.AddHealthChecks();
 
@@ -257,23 +261,31 @@ namespace CarPool
             builder.Services.Configure<KafkaOptions>(
                 builder.Configuration.GetSection("Kafka"));
 
+            Console.WriteLine("→ Registering background services...");
             // Register background services
             builder.Services.AddBackgroundServices(builder.Configuration);
+            Console.WriteLine("✓ Background services registered");
 
+            Console.WriteLine("→ Configuring SignalR...");
             builder.Services.AddSignalR()
                 .AddJsonProtocol(options =>
                 {
                     // Configure enums to serialize as strings in SignalR messages
                     options.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter());
                 });
+            Console.WriteLine("✓ SignalR configured");
 
+            Console.WriteLine("→ Building application...");
             var app = builder.Build();
+            Console.WriteLine("✓ Application built successfully");
 
+            Console.WriteLine("→ Configuring middleware...");
             // Development environment setup
             if (app.Environment.IsDevelopment())
             {
                 app.UseSwagger();
                 app.UseSwaggerUI();
+                Console.WriteLine("  Swagger enabled");
             }
 
             // Enabling HTTPS Redirection
@@ -303,26 +315,39 @@ namespace CarPool
 
             // Health Checks
             app.UseHealthChecks("/health");
+            Console.WriteLine("✓ Middleware configured");
 
             // Apply migrations and seed data on startup (skip for testing)
             if (!app.Environment.IsEnvironment("Testing"))
             {
+                Console.WriteLine("→ Applying database migrations...");
                 using (var scope = app.Services.CreateScope())
                 {
                     var dbContext = scope.ServiceProvider.GetRequiredService<CarPoolDbContext>();
                     dbContext.Database.Migrate();
+                    Console.WriteLine("✓ Migrations applied");
 
                     // Seed initial data
+                    Console.WriteLine("→ Seeding database...");
                     var seeder = new DatabaseSeeder(dbContext);
                     await seeder.SeedDataAsync();
+                    Console.WriteLine("✓ Database seeded");
 
+                    Console.WriteLine("→ Resetting cache...");
                     var webCache = scope.ServiceProvider.GetRequiredService<IWebCache>();
                     await webCache.Reset();
+                    Console.WriteLine("✓ Cache reset");
                 }
+            }
+            else
+            {
+                Console.WriteLine("  Skipping migrations (Testing environment)");
             }
 
             // Run the application
+            Console.WriteLine("→ Starting application server...");
             app.Run();
+            Console.WriteLine("✓ Application stopped");
         }
     }
 }

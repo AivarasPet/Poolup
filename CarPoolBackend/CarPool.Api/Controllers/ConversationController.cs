@@ -23,6 +23,7 @@ namespace CarPool.Api.Controllers
         private readonly IdGenerator _idGenerator;
         private readonly ITripReservationService _tripReservationService;
         private readonly IMapper _mapper;
+        private readonly IUserService _userService;
 
         public ConversationsController(
             IConversationService conversationService,
@@ -30,7 +31,8 @@ namespace CarPool.Api.Controllers
             IdGenerator idGenerator,
             IExternalEventProducer<Message> externalEventProducer,
             ITripReservationService tripReservationService,
-            IMapper mapper)
+            IMapper mapper,
+            IUserService userService)
         {
             _conversationService = conversationService;
             _userTokenService = userTokenService;
@@ -38,6 +40,7 @@ namespace CarPool.Api.Controllers
             _externalEventProducer = externalEventProducer;
             _tripReservationService = tripReservationService;
             _mapper = mapper;
+            _userService = userService;
         }
 
         [HttpGet]
@@ -55,23 +58,26 @@ namespace CarPool.Api.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult> StartConversation(ConversationStartDto conversationStartDto)
+        public async Task<ActionResult<ConversationListItemDto>> StartConversation(ConversationStartDto conversationStartDto)
         {
             int conversationId = await _conversationService.GetOrCreateConversationAsync(conversationStartDto.UserId, _userTokenService.UserId);
 
-            Message message = new()
+            var userPreviewService = await _userService.GetUserPreviewAsync(conversationStartDto.UserId);
+
+            if (userPreviewService == null)
             {
-                Id = _idGenerator.CreateId(),
+                return NotFound("User not found");
+            }
+
+            var conversationDto = new ConversationListItemDto
+            {
                 ConversationId = conversationId,
-                Content = conversationStartDto.Content,
-                MessageType = MessageType.Basic,
-                SenderId = _userTokenService.UserId,
-                Timestamp = DateTime.UtcNow,
+                LastMessage = null,
+                IsSeen = true,
+                UserPreview = _mapper.Map<UserPreviewDto>(userPreviewService)
             };
 
-            await _externalEventProducer.ProduceEventAsync(ExternalEvent.UserMessage, message);
-
-            return Ok(MessageDto.FromDomain(message));
+            return Ok(conversationDto);
         }
 
         [HttpGet("{conversationId}/most-recent-valid-reservation")]

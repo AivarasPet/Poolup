@@ -56,13 +56,13 @@ namespace CarPool.Api.Controllers
             return Ok(response);
         }
 
-        [HttpPut("{id}")]
-        public async Task<IActionResult> Update(int id, [FromBody] TripSaveDto tripSaveDto)
+        [HttpPut]
+        public async Task<IActionResult> UpdateFromBody([FromBody] TripSaveDto tripSaveDto)
         {
-            // Ensure the ID matches
-            if (tripSaveDto.Id != id || id <= 0)
+            // Ensure this is an update operation (has ID)
+            if (tripSaveDto.Id <= 0)
             {
-                return BadRequest("Trip ID mismatch or invalid ID");
+                return BadRequest("Trip ID is required for update. Use POST to create new trips.");
             }
 
             var trip = BuildTripFromDto(tripSaveDto, isUpdate: true);
