@@ -22,9 +22,8 @@ namespace CarPool.Api.Controllers
             _userTokenService = userTokenService;
         }
 
-        [HttpGet]
-        [AllowAnonymous]
         [HttpGet("received")]
+        public async Task<ActionResult<List<UserReviewListItemDto>>> GetReceivedReviews()
         {
             var userReviews = await _userReviewService.GetReceivedReviews(_userTokenService.UserId);
             return Ok(userReviews);
@@ -38,6 +37,7 @@ namespace CarPool.Api.Controllers
         }
 
         [HttpGet("by-user/{userId}")]
+        [AllowAnonymous]
         public async Task<ActionResult<List<UserReviewListItemDto>>> GetReviewsByUserId(int userId)
         {
             var userReviews = await _userReviewService.GetReviewsAboutUser(userId);
