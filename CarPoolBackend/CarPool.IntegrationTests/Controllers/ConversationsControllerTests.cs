@@ -96,27 +96,33 @@ public class ConversationsControllerTests : BaseIntegrationTest
     }
 
     [Fact]
-    public async Task StartConversation_WithMissingContent_ReturnsBadRequest()
+    public async Task StartConversation_WithMissingContent_ReturnsConversationDetails()
     {
         // Arrange
         var user1Token = await GetAuthTokenAsync("+37060000001");
         var user2Token = await GetAuthTokenAsync("+37060000002");
-        
+
         // Get user2's ID
         var userId2 = await GetCurrentUserIdAsync(user2Token);
 
         var conversationStartDto = new ConversationStartDto
         {
             UserId = userId2,
-            Content = "" // Empty content
+            Content = null // No content - just create/get conversation
         };
 
         // Act
         _client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", user1Token);
         var response = await _client.PostAsJsonAsync("/api/conversations", conversationStartDto);
 
-        // Assert
-        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        // Assert - Should return ConversationListItemDto
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var content = await response.Content.ReadAsStringAsync();
+        var conversation = JsonSerializer.Deserialize<JsonElement>(content, GetJsonOptions());
+
+        conversation.GetProperty("conversationId").GetInt32().Should().BeGreaterThan(0);
+        conversation.GetProperty("userPreview").GetProperty("id").GetInt32().Should().Be(userId2);
     }
 
     [Fact]

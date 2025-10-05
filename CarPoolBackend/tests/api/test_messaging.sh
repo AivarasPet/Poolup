@@ -73,10 +73,10 @@ test_conversation_validation_invalid_user_id() {
 }
 
 test_conversation_validation_empty_content() {
-    log_test "Conversation Validation - Empty Content"
-    
+    log_test "Conversation Creation - Empty Content Allowed"
+
     local token=$(get_auth_token)
-    
+
     local response=$(curl -s -X POST "$API_BASE/api/conversations" \
         -H "Content-Type: application/json" \
         -H "Authorization: Bearer $token" \
@@ -84,12 +84,14 @@ test_conversation_validation_empty_content() {
             "userId": 1,
             "content": ""
         }')
-    
-    if echo "$response" | grep -q "Message content is required"; then
-        log_pass "Empty content properly rejected"
+
+    # Empty content is now allowed - it creates a conversation without sending a message
+    # The response should contain conversationId and userPreview
+    if echo "$response" | grep -q '"conversationId":' && echo "$response" | grep -q '"userPreview"'; then
+        log_pass "Conversation created without message (empty content allowed)"
         return 0
     else
-        log_fail "Should reject empty content: $response"
+        log_fail "Should allow empty content and return conversation: $response"
         return 1
     fi
 }
