@@ -135,8 +135,50 @@ namespace Infrastructure.Repositories
                 _dbContext.ActiveTrip.Attach(entity);
                 _dbContext.Entry(entity).State = EntityState.Modified;
 
-                // Update amenities and locations (similar logic as original TripRepository)
-                // ... (amenity and location update logic)
+                // Update amenities - only modify what changed
+                var existingAmenities = entity.TripAmenities.Select(a => a.Amenity).ToHashSet();
+                var newAmenities = domainObject.TripAmenities.Select(a => a.Amenity).ToHashSet();
+
+                // Remove amenities that are no longer present
+                var amenitiesToRemove = entity.TripAmenities.Where(a => !newAmenities.Contains(a.Amenity)).ToList();
+                _dbContext.ActiveTripAmenity.RemoveRange(amenitiesToRemove);
+
+                // Add new amenities that weren't there before
+                var amenitiesToAdd = newAmenities.Where(a => !existingAmenities.Contains(a))
+                    .Select(a => new ActiveTripAmenityEntity
+                    {
+                        TripId = entity.Id,
+                        Amenity = a,
+                    }).ToList();
+                _dbContext.ActiveTripAmenity.AddRange(amenitiesToAdd);
+
+                // Update locations - only modify what changed
+                var existingLocations = entity.TripLocations.ToDictionary(l => l.Priority, l => l);
+                var newLocationsByPriority = domainObject.TripLocations.ToDictionary(l => l.Priority, l => l);
+
+                // Remove locations that are no longer present or have changed LocationId
+                var locationsToRemove = entity.TripLocations
+                    .Where(l => !newLocationsByPriority.ContainsKey(l.Priority) ||
+                               newLocationsByPriority[l.Priority].Id != l.LocationId)
+                    .ToList();
+                _dbContext.ActiveTripLocation.RemoveRange(locationsToRemove);
+
+                // Add new locations or locations that changed
+                foreach (var newLoc in domainObject.TripLocations)
+                {
+                    if (!existingLocations.TryGetValue(newLoc.Priority, out var existingLoc) ||
+                        existingLoc.LocationId != newLoc.Id)
+                    {
+                        // Add new location (either didn't exist or LocationId changed)
+                        _dbContext.ActiveTripLocation.Add(new ActiveTripLocationEntity
+                        {
+                            TripId = entity.Id,
+                            LocationId = newLoc.Id,
+                            Priority = newLoc.Priority,
+                        });
+                    }
+                    // Otherwise keep the existing one (no changes needed)
+                }
             }
 
             await _dbContext.SaveChangesAsync();
@@ -353,9 +395,9 @@ namespace Infrastructure.Repositories
                 .Take(5)
                 .Select(t => new TripListItemDto
                 {
-                                            Id = t.Id,
-                        DepartureDate = t.DepartureDate,
-                        Driver =
+                    Id = t.Id,
+                    DepartureDate = t.DepartureDate,
+                    Driver =
                             t.Driver!.Info != null
                                 ? new UserPreviewDto(
                                     t.DriverId,
@@ -371,19 +413,19 @@ namespace Infrastructure.Repositories
                                     new UserRatingDto(t.Driver.Rating, t.Driver.RatingCount)
                                 )
                                 : null,
-                        Price = t.Price,
-                        TotalSeats = t.TotalSeats,
-                        TakenSeats = t.TakenSeats,
-                        Car = new TripCarDto
-                        {
-                            Id = t.Car!.Id,
-                            LicenseNumber = t.Car!.LicenseNumber,
-                            Maker = t.Car!.Maker,
-                            Model = t.Car!.Model,
-                            Year = t.Car!.Year,
-                            Color = t.Car!.Color,
-                        },
-                        Locations = t
+                    Price = t.Price,
+                    TotalSeats = t.TotalSeats,
+                    TakenSeats = t.TakenSeats,
+                    Car = new TripCarDto
+                    {
+                        Id = t.Car!.Id,
+                        LicenseNumber = t.Car!.LicenseNumber,
+                        Maker = t.Car!.Maker,
+                        Model = t.Car!.Model,
+                        Year = t.Car!.Year,
+                        Color = t.Car!.Color,
+                    },
+                    Locations = t
                             .TripLocations.OrderBy(tl => tl.Priority)
                             .Select(tl => new TripLocationDto(
                                 tl.LocationId,
@@ -391,8 +433,8 @@ namespace Infrastructure.Repositories
                                 new(tl.Location.Latitude, tl.Location.Longitude)
                             ))
                             .ToList(),
-                        Amenities = t.TripAmenities.Select(ta => ta.Amenity).ToList(),
-                        IsMine = t.DriverId == userId,
+                    Amenities = t.TripAmenities.Select(ta => ta.Amenity).ToList(),
+                    IsMine = t.DriverId == userId,
                 })
                 .ToListAsync();
 
@@ -418,9 +460,9 @@ namespace Infrastructure.Repositories
                 .Take(5)
                 .Select(r => new TripListItemDto
                 {
-                   Id = r.Trip.Id,
-                        DepartureDate = r.Trip.DepartureDate,
-                        Driver =
+                    Id = r.Trip.Id,
+                    DepartureDate = r.Trip.DepartureDate,
+                    Driver =
                             r.Trip.Driver!.Info != null
                                 ? new UserPreviewDto(
                                     r.Trip.DriverId,
@@ -439,19 +481,19 @@ namespace Infrastructure.Repositories
                                     )
                                 )
                                 : null,
-                        Price = r.Trip.Price,
-                        TotalSeats = r.Trip.TotalSeats,
-                        TakenSeats = r.Trip.TakenSeats,
-                        Car = new TripCarDto
-                        {
-                            Id = r.Trip.Car!.Id,
-                            LicenseNumber = r.Trip.Car!.LicenseNumber,
-                            Maker = r.Trip.Car!.Maker,
-                            Model = r.Trip.Car!.Model,
-                            Year = r.Trip.Car!.Year,
-                            Color = r.Trip.Car!.Color,
-                        },
-                        Locations = r
+                    Price = r.Trip.Price,
+                    TotalSeats = r.Trip.TotalSeats,
+                    TakenSeats = r.Trip.TakenSeats,
+                    Car = new TripCarDto
+                    {
+                        Id = r.Trip.Car!.Id,
+                        LicenseNumber = r.Trip.Car!.LicenseNumber,
+                        Maker = r.Trip.Car!.Maker,
+                        Model = r.Trip.Car!.Model,
+                        Year = r.Trip.Car!.Year,
+                        Color = r.Trip.Car!.Color,
+                    },
+                    Locations = r
                             .Trip.TripLocations.OrderBy(tl => tl.Priority)
                             .Select(tl => new TripLocationDto(
                                 tl.LocationId,
@@ -459,8 +501,8 @@ namespace Infrastructure.Repositories
                                 new(tl.Location.Latitude, tl.Location.Longitude)
                             ))
                             .ToList(),
-                        Amenities = r.Trip.TripAmenities.Select(ta => ta.Amenity).ToList(),
-                        IsMine = r.Trip.DriverId == userId,
+                    Amenities = r.Trip.TripAmenities.Select(ta => ta.Amenity).ToList(),
+                    IsMine = r.Trip.DriverId == userId,
                 })
                 .ToListAsync();
 
