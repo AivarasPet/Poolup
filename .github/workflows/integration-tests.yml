@@ -24,14 +24,14 @@ jobs:
       run: dotnet restore CarPoolBackend/CarPool.sln
 
     - name: Run Integration Tests
-      run: dotnet test CarPoolBackend/CarPool.sln --configuration Release --verbosity normal --logger "trx;LogFileName=test-results.trx"
+      run: dotnet test CarPoolBackend/CarPool.sln --configuration Release --verbosity normal --logger "trx;LogFileName=test-results.trx" --results-directory ./TestResults
 
     - name: Publish Test Results
       uses: dorny/test-reporter@v1
       if: always()
       with:
         name: Integration Test Results
-        path: '**/test-results.trx'
+        path: 'TestResults/*.trx'
         reporter: dotnet-trx
         fail-on-error: true
 
@@ -40,4 +40,4 @@ jobs:
       if: always()
       with:
         name: test-results
-        path: '**/test-results.trx'
+        path: 'TestResults/*.trx'
