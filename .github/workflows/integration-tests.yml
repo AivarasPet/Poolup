@@ -24,7 +24,24 @@ jobs:
       run: dotnet restore CarPoolBackend/CarPool.sln
 
     - name: Run Integration Tests
-      run: dotnet test CarPoolBackend/CarPool.sln --configuration Release --verbosity normal --logger "trx" --results-directory ./TestResults
+      run: |
+        dotnet test CarPoolBackend/CarPool.sln --configuration Release --verbosity normal --logger "trx" --logger "console;verbosity=detailed" --results-directory ./TestResults
+        echo "✅ Integration tests completed"
+
+    - name: Test Summary
+      if: always()
+      run: |
+        echo "## Test Results Summary" >> $GITHUB_STEP_SUMMARY
+        if [ -f TestResults/*.trx ]; then
+          TOTAL=$(grep -o 'total="[0-9]*"' TestResults/*.trx | head -1 | grep -o '[0-9]*')
+          PASSED=$(grep -o 'passed="[0-9]*"' TestResults/*.trx | head -1 | grep -o '[0-9]*')
+          FAILED=$(grep -o 'failed="[0-9]*"' TestResults/*.trx | head -1 | grep -o '[0-9]*')
+          echo "- Total Tests: $TOTAL" >> $GITHUB_STEP_SUMMARY
+          echo "- Passed: ✅ $PASSED" >> $GITHUB_STEP_SUMMARY
+          echo "- Failed: ❌ $FAILED" >> $GITHUB_STEP_SUMMARY
+        else
+          echo "No test results found" >> $GITHUB_STEP_SUMMARY
+        fi
 
     - name: Upload Test Results
       uses: actions/upload-artifact@v4
