@@ -52,30 +52,27 @@ public class ConversationsControllerTests : BaseIntegrationTest
         // Arrange
         var user1Token = await GetAuthTokenAsync("+37060000001");
         var user2Token = await GetAuthTokenAsync("+37060000002");
-        
+
         // Get user2's ID
         var userId2 = await GetCurrentUserIdAsync(user2Token);
 
         var conversationStartDto = new ConversationStartDto
         {
-            UserId = userId2,
-            Content = "Hello, I would like to discuss the trip!"
+            UserId = userId2
         };
 
         // Act
         _client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", user1Token);
         var response = await _client.PostAsJsonAsync("/api/conversations", conversationStartDto);
 
-        // Assert
+        // Assert - Should return ConversationListItemDto
         response.StatusCode.Should().Be(HttpStatusCode.OK);
-        
+
         var content = await response.Content.ReadAsStringAsync();
-        var message = JsonSerializer.Deserialize<JsonElement>(content, GetJsonOptions());
-        
-        message.GetProperty("id").GetInt64().Should().BeGreaterThan(0);
-        message.GetProperty("content").GetString().Should().Be("Hello, I would like to discuss the trip!");
-        message.GetProperty("senderId").GetInt32().Should().BeGreaterThan(0);
-        message.GetProperty("conversationId").GetInt32().Should().BeGreaterThan(0);
+        var conversation = JsonSerializer.Deserialize<JsonElement>(content, GetJsonOptions());
+
+        conversation.GetProperty("conversationId").GetInt32().Should().BeGreaterThan(0);
+        conversation.GetProperty("userPreview").Should().NotBeNull();
     }
 
     [Fact]
@@ -84,8 +81,7 @@ public class ConversationsControllerTests : BaseIntegrationTest
         // Arrange
         var conversationStartDto = new ConversationStartDto
         {
-            UserId = 1,
-            Content = "Test message"
+            UserId = 1
         };
 
         // Act
@@ -107,8 +103,7 @@ public class ConversationsControllerTests : BaseIntegrationTest
 
         var conversationStartDto = new ConversationStartDto
         {
-            UserId = userId2,
-            Content = null // No content - just create/get conversation
+            UserId = userId2
         };
 
         // Act
@@ -285,8 +280,7 @@ public class ConversationsControllerTests : BaseIntegrationTest
     {
         var conversationStartDto = new ConversationStartDto
         {
-            UserId = otherUserId,
-            Content = message
+            UserId = otherUserId
         };
 
         _client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", userToken);
