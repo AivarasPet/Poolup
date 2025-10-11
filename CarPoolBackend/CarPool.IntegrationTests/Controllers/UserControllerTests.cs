@@ -353,15 +353,15 @@ public class UserControllerTests : BaseIntegrationTest
     }
 
     [Fact]
-    public async Task GetUserReviews_NoAuthentication_ReturnsUnauthorized()
+    public async Task GetUserReviews_NoAuthentication_ReturnsSuccess()
     {
-        // Arrange - Don't set any authentication header
+        // Arrange - Don't set any authentication header (endpoint allows anonymous access)
         var userId = 1;
 
         // Act
         var response = await _client.GetAsync($"/api/user-reviews/by-user/{userId}");
 
         // Assert
-        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
     }
 }

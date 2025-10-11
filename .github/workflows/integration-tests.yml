@@ -21,11 +21,11 @@ jobs:
         dotnet-version: '8.0.x'
 
     - name: Restore dependencies
-      run: dotnet restore CarPoolBackend/CarPool.sln
+      run: dotnet restore CarPoolBackend/CarPool.IntegrationTests/CarPool.IntegrationTests.csproj
 
     - name: Run Integration Tests
       run: |
-        dotnet test CarPoolBackend/CarPool.sln --configuration Release --verbosity normal --logger "trx" --logger "console;verbosity=detailed" --results-directory ./TestResults
+        dotnet test CarPoolBackend/CarPool.IntegrationTests/CarPool.IntegrationTests.csproj --configuration Release --verbosity normal --logger "trx" --logger "console;verbosity=detailed" --results-directory ./TestResults
         echo "✅ Integration tests completed"
 
     - name: Test Summary
