@@ -25,7 +25,7 @@ jobs:
 
     - name: Run Integration Tests
       run: |
-        dotnet test CarPoolBackend/CarPool.IntegrationTests/CarPool.IntegrationTests.csproj --configuration Debug --verbosity normal --logger "trx" --logger "console;verbosity=detailed" --results-directory ./TestResults
+        dotnet test CarPoolBackend/CarPool.IntegrationTests/CarPool.IntegrationTests.csproj --configuration Release --verbosity normal --logger "trx" --logger "console;verbosity=detailed" --results-directory ./TestResults
         echo "✅ Integration tests completed"
 
     - name: Test Summary
