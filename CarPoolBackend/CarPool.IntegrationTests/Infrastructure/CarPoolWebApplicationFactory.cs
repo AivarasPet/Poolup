@@ -41,7 +41,11 @@ public class CarPoolWebApplicationFactory<TProgram> : WebApplicationFactory<TPro
             // Mock external services for testing
             services.RemoveAll(typeof(Carpool.Application.Interfaces.IUserVerifier));
             services.AddScoped<Carpool.Application.Interfaces.IUserVerifier, MockVonageService>();
-            
+
+            // Mock phone authentication service for testing (accepts "1111" as OTP)
+            services.RemoveAll(typeof(Carpool.Application.Interfaces.IPhoneAuthService));
+            services.AddScoped<Carpool.Application.Interfaces.IPhoneAuthService, Carpool.Application.Services.PhoneOtpServiceDevelopment>();
+
             // Mock Kafka event producer
             services.RemoveAll(typeof(Carpool.Application.Interfaces.Services.IExternalEventProducer<Carpool.Domain.DomainObjects.Message>));
             services.AddScoped<Carpool.Application.Interfaces.Services.IExternalEventProducer<Carpool.Domain.DomainObjects.Message>, MockExternalEventProducer>();
