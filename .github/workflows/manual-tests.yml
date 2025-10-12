@@ -1,0 +1,47 @@
+name: Manual Tests
+
+on:
+  workflow_dispatch:  # Manual trigger only
+
+jobs:
+  integration-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '8.0.x'
+
+    - name: Restore dependencies
+      run: dotnet restore CarPoolBackend/CarPool.IntegrationTests/CarPool.IntegrationTests.csproj
+
+    - name: Run Integration Tests
+      run: |
+        dotnet test CarPoolBackend/CarPool.IntegrationTests/CarPool.IntegrationTests.csproj --configuration Release --verbosity normal --logger "trx" --logger "console;verbosity=detailed" --results-directory ./TestResults
+        echo "✅ Integration tests completed"
+
+    - name: Test Summary
+      if: always()
+      run: |
+        echo "## Test Results Summary" >> $GITHUB_STEP_SUMMARY
+        if [ -f TestResults/*.trx ]; then
+          TOTAL=$(grep -o 'total="[0-9]*"' TestResults/*.trx | head -1 | grep -o '[0-9]*')
+          PASSED=$(grep -o 'passed="[0-9]*"' TestResults/*.trx | head -1 | grep -o '[0-9]*')
+          FAILED=$(grep -o 'failed="[0-9]*"' TestResults/*.trx | head -1 | grep -o '[0-9]*')
+          echo "- Total Tests: $TOTAL" >> $GITHUB_STEP_SUMMARY
+          echo "- Passed: ✅ $PASSED" >> $GITHUB_STEP_SUMMARY
+          echo "- Failed: ❌ $FAILED" >> $GITHUB_STEP_SUMMARY
+        else
+          echo "No test results found" >> $GITHUB_STEP_SUMMARY
+        fi
+
+    - name: Upload Test Results
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: test-results
+        path: TestResults/**/*.trx

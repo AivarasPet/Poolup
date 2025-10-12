@@ -1,0 +1,118 @@
+name: Test and Deploy
+
+on:
+  workflow_dispatch:  # Manual trigger only
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    name: Run Tests
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '8.0.x'
+
+    - name: Restore dependencies
+      run: dotnet restore CarPoolBackend/CarPool.IntegrationTests/CarPool.IntegrationTests.csproj
+
+    - name: Run Integration Tests
+      run: |
+        dotnet test CarPoolBackend/CarPool.IntegrationTests/CarPool.IntegrationTests.csproj --configuration Release --verbosity normal --logger "trx" --logger "console;verbosity=detailed" --results-directory ./TestResults
+        echo "✅ Integration tests completed"
+
+    - name: Test Summary
+      if: always()
+      run: |
+        echo "## Test Results Summary" >> $GITHUB_STEP_SUMMARY
+        if [ -f TestResults/*.trx ]; then
+          TOTAL=$(grep -o 'total="[0-9]*"' TestResults/*.trx | head -1 | grep -o '[0-9]*')
+          PASSED=$(grep -o 'passed="[0-9]*"' TestResults/*.trx | head -1 | grep -o '[0-9]*')
+          FAILED=$(grep -o 'failed="[0-9]*"' TestResults/*.trx | head -1 | grep -o '[0-9]*')
+          echo "- Total Tests: $TOTAL" >> $GITHUB_STEP_SUMMARY
+          echo "- Passed: ✅ $PASSED" >> $GITHUB_STEP_SUMMARY
+          echo "- Failed: ❌ $FAILED" >> $GITHUB_STEP_SUMMARY
+
+          if [ "$FAILED" != "0" ]; then
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "⚠️ **Tests failed! Deployment will be skipped.**" >> $GITHUB_STEP_SUMMARY
+            exit 1
+          fi
+        else
+          echo "No test results found" >> $GITHUB_STEP_SUMMARY
+          exit 1
+        fi
+
+    - name: Upload Test Results
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: test-results
+        path: TestResults/**/*.trx
+
+  deploy:
+    runs-on: ubuntu-latest
+    name: Deploy to Production
+    needs: test  # Only runs if tests pass
+
+    steps:
+      - name: Check Configuration
+        run: |
+          echo "🔍 Checking deployment configuration..."
+          if [ -z "${{ secrets.COOLIFY_WEBHOOK_URL }}" ]; then
+            echo "❌ ERROR: COOLIFY_WEBHOOK_URL secret is not configured"
+            echo "Please add COOLIFY_WEBHOOK_URL to repository secrets"
+            exit 1
+          fi
+          echo "✅ Configuration validated"
+
+      - name: Trigger Coolify Deployment
+        run: |
+          echo "🚀 Triggering deployment to production..."
+
+          RESPONSE=$(curl -s -w "\n%{http_code}" -X GET \
+            -H "Authorization: Bearer ${{ secrets.COOLIFY_WEBHOOK_SECRET }}" \
+            "${{ secrets.COOLIFY_WEBHOOK_URL }}")
+
+          HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
+          BODY=$(echo "$RESPONSE" | head -n-1)
+
+          echo "HTTP Status: $HTTP_CODE"
+          echo "Response: $BODY"
+
+          if [ "$HTTP_CODE" -ge 200 ] && [ "$HTTP_CODE" -lt 300 ]; then
+            echo "✅ Deployment triggered successfully!"
+          else
+            echo "❌ Deployment trigger failed with HTTP $HTTP_CODE"
+            exit 1
+          fi
+
+      - name: Deployment Summary
+        if: success()
+        run: |
+          echo "## 🎉 Deployment Triggered" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "✅ All tests passed!" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- **Triggered by:** ${{ github.actor }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Commit:** \`${{ github.sha }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- **Branch:** ${{ github.ref_name }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "🔗 Check deployment status in your [Coolify Dashboard](http://100.92.85.22:8000)" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "⏱️ The build and deployment process is now running on Coolify. Monitor the dashboard for progress." >> $GITHUB_STEP_SUMMARY
+
+      - name: Deployment Failed
+        if: failure()
+        run: |
+          echo "## ❌ Deployment Failed" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "The deployment trigger failed. Please check:" >> $GITHUB_STEP_SUMMARY
+          echo "1. COOLIFY_WEBHOOK_URL is correctly configured in repository secrets" >> $GITHUB_STEP_SUMMARY
+          echo "2. COOLIFY_WEBHOOK_SECRET is correct (if required)" >> $GITHUB_STEP_SUMMARY
+          echo "3. Coolify server is accessible" >> $GITHUB_STEP_SUMMARY
+          echo "4. The webhook URL is valid and active" >> $GITHUB_STEP_SUMMARY

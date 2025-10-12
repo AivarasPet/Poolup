@@ -1,0 +1,63 @@
+name: Restart Application
+
+on:
+  workflow_dispatch:  # Manual trigger only
+
+jobs:
+  restart:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check Configuration
+        run: |
+          echo "🔍 Checking restart configuration..."
+          if [ -z "${{ secrets.COOLIFY_WEBHOOK_URL }}" ]; then
+            echo "❌ ERROR: COOLIFY_WEBHOOK_URL secret is not configured"
+            echo "Please add COOLIFY_WEBHOOK_URL to repository secrets"
+            exit 1
+          fi
+          echo "✅ Configuration validated"
+
+      - name: Trigger Application Restart
+        run: |
+          echo "🔄 Triggering application restart..."
+
+          RESPONSE=$(curl -s -w "\n%{http_code}" -X GET \
+            -H "Authorization: Bearer ${{ secrets.COOLIFY_WEBHOOK_SECRET }}" \
+            "${{ secrets.COOLIFY_WEBHOOK_URL }}")
+
+          HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
+          BODY=$(echo "$RESPONSE" | head -n-1)
+
+          echo "HTTP Status: $HTTP_CODE"
+          echo "Response: $BODY"
+
+          if [ "$HTTP_CODE" -ge 200 ] && [ "$HTTP_CODE" -lt 300 ]; then
+            echo "✅ Application restart triggered successfully!"
+          else
+            echo "❌ Restart trigger failed with HTTP $HTTP_CODE"
+            exit 1
+          fi
+
+      - name: Restart Summary
+        if: success()
+        run: |
+          echo "## 🔄 Application Restart Triggered" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- **Triggered by:** ${{ github.actor }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Time:** $(date -u '+%Y-%m-%d %H:%M:%S UTC')" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "🔗 Check application status in your [Coolify Dashboard](http://100.92.85.22:8000)" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "⏱️ The application is restarting. This should complete in a few moments." >> $GITHUB_STEP_SUMMARY
+
+      - name: Restart Failed
+        if: failure()
+        run: |
+          echo "## ❌ Restart Failed" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "The restart trigger failed. Please check:" >> $GITHUB_STEP_SUMMARY
+          echo "1. COOLIFY_WEBHOOK_URL is correctly configured in repository secrets" >> $GITHUB_STEP_SUMMARY
+          echo "2. COOLIFY_WEBHOOK_SECRET is correct (if required)" >> $GITHUB_STEP_SUMMARY
+          echo "3. Coolify server is accessible" >> $GITHUB_STEP_SUMMARY
+          echo "4. The webhook URL is valid and active" >> $GITHUB_STEP_SUMMARY
