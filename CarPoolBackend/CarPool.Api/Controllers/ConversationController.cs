@@ -81,48 +81,59 @@ namespace CarPool.Api.Controllers
         }
 
         [HttpGet("{conversationId}/most-recent-valid-reservation")]
-        public async Task<ActionResult<MostRecentValidReservationDto?>> GetMostRecentValidReservation(int conversationId)
+        public async Task<ActionResult<PendingReservationsListDto>> GetMostRecentValidReservation(int conversationId)
         {
-            var reservation = await _tripReservationService.GetMostRecentValidReservationForConversationAsync(conversationId, _userTokenService.UserId);
-            
-            if (reservation == null)
+            var reservations = await _tripReservationService.GetMostRecentValidReservationForConversationAsync(conversationId, _userTokenService.UserId);
+
+            var reservationsList = reservations.ToList();
+            if (!reservationsList.Any())
             {
-                return NoContent();
+                return Ok(new PendingReservationsListDto { Reservations = new List<MostRecentValidReservationDto>() });
             }
 
-            // We need to get the trip details to build the response
             var tripService = HttpContext.RequestServices.GetRequiredService<ITripService>();
-            var tripView = await tripService.GetViewByIdAsync(reservation.TripId);
-            
-            if (tripView == null)
-            {
-                return NoContent();
-            }
+            var messageRepository = HttpContext.RequestServices.GetRequiredService<Carpool.Application.Interfaces.Repositories.IMessageRepository>();
 
-            // Get the message content if MessageId is set
-            string? messageContent = null;
-            if (reservation.MessageId > 0)
+            var result = new PendingReservationsListDto
             {
-                var messageRepository = HttpContext.RequestServices.GetRequiredService<Carpool.Application.Interfaces.Repositories.IMessageRepository>();
-                var message = await messageRepository.GetByIdAsync(reservation.MessageId);
-                messageContent = message?.Content;
-            }
+                Reservations = new List<MostRecentValidReservationDto>()
+            };
 
-            return Ok(new MostRecentValidReservationDto
+            foreach (var reservation in reservationsList)
             {
-                Id = reservation.Id,
-                Trip = new TripInfoDto
+                // Get trip details
+                var tripView = await tripService.GetViewByIdAsync(reservation.TripId);
+                if (tripView == null)
                 {
-                    Id = tripView.Preview.Id,
-                    Price = tripView.Preview.Price,
-                    Locations = tripView.Preview.Locations,
-                    DepartureTime = tripView.Preview.DepartureDate
-                },
-                Seats = reservation.Seats,
-                Message = messageContent,
-                Status = reservation.Status,
-                CreatedAt = reservation.ReservationDate
-            });
+                    continue;
+                }
+
+                // Get the message content if MessageId is set
+                string? messageContent = null;
+                if (reservation.MessageId > 0)
+                {
+                    var message = await messageRepository.GetByIdAsync(reservation.MessageId);
+                    messageContent = message?.Content;
+                }
+
+                result.Reservations.Add(new MostRecentValidReservationDto
+                {
+                    Id = reservation.Id,
+                    Trip = new TripInfoDto
+                    {
+                        Id = tripView.Preview.Id,
+                        Price = tripView.Preview.Price,
+                        Locations = tripView.Preview.Locations,
+                        DepartureTime = tripView.Preview.DepartureDate
+                    },
+                    Seats = reservation.Seats,
+                    Message = messageContent,
+                    Status = reservation.Status,
+                    CreatedAt = reservation.ReservationDate
+                });
+            }
+
+            return Ok(result);
         }
 
     }

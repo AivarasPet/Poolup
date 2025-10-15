@@ -141,12 +141,15 @@ public class ConversationsControllerTests : BaseIntegrationTest
         _client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", driverToken);
         var response = await _client.GetAsync($"/api/conversations/{conversationId}/most-recent-valid-reservation");
 
-        // Assert - Updated to match actual behavior
-        // The reservation might not be found due to conversation-reservation linking logic
-        response.StatusCode.Should().BeOneOf(HttpStatusCode.OK, HttpStatusCode.NoContent);
-        
-        // Note: The actual result depends on implementation details of the reservation service
-        // This test verifies the endpoint is accessible and returns a proper response structure
+        // Assert - Endpoint now returns a list of pending reservations
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var content = await response.Content.ReadAsStringAsync();
+        var result = JsonSerializer.Deserialize<JsonElement>(content, GetJsonOptions());
+
+        // Should have reservations property (array of reservations)
+        result.TryGetProperty("reservations", out var reservations).Should().BeTrue();
+        reservations.ValueKind.Should().Be(JsonValueKind.Array);
     }
 
     [Fact]
@@ -170,8 +173,39 @@ public class ConversationsControllerTests : BaseIntegrationTest
         var response = await _client.GetAsync("/api/conversations/99999/most-recent-valid-reservation");
 
         // Assert
-        // Should return NoContent when no valid reservation exists for the conversation
-        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        // Should return OK with empty list when no valid reservations exist for the conversation
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var content = await response.Content.ReadAsStringAsync();
+        var result = JsonSerializer.Deserialize<JsonElement>(content, GetJsonOptions());
+        result.GetProperty("reservations").GetArrayLength().Should().Be(0);
+    }
+
+    [Fact]
+    public async Task GetMostRecentValidReservation_ReturnsEmptyWhenNoReservationsExist()
+    {
+        // Arrange
+        var driverToken = await GetAuthTokenAsync("+37060000001");
+        var passengerToken = await GetAuthTokenAsync("+37060000002");
+
+        // Get user IDs and create conversation without any reservations
+        var userId2 = await GetCurrentUserIdAsync(passengerToken);
+        var conversationId = await CreateTestConversationAsync(driverToken, userId2, "Test conversation");
+
+        // Act - request reservations
+        _client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", driverToken);
+        var response = await _client.GetAsync($"/api/conversations/{conversationId}/most-recent-valid-reservation");
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var content = await response.Content.ReadAsStringAsync();
+        var result = JsonSerializer.Deserialize<JsonElement>(content, GetJsonOptions());
+
+        result.TryGetProperty("reservations", out var reservations).Should().BeTrue();
+
+        // Should return empty array when no pending reservations exist
+        reservations.ValueKind.Should().Be(JsonValueKind.Array);
     }
 
     // Helper methods

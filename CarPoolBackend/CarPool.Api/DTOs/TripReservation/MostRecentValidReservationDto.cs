@@ -13,6 +13,11 @@ namespace CarPool.Api.DTOs.TripReservation
         public DateTime CreatedAt { get; set; }
     }
 
+    public class PendingReservationsListDto
+    {
+        public List<MostRecentValidReservationDto> Reservations { get; set; } = new();
+    }
+
     public class TripInfoDto
     {
         public int Id { get; set; }
