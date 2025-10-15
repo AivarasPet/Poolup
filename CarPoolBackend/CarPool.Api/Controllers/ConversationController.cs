@@ -24,6 +24,8 @@ namespace CarPool.Api.Controllers
         private readonly ITripReservationService _tripReservationService;
         private readonly IMapper _mapper;
         private readonly IUserService _userService;
+        private readonly Carpool.Application.Interfaces.Repositories.IMessageRepository _messageRepository;
+        private readonly ITripService _tripService;
 
         public ConversationsController(
             IConversationService conversationService,
@@ -32,7 +34,9 @@ namespace CarPool.Api.Controllers
             IExternalEventProducer<Message> externalEventProducer,
             ITripReservationService tripReservationService,
             IMapper mapper,
-            IUserService userService)
+            IUserService userService,
+            Carpool.Application.Interfaces.Repositories.IMessageRepository messageRepository,
+            ITripService tripService)
         {
             _conversationService = conversationService;
             _userTokenService = userTokenService;
@@ -41,6 +45,8 @@ namespace CarPool.Api.Controllers
             _tripReservationService = tripReservationService;
             _mapper = mapper;
             _userService = userService;
+            _messageRepository = messageRepository;
+            _tripService = tripService;
         }
 
         [HttpGet]
@@ -81,59 +87,46 @@ namespace CarPool.Api.Controllers
         }
 
         [HttpGet("{conversationId}/most-recent-valid-reservation")]
-        public async Task<ActionResult<PendingReservationsListDto>> GetMostRecentValidReservation(int conversationId)
+        public async Task<ActionResult<MostRecentValidReservationDto?>> GetMostRecentValidReservation(int conversationId)
         {
-            var reservations = await _tripReservationService.GetMostRecentValidReservationForConversationAsync(conversationId, _userTokenService.UserId);
+            var reservation = await _tripReservationService.GetMostRecentValidReservationForConversationAsync(conversationId, _userTokenService.UserId);
 
-            var reservationsList = reservations.ToList();
-            if (!reservationsList.Any())
+            if (reservation == null)
             {
-                return Ok(new PendingReservationsListDto { Reservations = new List<MostRecentValidReservationDto>() });
+                return NoContent();
             }
 
-            var tripService = HttpContext.RequestServices.GetRequiredService<ITripService>();
-            var messageRepository = HttpContext.RequestServices.GetRequiredService<Carpool.Application.Interfaces.Repositories.IMessageRepository>();
+            // Get trip details
+            var tripView = await _tripService.GetViewByIdAsync(reservation.TripId);
 
-            var result = new PendingReservationsListDto
+            if (tripView == null)
             {
-                Reservations = new List<MostRecentValidReservationDto>()
-            };
-
-            foreach (var reservation in reservationsList)
-            {
-                // Get trip details
-                var tripView = await tripService.GetViewByIdAsync(reservation.TripId);
-                if (tripView == null)
-                {
-                    continue;
-                }
-
-                // Get the message content if MessageId is set
-                string? messageContent = null;
-                if (reservation.MessageId > 0)
-                {
-                    var message = await messageRepository.GetByIdAsync(reservation.MessageId);
-                    messageContent = message?.Content;
-                }
-
-                result.Reservations.Add(new MostRecentValidReservationDto
-                {
-                    Id = reservation.Id,
-                    Trip = new TripInfoDto
-                    {
-                        Id = tripView.Preview.Id,
-                        Price = tripView.Preview.Price,
-                        Locations = tripView.Preview.Locations,
-                        DepartureTime = tripView.Preview.DepartureDate
-                    },
-                    Seats = reservation.Seats,
-                    Message = messageContent,
-                    Status = reservation.Status,
-                    CreatedAt = reservation.ReservationDate
-                });
+                return NoContent();
             }
 
-            return Ok(result);
+            // Get the message content if MessageId is set
+            string? messageContent = null;
+            if (reservation.MessageId > 0)
+            {
+                var message = await _messageRepository.GetByIdAsync(reservation.MessageId);
+                messageContent = message?.Content;
+            }
+
+            return Ok(new MostRecentValidReservationDto
+            {
+                Id = reservation.Id,
+                Trip = new TripInfoDto
+                {
+                    Id = tripView.Preview.Id,
+                    Price = tripView.Preview.Price,
+                    Locations = tripView.Preview.Locations,
+                    DepartureTime = tripView.Preview.DepartureDate
+                },
+                Seats = reservation.Seats,
+                Message = messageContent,
+                Status = reservation.Status,
+                CreatedAt = reservation.ReservationDate
+            });
         }
 
     }

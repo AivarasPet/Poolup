@@ -134,7 +134,7 @@ namespace Infrastructure.Repositories
             return reservation == null ? null : TripReservationFactory.CreateFromActive(reservation);
         }
 
-        public async Task<IEnumerable<TripReservation>> GetMostRecentValidReservationForConversationAsync(int conversationId, int userId)
+        public async Task<TripReservation?> GetMostRecentValidReservationForConversationAsync(int conversationId, int userId)
         {
             // Get conversation participants once
             var conversationUserIds = await _dbContext.ConversationParticipant
@@ -142,16 +142,16 @@ namespace Infrastructure.Repositories
                 .Select(cp => cp.UserId)
                 .ToListAsync();
 
-            // Get all pending reservations for the conversation that involve the current user
-            var reservations = await _dbContext.ActiveTripReservation
+            // Get the most recent pending reservation for the conversation that involves the current user
+            var reservation = await _dbContext.ActiveTripReservation
                 .Include(r => r.Trip)
                 .Where(r => r.Status == ReservationStatus.Pending)
                 .Where(r => conversationUserIds.Contains(r.UserId) || conversationUserIds.Contains(r.Trip.DriverId))
                 .Where(r => r.UserId == userId || r.Trip.DriverId == userId)
                 .OrderByDescending(r => r.ReservationDate)
-                .ToListAsync();
+                .FirstOrDefaultAsync();
 
-            return reservations.Select(TripReservationFactory.CreateFromActive);
+            return reservation == null ? null : TripReservationFactory.CreateFromActive(reservation);
         }
     }
 }
