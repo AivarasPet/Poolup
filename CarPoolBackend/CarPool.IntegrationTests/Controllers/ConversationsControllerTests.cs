@@ -121,32 +121,41 @@ public class ConversationsControllerTests : BaseIntegrationTest
     }
 
     [Fact]
-    public async Task GetMostRecentValidReservation_WithValidConversationId_ReturnsReservation()
+    public async Task GetMostRecentValidReservation_WithValidConversationId_ReturnsOkOrNoContent()
     {
         // Arrange
         var driverToken = await GetAuthTokenAsync("+37060000001");
         var passengerToken = await GetAuthTokenAsync("+37060000002");
-        
+
         // Create a trip and reservation to have a valid conversation
         var tripId = await CreateTestTripAsync(driverToken);
         var reservationId = await CreateTestReservationAsync(passengerToken, tripId);
-        
+
         // Start a conversation about this reservation
         var userId1 = await GetCurrentUserIdAsync(driverToken);
         var userId2 = await GetCurrentUserIdAsync(passengerToken);
-        
+
         var conversationId = await CreateTestConversationAsync(driverToken, userId2, "Test conversation about reservation");
 
         // Act
         _client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", driverToken);
         var response = await _client.GetAsync($"/api/conversations/{conversationId}/most-recent-valid-reservation");
 
-        // Assert - Updated to match actual behavior
-        // The reservation might not be found due to conversation-reservation linking logic
+        // Assert - Endpoint should return success or no content
         response.StatusCode.Should().BeOneOf(HttpStatusCode.OK, HttpStatusCode.NoContent);
-        
-        // Note: The actual result depends on implementation details of the reservation service
-        // This test verifies the endpoint is accessible and returns a proper response structure
+
+        if (response.StatusCode == HttpStatusCode.OK)
+        {
+            var content = await response.Content.ReadAsStringAsync();
+            var result = JsonSerializer.Deserialize<JsonElement>(content, GetJsonOptions());
+
+            // Should have reservation properties
+            result.TryGetProperty("id", out _).Should().BeTrue();
+            result.TryGetProperty("trip", out _).Should().BeTrue();
+            result.TryGetProperty("seats", out _).Should().BeTrue();
+            result.TryGetProperty("status", out _).Should().BeTrue();
+            result.GetProperty("status").GetString().Should().Be("Pending");
+        }
     }
 
     [Fact]
@@ -160,7 +169,7 @@ public class ConversationsControllerTests : BaseIntegrationTest
     }
 
     [Fact]
-    public async Task GetMostRecentValidReservation_WithInvalidConversationId_ReturnsNotFound()
+    public async Task GetMostRecentValidReservation_WithInvalidConversationId_ReturnsNoContent()
     {
         // Arrange
         var token = await GetAuthTokenAsync("+37060000001");
@@ -170,7 +179,27 @@ public class ConversationsControllerTests : BaseIntegrationTest
         var response = await _client.GetAsync("/api/conversations/99999/most-recent-valid-reservation");
 
         // Assert
-        // Should return NoContent when no valid reservation exists for the conversation
+        // Should return NoContent when no valid reservations exist for the conversation
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+    }
+
+    [Fact]
+    public async Task GetMostRecentValidReservation_ReturnsNoContentWhenNoReservationsExist()
+    {
+        // Arrange
+        var driverToken = await GetAuthTokenAsync("+37060000001");
+        var passengerToken = await GetAuthTokenAsync("+37060000002");
+
+        // Get user IDs and create conversation without any reservations
+        var userId2 = await GetCurrentUserIdAsync(passengerToken);
+        var conversationId = await CreateTestConversationAsync(driverToken, userId2, "Test conversation");
+
+        // Act - request reservations
+        _client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", driverToken);
+        var response = await _client.GetAsync($"/api/conversations/{conversationId}/most-recent-valid-reservation");
+
+        // Assert
+        // Should return NoContent when no pending reservations exist
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
     }
 

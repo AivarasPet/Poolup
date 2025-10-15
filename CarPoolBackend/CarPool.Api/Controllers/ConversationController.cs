@@ -24,6 +24,8 @@ namespace CarPool.Api.Controllers
         private readonly ITripReservationService _tripReservationService;
         private readonly IMapper _mapper;
         private readonly IUserService _userService;
+        private readonly Carpool.Application.Interfaces.Repositories.IMessageRepository _messageRepository;
+        private readonly ITripService _tripService;
 
         public ConversationsController(
             IConversationService conversationService,
@@ -32,7 +34,9 @@ namespace CarPool.Api.Controllers
             IExternalEventProducer<Message> externalEventProducer,
             ITripReservationService tripReservationService,
             IMapper mapper,
-            IUserService userService)
+            IUserService userService,
+            Carpool.Application.Interfaces.Repositories.IMessageRepository messageRepository,
+            ITripService tripService)
         {
             _conversationService = conversationService;
             _userTokenService = userTokenService;
@@ -41,6 +45,8 @@ namespace CarPool.Api.Controllers
             _tripReservationService = tripReservationService;
             _mapper = mapper;
             _userService = userService;
+            _messageRepository = messageRepository;
+            _tripService = tripService;
         }
 
         [HttpGet]
@@ -84,16 +90,15 @@ namespace CarPool.Api.Controllers
         public async Task<ActionResult<MostRecentValidReservationDto?>> GetMostRecentValidReservation(int conversationId)
         {
             var reservation = await _tripReservationService.GetMostRecentValidReservationForConversationAsync(conversationId, _userTokenService.UserId);
-            
+
             if (reservation == null)
             {
                 return NoContent();
             }
 
-            // We need to get the trip details to build the response
-            var tripService = HttpContext.RequestServices.GetRequiredService<ITripService>();
-            var tripView = await tripService.GetViewByIdAsync(reservation.TripId);
-            
+            // Get trip details
+            var tripView = await _tripService.GetViewByIdAsync(reservation.TripId);
+
             if (tripView == null)
             {
                 return NoContent();
@@ -103,8 +108,7 @@ namespace CarPool.Api.Controllers
             string? messageContent = null;
             if (reservation.MessageId > 0)
             {
-                var messageRepository = HttpContext.RequestServices.GetRequiredService<Carpool.Application.Interfaces.Repositories.IMessageRepository>();
-                var message = await messageRepository.GetByIdAsync(reservation.MessageId);
+                var message = await _messageRepository.GetByIdAsync(reservation.MessageId);
                 messageContent = message?.Content;
             }
 

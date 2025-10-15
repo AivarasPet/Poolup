@@ -136,17 +136,16 @@ namespace Infrastructure.Repositories
 
         public async Task<TripReservation?> GetMostRecentValidReservationForConversationAsync(int conversationId, int userId)
         {
-            
             // Get conversation participants once
             var conversationUserIds = await _dbContext.ConversationParticipant
                 .Where(cp => cp.ConversationId == conversationId)
                 .Select(cp => cp.UserId)
                 .ToListAsync();
-            
-            // Simple query - we'll get trip details separately in the service layer
+
+            // Get the most recent pending reservation for the conversation that involves the current user
             var reservation = await _dbContext.ActiveTripReservation
-                .Include(r => r.Trip) // Only include trip for departure date check
-                .Where(r => r.Status != ReservationStatus.Declined && r.Status != ReservationStatus.Revoked)
+                .Include(r => r.Trip)
+                .Where(r => r.Status == ReservationStatus.Pending)
                 .Where(r => conversationUserIds.Contains(r.UserId) || conversationUserIds.Contains(r.Trip.DriverId))
                 .Where(r => r.UserId == userId || r.Trip.DriverId == userId)
                 .OrderByDescending(r => r.ReservationDate)
