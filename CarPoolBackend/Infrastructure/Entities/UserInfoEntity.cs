@@ -11,6 +11,5 @@ namespace Infrastructure.Entities
         public string? ProfileUrl { get; set; }
         public DateTime BirthDate { get; set; }
         public bool UserConfirmedInfo { get; set; } = false;
-        public string? PhotoUrl { get; set; }
     }
 }

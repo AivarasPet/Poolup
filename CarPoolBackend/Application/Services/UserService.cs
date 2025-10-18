@@ -71,7 +71,7 @@ namespace Carpool.Application.Services
                 }
 
                 // Delete user avatar photo if it exists
-                if (user.Info?.PhotoUrl != null)
+                if (user.Info?.ProfileUrl != null)
                 {
                     try
                     {
