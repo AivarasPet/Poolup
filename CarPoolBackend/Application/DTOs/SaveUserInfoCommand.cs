@@ -16,7 +16,7 @@ namespace Carpool.Application.DTOs
         
         [StringLength(500)]
         public string? ProfileUrl { get; set; }
-        
+
         [Required]
         public DateTime BirthDate { get; set; }
     }

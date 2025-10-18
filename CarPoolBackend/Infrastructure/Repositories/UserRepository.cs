@@ -90,7 +90,6 @@ namespace Infrastructure.Repositories
                     FirstName = userInfo.FirstName,
                     LastName = userInfo.LastName,
                     ProfileUrl = userInfo.ProfileUrl,
-                    PhotoUrl = userInfo.PhotoUrl,
                     BirthDate = userInfo.BirthDate,
                     UserConfirmedInfo = userInfo.UserConfirmedInfo
                 };
@@ -102,7 +101,6 @@ namespace Infrastructure.Repositories
                 existingEntity.FirstName = userInfo.FirstName;
                 existingEntity.LastName = userInfo.LastName;
                 existingEntity.ProfileUrl = userInfo.ProfileUrl;
-                existingEntity.PhotoUrl = userInfo.PhotoUrl;
                 existingEntity.BirthDate = userInfo.BirthDate;
                 existingEntity.UserConfirmedInfo = userInfo.UserConfirmedInfo;
 
@@ -163,7 +161,6 @@ namespace Infrastructure.Repositories
                                 FirstName = entity.Info.FirstName,
                                 LastName = entity.Info.LastName,
                                 ProfileUrl = entity.Info.ProfileUrl,
-                                PhotoUrl = entity.Info.PhotoUrl,
                                 BirthDate = entity.Info.BirthDate,
                                 UserConfirmedInfo = entity.Info.UserConfirmedInfo,
                             }
@@ -233,7 +230,6 @@ namespace Infrastructure.Repositories
                 userEntity.Info.FirstName = "Deleted";
                 userEntity.Info.LastName = "User";
                 userEntity.Info.ProfileUrl = null;
-                userEntity.Info.PhotoUrl = null;
             }
 
             // Clear sensitive information

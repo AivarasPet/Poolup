@@ -89,12 +89,12 @@ namespace CarPool.Api.Controllers
             foreach (var userId in userIds)
             {
                 var user = await _userService.GetByIdAsync(userId);
-                if (user?.Info?.PhotoUrl != null)
+                if (user?.Info?.ProfileUrl != null)
                 {
                     photos.Add(new UserPhotoDto
                     {
                         UserId = userId,
-                        PhotoUrl = user.Info.PhotoUrl
+                        PhotoUrl = user.Info.ProfileUrl
                     });
                 }
             }
@@ -106,15 +106,15 @@ namespace CarPool.Api.Controllers
         public async Task<IActionResult> GetImage(int id)
         {
             var user = await _userService.GetByIdAsync(id);
-            if (user?.Info?.PhotoUrl == null)
+            if (user?.Info?.ProfileUrl == null)
             {
                 return NotFound();
             }
 
             // If using external photo storage (like ImgBB), redirect to the external URL
-            if (user.Info.PhotoUrl.StartsWith("http"))
+            if (user.Info.ProfileUrl.StartsWith("http"))
             {
-                return Redirect(user.Info.PhotoUrl);
+                return Redirect(user.Info.ProfileUrl);
             }
 
             // For local file storage, serve the file data

@@ -623,11 +623,6 @@ namespace Carpool.Infrastructure.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("last_name");
 
-                    b.Property<string>("PhotoUrl")
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
-                        .HasColumnName("photo_url");
-
                     b.Property<string>("ProfileUrl")
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)")

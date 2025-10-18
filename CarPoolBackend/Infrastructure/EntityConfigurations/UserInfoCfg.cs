@@ -13,7 +13,6 @@ namespace Carpool.Infrastructure.EntityConfigurations
             builder.Property(i => i.FirstName).IsRequired().HasMaxLength(100);
             builder.Property(i => i.LastName).IsRequired().HasMaxLength(100);
             builder.Property(i => i.ProfileUrl).HasMaxLength(255);
-            builder.Property(i => i.PhotoUrl).HasMaxLength(255);
             builder.Property(i => i.BirthDate).IsRequired();
         }
     }
