@@ -14,6 +14,7 @@ namespace CarPool.Api.Controllers
 {
     [Route("api/user-photos")]
     [ApiController]
+    [Authorize]
     public class UserPhotoController(IPhotoStorageService photoStorageService, IUserService userService, IUserTokenService userTokenService) : ControllerBase
     {
         private readonly IPhotoStorageService _photoStorageService = photoStorageService;

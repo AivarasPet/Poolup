@@ -350,10 +350,10 @@ test_new_endpoints_no_auth() {
         return 1
     fi
     
-    # Test reviews without auth
+    # Test reviews without auth - this endpoint is public (AllowAnonymous)
     local reviews_status=$(curl -s -o /dev/null -w "%{http_code}" "$API_BASE/api/user-reviews/by-user/$user_id")
-    if [[ "$reviews_status" != "401" ]]; then
-        log_fail "Reviews should return 401 Unauthorized, got: $reviews_status"
+    if [[ "$reviews_status" != "200" ]]; then
+        log_fail "Reviews should return 200 OK (public endpoint), got: $reviews_status"
         return 1
     fi
     
