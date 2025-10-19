@@ -79,6 +79,28 @@ namespace CarPool.Api.Controllers
             }
         }
 
+
+        [HttpGet("by-trip/{tripId}")]
+        public async Task<IActionResult> GetByTripId(int tripId)
+        {
+            var reservation = await _tripReservationService.GetUserReservationForTripAsync(tripId, _userTokenService.UserId);
+
+            if (reservation == null)
+            {
+                return NotFound();
+            }
+
+            return Ok(new
+            {
+                id = reservation.Id,
+                tripId = reservation.TripId,
+                seats = reservation.Seats,
+                status = reservation.Status.ToString(),
+                reservationDate = reservation.ReservationDate,
+                userId = reservation.UserId
+            });
+        }
+
         [HttpPatch("{id}/status")]
         public async Task<IActionResult> UpdateStatus(int id, [FromBody] ReservationStatusUpdateDto statusUpdateDto)
         {

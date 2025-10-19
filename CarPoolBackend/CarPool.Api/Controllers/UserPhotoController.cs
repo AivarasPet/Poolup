@@ -60,7 +60,7 @@ namespace CarPool.Api.Controllers
                     await _userService.SaveInfoAsync(command);
                 }
 
-                return Ok();
+                return Ok(photoUrl);
             }
             catch (Exception)
             {

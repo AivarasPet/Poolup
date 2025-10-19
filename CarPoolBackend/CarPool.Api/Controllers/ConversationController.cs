@@ -75,10 +75,34 @@ namespace CarPool.Api.Controllers
                 return NotFound("User not found");
             }
 
+            // Get the last message for this conversation if it exists
+            MessageDto? lastMessage = null;
+            var lastMessageEntity = await _messageRepository.GetPagedMessagesAsync(new Carpool.Application.Queries.GetMessagesQuery
+            {
+                ConversationId = conversationId,
+                CurrentPage = 1,
+                PageSize = 1
+            }, _userTokenService.UserId);
+
+            if (lastMessageEntity.Items.Any())
+            {
+                var msg = lastMessageEntity.Items.First();
+                lastMessage = new MessageDto
+                {
+                    Id = msg.Id,
+                    Content = msg.Content,
+                    SenderId = msg.SenderId,
+                    MessageType = msg.MessageType,
+                    Timestamp = msg.Timestamp,
+                    ConversationId = msg.ConversationId,
+                    IsMine = msg.SenderId == _userTokenService.UserId
+                };
+            }
+
             var conversationDto = new ConversationListItemDto
             {
                 ConversationId = conversationId,
-                LastMessage = null,
+                LastMessage = lastMessage,
                 IsSeen = true,
                 UserPreview = _mapper.Map<UserPreviewDto>(userPreviewService)
             };
