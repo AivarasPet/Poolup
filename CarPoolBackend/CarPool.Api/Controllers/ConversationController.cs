@@ -111,13 +111,13 @@ namespace CarPool.Api.Controllers
         }
 
         [HttpGet("{conversationId}/most-recent-valid-reservation")]
-        public async Task<ActionResult<MostRecentValidReservationDto?>> GetMostRecentValidReservation(int conversationId)
+        public async Task<ActionResult<List<MostRecentValidReservationDto>>> GetMostRecentValidReservation(int conversationId)
         {
             var reservation = await _tripReservationService.GetMostRecentValidReservationForConversationAsync(conversationId, _userTokenService.UserId);
 
             if (reservation == null)
             {
-                return NoContent();
+                return Ok(new List<MostRecentValidReservationDto>());
             }
 
             // Get trip details
@@ -125,7 +125,7 @@ namespace CarPool.Api.Controllers
 
             if (tripView == null)
             {
-                return NoContent();
+                return Ok(new List<MostRecentValidReservationDto>());
             }
 
             // Get the message content if MessageId is set
@@ -136,7 +136,7 @@ namespace CarPool.Api.Controllers
                 messageContent = message?.Content;
             }
 
-            return Ok(new MostRecentValidReservationDto
+            var reservationDto = new MostRecentValidReservationDto
             {
                 Id = reservation.Id,
                 Trip = new TripInfoDto
@@ -150,7 +150,9 @@ namespace CarPool.Api.Controllers
                 Message = messageContent,
                 Status = reservation.Status,
                 CreatedAt = reservation.ReservationDate
-            });
+            };
+
+            return Ok(new List<MostRecentValidReservationDto> { reservationDto });
         }
 
     }
