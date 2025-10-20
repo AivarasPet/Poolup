@@ -141,20 +141,25 @@ public class ConversationsControllerTests : BaseIntegrationTest
         _client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", driverToken);
         var response = await _client.GetAsync($"/api/conversations/{conversationId}/most-recent-valid-reservation");
 
-        // Assert - Endpoint should return success or no content
-        response.StatusCode.Should().BeOneOf(HttpStatusCode.OK, HttpStatusCode.NoContent);
+        // Assert - Endpoint should return success with array
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
 
-        if (response.StatusCode == HttpStatusCode.OK)
+        var content = await response.Content.ReadAsStringAsync();
+        if (!content.Equals("[]"))
         {
-            var content = await response.Content.ReadAsStringAsync();
             var result = JsonSerializer.Deserialize<JsonElement>(content, GetJsonOptions());
 
+            // Should be an array with one element
+            result.ValueKind.Should().Be(JsonValueKind.Array);
+            result.GetArrayLength().Should().Be(1);
+
+            var reservation = result[0];
             // Should have reservation properties
-            result.TryGetProperty("id", out _).Should().BeTrue();
-            result.TryGetProperty("trip", out _).Should().BeTrue();
-            result.TryGetProperty("seats", out _).Should().BeTrue();
-            result.TryGetProperty("status", out _).Should().BeTrue();
-            result.GetProperty("status").GetString().Should().Be("Pending");
+            reservation.TryGetProperty("id", out _).Should().BeTrue();
+            reservation.TryGetProperty("trip", out _).Should().BeTrue();
+            reservation.TryGetProperty("seats", out _).Should().BeTrue();
+            reservation.TryGetProperty("status", out _).Should().BeTrue();
+            reservation.GetProperty("status").GetString().Should().Be("Pending");
         }
     }
 
@@ -179,12 +184,14 @@ public class ConversationsControllerTests : BaseIntegrationTest
         var response = await _client.GetAsync("/api/conversations/99999/most-recent-valid-reservation");
 
         // Assert
-        // Should return NoContent when no valid reservations exist for the conversation
-        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        // Should return OK with empty array when no valid reservations exist for the conversation
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var content = await response.Content.ReadAsStringAsync();
+        content.Should().Be("[]");
     }
 
     [Fact]
-    public async Task GetMostRecentValidReservation_ReturnsNoContentWhenNoReservationsExist()
+    public async Task GetMostRecentValidReservation_ReturnsEmptyArrayWhenNoReservationsExist()
     {
         // Arrange
         var driverToken = await GetAuthTokenAsync("+37060000001");
@@ -199,8 +206,10 @@ public class ConversationsControllerTests : BaseIntegrationTest
         var response = await _client.GetAsync($"/api/conversations/{conversationId}/most-recent-valid-reservation");
 
         // Assert
-        // Should return NoContent when no pending reservations exist
-        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        // Should return OK with empty array when no pending reservations exist
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var content = await response.Content.ReadAsStringAsync();
+        content.Should().Be("[]");
     }
 
     // Helper methods

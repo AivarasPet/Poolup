@@ -116,7 +116,7 @@ namespace Carpool.Application.Services
                 {
                     Id = messageId,
                     ConversationId = conversationId,
-                    Content = "",
+                    Content = ReservationStatus.Pending.ToString(),
                     MessageType = MessageType.TripReservation,
                     SenderId = _userTokenService.UserId,
                     Timestamp = DateTime.UtcNow,
@@ -190,7 +190,37 @@ namespace Carpool.Application.Services
             }
 
             tripReservation.Status = tripStatusUpdate.ReservationStatus;
-            await _activeTripReservationRepository.SaveAsync(tripReservation);
+
+            await _unitOfWork.BeginTransactionAsync();
+            try
+            {
+                await _activeTripReservationRepository.SaveAsync(tripReservation);
+
+                // Send status update message to conversation
+                int conversationId = await _conversationRepository.GetOrCreateConversationForTripReservationAsync(userId, tripReservation.TripId);
+
+                long messageId = _bigIntIdGenerator.CreateId();
+                Message message = new()
+                {
+                    Id = messageId,
+                    ConversationId = conversationId,
+                    Content = tripStatusUpdate.ReservationStatus.ToString(),
+                    MessageType = MessageType.TripReservation,
+                    SenderId = userId,
+                    Timestamp = DateTime.UtcNow,
+                };
+
+                await _externalEventProducer.ProduceEventAsync(ExternalEvent.UserMessage, message);
+
+                await _unitOfWork.CommitTransactionAsync();
+            }
+            catch (Exception ex)
+            {
+                await _unitOfWork.RollbackTransactionAsync();
+                _logger.LogError(ex, "Failed to update reservation status");
+                return ServiceResult<TripReservation>.Error(SystemErrorCodes.FailedToAddTripReservation);
+            }
+
             return ServiceResult<TripReservation>.Success(tripReservation);
         }
 
@@ -225,6 +255,23 @@ namespace Carpool.Application.Services
                 }
 
                 await _activeTripReservationRepository.SaveAsync(tripReservation);
+
+                // Send revoke message to conversation
+                int conversationId = await _conversationRepository.GetOrCreateConversationForTripReservationAsync(userId, tripReservation.TripId);
+
+                long messageId = _bigIntIdGenerator.CreateId();
+                Message message = new()
+                {
+                    Id = messageId,
+                    ConversationId = conversationId,
+                    Content = ReservationStatus.Revoked.ToString(),
+                    MessageType = MessageType.TripReservation,
+                    SenderId = userId,
+                    Timestamp = DateTime.UtcNow,
+                };
+
+                await _externalEventProducer.ProduceEventAsync(ExternalEvent.UserMessage, message);
+
                 await _unitOfWork.CommitTransactionAsync();
             }
             catch (Exception ex)
