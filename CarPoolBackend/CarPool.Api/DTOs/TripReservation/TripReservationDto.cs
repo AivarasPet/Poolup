@@ -1,15 +1,13 @@
-﻿using Carpool.Application.DTOs;
-using Carpool.Domain.Enum;
+﻿using Carpool.Domain.Enum;
 
 namespace CarPool.Api.DTOs.TripReservation
 {
-    public record TripReservationDto(
-        int Id,
-        TripInfoDto Trip,
-        int Seats,
-        string? Message,
-        ReservationStatus Status,
-        UserPreviewDto Driver,
-        DateTime CreatedAt
-    );
+    // Used for /trip-reservations/by-trip/{tripId}
+    // Corresponds to Flutter TripReservation class
+    public class SimpleTripReservationDto
+    {
+        public int Id { get; set; }
+        public int Seats { get; set; }
+        public ReservationStatus Status { get; set; }
+    }
 }
