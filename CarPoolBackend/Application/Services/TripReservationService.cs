@@ -59,7 +59,13 @@ namespace Carpool.Application.Services
                 )
             ).ToList();
 
-            if (reservations.Count > 0 && domainObject.Id != reservations[0].TripId)
+            // Check if user has an active reservation for this trip (exclude Revoked, Declined, Expired)
+            var activeReservation = reservations.FirstOrDefault(r =>
+                r.Status != ReservationStatus.Revoked &&
+                r.Status != ReservationStatus.Declined &&
+                r.Status != ReservationStatus.Expired);
+
+            if (activeReservation != null && domainObject.Id != activeReservation.TripId)
             {
                 return new ServiceResult<TripReservation>
                 {
