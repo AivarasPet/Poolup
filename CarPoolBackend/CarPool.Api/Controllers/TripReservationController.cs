@@ -81,7 +81,7 @@ namespace CarPool.Api.Controllers
 
 
         [HttpGet("by-trip/{tripId}")]
-        public async Task<IActionResult> GetByTripId(int tripId)
+        public async Task<ActionResult<TripReservationDto>> GetByTripId(int tripId)
         {
             var reservation = await _tripReservationService.GetUserReservationForTripAsync(tripId, _userTokenService.UserId);
 
@@ -90,14 +90,11 @@ namespace CarPool.Api.Controllers
                 return NotFound();
             }
 
-            return Ok(new
+            return Ok(new TripReservationDto
             {
-                id = reservation.Id,
-                tripId = reservation.TripId,
-                seats = reservation.Seats,
-                status = reservation.Status.ToString(),
-                reservationDate = reservation.ReservationDate,
-                userId = reservation.UserId
+                Id = reservation.Id,
+                Seats = reservation.Seats,
+                Status = reservation.Status
             });
         }
 

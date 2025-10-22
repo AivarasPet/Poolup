@@ -1,15 +1,12 @@
-﻿using Carpool.Application.DTOs;
-using Carpool.Domain.Enum;
+﻿using Carpool.Domain.Enum;
 
 namespace CarPool.Api.DTOs.TripReservation
 {
-    public record TripReservationDto(
-        int Id,
-        TripInfoDto Trip,
-        int Seats,
-        string? Message,
-        ReservationStatus Status,
-        UserPreviewDto Driver,
-        DateTime CreatedAt
-    );
+    // TripReservation - used for GET /trip-reservations/by-trip/{tripId}
+    public class TripReservationDto
+    {
+        public int Id { get; set; }
+        public int Seats { get; set; }
+        public ReservationStatus Status { get; set; }
+    }
 }
