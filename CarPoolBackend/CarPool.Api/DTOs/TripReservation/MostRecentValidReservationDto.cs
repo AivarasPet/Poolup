@@ -3,26 +3,20 @@ using Carpool.Domain.Enum;
 
 namespace CarPool.Api.DTOs.TripReservation
 {
+    // ChatReservation - used for GET /conversations/{conversationId}/most-recent-valid-reservation
     public class MostRecentValidReservationDto
     {
         public int Id { get; set; }
-        public TripInfoDto Trip { get; set; } = new();
         public int Seats { get; set; }
-        public string? Message { get; set; }
+        public int TripId { get; set; }
         public ReservationStatus Status { get; set; }
-        public DateTime CreatedAt { get; set; }
+        public DateTime DepartureDate { get; set; }
+        public List<TripLocationDto> Locations { get; set; } = new();
+        public bool IsMine { get; set; }
     }
 
     public class PendingReservationsListDto
     {
         public List<MostRecentValidReservationDto> Reservations { get; set; } = new();
-    }
-
-    public class TripInfoDto
-    {
-        public int Id { get; set; }
-        public double Price { get; set; }
-        public List<TripLocationDto> Locations { get; set; } = new();
-        public DateTime DepartureTime { get; set; }
     }
 }

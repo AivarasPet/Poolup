@@ -128,28 +128,15 @@ namespace CarPool.Api.Controllers
                 return Ok(new List<MostRecentValidReservationDto>());
             }
 
-            // Get the message content if MessageId is set
-            string? messageContent = null;
-            if (reservation.MessageId > 0)
-            {
-                var message = await _messageRepository.GetByIdAsync(reservation.MessageId);
-                messageContent = message?.Content;
-            }
-
             var reservationDto = new MostRecentValidReservationDto
             {
                 Id = reservation.Id,
-                Trip = new TripInfoDto
-                {
-                    Id = tripView.Preview.Id,
-                    Price = tripView.Preview.Price,
-                    Locations = tripView.Preview.Locations,
-                    DepartureTime = tripView.Preview.DepartureDate
-                },
                 Seats = reservation.Seats,
-                Message = messageContent,
+                TripId = reservation.TripId,
                 Status = reservation.Status,
-                CreatedAt = reservation.ReservationDate
+                DepartureDate = tripView.Preview.DepartureDate,
+                Locations = tripView.Preview.Locations,
+                IsMine = reservation.UserId == _userTokenService.UserId
             };
 
             return Ok(new List<MostRecentValidReservationDto> { reservationDto });

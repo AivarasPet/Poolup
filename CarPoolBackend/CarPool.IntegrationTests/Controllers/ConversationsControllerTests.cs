@@ -154,11 +154,14 @@ public class ConversationsControllerTests : BaseIntegrationTest
             result.GetArrayLength().Should().Be(1);
 
             var reservation = result[0];
-            // Should have reservation properties
+            // Should have ChatReservation properties
             reservation.TryGetProperty("id", out _).Should().BeTrue();
-            reservation.TryGetProperty("trip", out _).Should().BeTrue();
             reservation.TryGetProperty("seats", out _).Should().BeTrue();
+            reservation.TryGetProperty("tripId", out _).Should().BeTrue();
             reservation.TryGetProperty("status", out _).Should().BeTrue();
+            reservation.TryGetProperty("departureDate", out _).Should().BeTrue();
+            reservation.TryGetProperty("locations", out _).Should().BeTrue();
+            reservation.TryGetProperty("isMine", out _).Should().BeTrue();
             reservation.GetProperty("status").GetString().Should().Be("Pending");
         }
     }
