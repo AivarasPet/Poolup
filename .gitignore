@@ -365,8 +365,8 @@ FodyWeavers.xsd
 # ASP.NET Core development settings with sensitive data
 appsettings.Development.json
 appsettings.Local.json
+appsettings.json
 appsettings.*.json
-!appsettings.json
 
 # Claude Code documentation
 CLAUDE.md
