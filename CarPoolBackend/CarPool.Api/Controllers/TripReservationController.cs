@@ -87,7 +87,7 @@ namespace CarPool.Api.Controllers
 
             if (reservation == null)
             {
-                return NotFound();
+                return Ok(null);
             }
 
             return Ok(new TripReservationDto
