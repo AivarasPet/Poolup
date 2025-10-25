@@ -59,7 +59,13 @@ namespace Carpool.Application.Services
                 )
             ).ToList();
 
-            if (reservations.Count > 0 && domainObject.Id != reservations[0].TripId)
+            // Only block if there's an active reservation (not revoked, declined, or expired)
+            var activeReservation = reservations.FirstOrDefault(r => 
+                r.Status != ReservationStatus.Revoked && 
+                r.Status != ReservationStatus.Declined && 
+                r.Status != ReservationStatus.Expired);
+
+            if (activeReservation != null && domainObject.Id != activeReservation.Id)
             {
                 return new ServiceResult<TripReservation>
                 {
@@ -297,7 +303,11 @@ namespace Carpool.Application.Services
                 UserId = userId
             });
 
-            return reservations.FirstOrDefault();
+            // Return only active reservations (not revoked, declined, or expired)
+            return reservations.FirstOrDefault(r => 
+                r.Status != ReservationStatus.Revoked && 
+                r.Status != ReservationStatus.Declined && 
+                r.Status != ReservationStatus.Expired);
         }
     }
 }
