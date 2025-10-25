@@ -11,5 +11,8 @@ namespace Carpool.Application.Interfaces.Repositories
         Task<IEnumerable<TripReservation>> SearchAsync(GetTripReservationsQuery predicate);
         Task<TripReservationViewServiceDto?> GetViewByIdAsync(int id);
         Task<TripReservation?> GetMostRecentValidReservationForConversationAsync(int conversationId, int userId);
+
+        Task<IEnumerable<TripReservation>> ExpireReservationsByUserIdAsync(int userId);
+        Task<IEnumerable<TripReservation>> ExpireReservationsByTripIdAsync(int tripId);
     }
 }

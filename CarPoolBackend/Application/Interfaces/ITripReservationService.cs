@@ -12,5 +12,7 @@ namespace Carpool.Application.Interfaces
         public Task<TripReservation?> GetMostRecentValidReservationForConversationAsync(int conversationId, int userId);
 
         Task<TripReservation?> GetUserReservationForTripAsync(int tripId, int userId);
+        Task ExpireReservationsForUserAsync(int userId);
+        Task ExpireReservationsForTripAsync(int tripId);
     }
 }

@@ -17,23 +17,30 @@ namespace Carpool.Application.Services
         private readonly ICarRepository _carRepository;
         private readonly IUserTokenService _userTokenService;
         private readonly IWebCache _webCache;
+        private readonly ITripReservationService _tripReservationService;
 
         public TripService(
-            IActiveTripRepository activeTripRepository, 
+            IActiveTripRepository activeTripRepository,
             IActiveTripReservationRepository activeTripReservationRepository,
-            IUserTokenService userTokenService, 
-            IWebCache webCache, 
-            ICarRepository carRepository)
+            IUserTokenService userTokenService,
+            IWebCache webCache,
+            ICarRepository carRepository,
+            ITripReservationService tripReservationService)
         {
             _userTokenService = userTokenService;
             _activeTripRepository = activeTripRepository;
             _activeTripReservationRepository = activeTripReservationRepository;
             _webCache = webCache;
             _carRepository = carRepository;
+            _tripReservationService = tripReservationService;
         }
 
         public async Task DeleteAsync(int id, int userId)
-            => await _activeTripRepository.DeleteAsync(id, userId); 
+        {
+            // TODO: consider doing a transaction here
+            await _tripReservationService.ExpireReservationsForTripAsync(id);
+            await _activeTripRepository.DeleteAsync(id, userId);
+        } 
 
         public async Task<TripViewDto?> GetViewByIdAsync(int id) => await _activeTripRepository.GetViewByIdAsync(id, _userTokenService.UserId);
 
