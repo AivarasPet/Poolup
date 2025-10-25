@@ -153,5 +153,56 @@ namespace Infrastructure.Repositories
 
             return reservation == null ? null : TripReservationFactory.CreateFromActive(reservation);
         }
+
+        public async Task<IEnumerable<TripReservation>> ExpireReservationsByUserIdAsync(int userId)
+        {
+            // Load entities WITH tracking (default behavior when not using AsNoTracking)
+            var entities = await _dbContext.ActiveTripReservation
+                .Where(r => r.UserId == userId && r.Status != ReservationStatus.Expired)
+                .ToListAsync();
+
+            if (!entities.Any())
+                return Enumerable.Empty<TripReservation>();
+
+            // Create domain objects from current state BEFORE expiring
+            var domainObjects = entities.Select(TripReservationFactory.CreateFromActive).ToList();
+
+            // Update entity status (entities are tracked by EF)
+            foreach (var entity in entities)
+            {
+                entity.Status = ReservationStatus.Expired;
+                _dbContext.Entry(entity).State = EntityState.Modified;
+            }
+
+            // Save changes to database
+            await _dbContext.SaveChangesAsync();
+            return domainObjects;
+        }
+
+        public async Task<IEnumerable<TripReservation>> ExpireReservationsByTripIdAsync(int tripId)
+        {
+            // Load entities WITH tracking (default behavior when not using AsNoTracking)
+            var entities = await _dbContext.ActiveTripReservation
+                .Where(r => r.TripId == tripId && r.Status != ReservationStatus.Expired)
+                .ToListAsync();
+
+            if (!entities.Any())
+                return Enumerable.Empty<TripReservation>();
+
+            // Create domain objects from current state BEFORE expiring
+            var domainObjects = entities.Select(TripReservationFactory.CreateFromActive).ToList();
+
+            // Update entity status (entities are tracked by EF)
+            foreach (var entity in entities)
+            {
+                entity.Status = ReservationStatus.Expired;
+                _dbContext.Entry(entity).State = EntityState.Modified;
+            }
+
+            // Save changes to database
+            await _dbContext.SaveChangesAsync();
+            return domainObjects;
+        }
+
     }
 }

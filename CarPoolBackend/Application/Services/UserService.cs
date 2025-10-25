@@ -18,17 +18,26 @@ namespace Carpool.Application.Services
         private readonly IPhotoStorageService _photoStorageService;
         private readonly ILogger<UserService> _logger;
         private readonly IMapper _mapper;
+        private readonly ITripReservationService _tripReservationService;
+        private readonly IActiveTripRepository _activeTripRepository;
+        private readonly ITripService _tripService;
 
         public UserService(
             IUserRepository userRepository,
             IPhotoStorageService photoStorageService,
             ILogger<UserService> logger,
-            IMapper mapper)
+            IMapper mapper,
+            ITripReservationService tripReservationService,
+            IActiveTripRepository activeTripRepository,
+            ITripService tripService)
         {
             _userRepository = userRepository;
             _photoStorageService = photoStorageService;
             _logger = logger;
             _mapper = mapper;
+            _tripReservationService = tripReservationService;
+            _activeTripRepository = activeTripRepository;
+            _tripService = tripService;
         }
 
         public async Task<IEnumerable<User>> SearchAsync(GetUsersQuery predicate)
@@ -58,6 +67,7 @@ namespace Carpool.Application.Services
 
         public async Task<ServiceResult<bool>> SoftDeleteUserAsync(int userId)
         {
+            // TODO: consider doing a transaction here
             try
             {
                 _logger.LogInformation("Starting soft deletion for user {UserId}", userId);
@@ -84,6 +94,28 @@ namespace Carpool.Application.Services
                         // Continue with user deletion even if photo deletion fails
                     }
                 }
+
+                // Delete all trips owned by the user (which will expire reservations for those trips)
+                var userTrips = await _activeTripRepository.GetUserUpcomingTripsAsync(userId);
+                _logger.LogInformation("Found {Count} trips to delete for user {UserId}", userTrips.Count, userId);
+
+                foreach (var trip in userTrips)
+                {
+                    try
+                    {
+                        await _tripService.DeleteAsync(trip.TripId, userId);
+                        _logger.LogInformation("Deleted trip {TripId} for user {UserId}", trip.TripId, userId);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError(ex, "Failed to delete trip {TripId} for user {UserId}", trip.TripId, userId);
+                        // Continue deleting other trips even if one fails
+                    }
+                }
+
+                // Expire user's reservations
+                await _tripReservationService.ExpireReservationsForUserAsync(userId);
+
 
                 // Perform soft deletion
                 var deletionResult = await _userRepository.SoftDeleteAsync(userId);

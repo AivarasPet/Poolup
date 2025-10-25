@@ -309,5 +309,71 @@ namespace Carpool.Application.Services
                 r.Status != ReservationStatus.Declined && 
                 r.Status != ReservationStatus.Expired);
         }
+
+
+        public async Task ExpireReservationsForUserAsync(int userId)
+        {
+            _logger.LogInformation("Expiring reservations for user {UserId}", userId);
+
+            // Expire reservations and get the expired ones for Kafka messages
+            var expiredReservations = (await _activeTripReservationRepository.ExpireReservationsByUserIdAsync(userId)).ToList();
+
+            _logger.LogInformation("Found {Count} reservations to expire for user {UserId}", expiredReservations.Count, userId);
+
+            if (!expiredReservations.Any())
+                return;
+
+            // Send Kafka messages after DB updates (fire-and-forget, no transaction needed)
+            foreach (var reservation in expiredReservations)
+            {
+                await SendExpirationMessageAsync(reservation);
+            }
+
+            _logger.LogInformation("Expired {Count} reservations for user {UserId}", expiredReservations.Count, userId);
+        }
+
+        public async Task ExpireReservationsForTripAsync(int tripId)
+        {
+            // Expire reservations and get the expired ones for Kafka messages
+            var expiredReservations = (await _activeTripReservationRepository.ExpireReservationsByTripIdAsync(tripId)).ToList();
+            
+            if (!expiredReservations.Any())
+                return;
+
+            // Send Kafka messages after DB updates (fire-and-forget, no transaction needed)
+            foreach (var reservation in expiredReservations)
+            {
+                await SendExpirationMessageAsync(reservation);
+            }
+        }
+
+        private async Task SendExpirationMessageAsync(TripReservation reservation)
+        {
+            try
+            {
+                int conversationId = await _conversationRepository.GetOrCreateConversationForTripReservationAsync(
+                    reservation.UserId,
+                    reservation.TripId
+                );
+
+                long messageId = _bigIntIdGenerator.CreateId();
+                Message message = new()
+                {
+                    Id = messageId,
+                    ConversationId = conversationId,
+                    Content = ReservationStatus.Expired.ToString(),
+                    MessageType = MessageType.TripReservation,
+                    SenderId = reservation.UserId,
+                    Timestamp = DateTime.UtcNow,
+                };
+
+                await _externalEventProducer.ProduceEventAsync(ExternalEvent.UserMessage, message);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to send expiration message for reservation {ReservationId}", reservation.Id);
+                // Don't throw - Kafka message sending shouldn't block the operation
+            }
+        }
     }
 }
