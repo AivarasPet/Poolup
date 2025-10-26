@@ -19,5 +19,7 @@ namespace Carpool.Application.DTOs
 
         [Required]
         public DateTime BirthDate { get; set; }
+
+        public bool? ProfileUrlOverrideOnLogin { get; set; }
     }
 }

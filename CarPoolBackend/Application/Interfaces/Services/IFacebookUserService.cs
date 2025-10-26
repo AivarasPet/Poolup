@@ -7,6 +7,7 @@ namespace Carpool.Application.Interfaces.Services
     {
         public int UserId { get; set; }
         public bool IsNewUser { get; set; }
+        public bool ProfileUrlOverrideOnLogin { get; set; }
     }
 
     public interface IFacebookUserService

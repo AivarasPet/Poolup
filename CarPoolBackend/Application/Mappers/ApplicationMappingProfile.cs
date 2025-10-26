@@ -9,7 +9,9 @@ namespace Carpool.Application.Mappers
         public ApplicationMappingProfile()
         {
             // Command DTOs to Domain Models
-            CreateMap<SaveUserInfoCommand, UserInfo>();
+            CreateMap<SaveUserInfoCommand, UserInfo>()
+                .ForMember(dest => dest.ProfileUrlOverrideOnLogin,
+                    opt => opt.MapFrom(src => src.ProfileUrlOverrideOnLogin ?? true));
             CreateMap<SaveCarCommand, Car>();
             CreateMap<SendMessageCommand, Message>();
 

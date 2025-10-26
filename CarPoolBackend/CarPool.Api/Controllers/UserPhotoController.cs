@@ -48,15 +48,16 @@ namespace CarPool.Api.Controllers
 
                 // Update user info with photo URL
                 var user = await _userService.GetByIdAsync(userId);
-                if (user?.Info != null)
+                if (user != null)
                 {
                     var command = new Carpool.Application.DTOs.SaveUserInfoCommand
                     {
                         UserId = userId,
-                        FirstName = user.Info.FirstName,
-                        LastName = user.Info.LastName,
+                        FirstName = user.Info?.FirstName ?? "Unknown",
+                        LastName = user.Info?.LastName ?? "User",
                         ProfileUrl = photoUrl,
-                        BirthDate = user.Info.BirthDate
+                        BirthDate = user.Info?.BirthDate ?? DateTime.UtcNow.AddYears(-18),
+                        ProfileUrlOverrideOnLogin = false
                     };
                     await _userService.SaveInfoAsync(command);
                 }
