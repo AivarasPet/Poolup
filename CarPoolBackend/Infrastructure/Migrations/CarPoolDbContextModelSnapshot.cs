@@ -628,6 +628,12 @@ namespace Carpool.Infrastructure.Migrations
                         .HasColumnType("character varying(255)")
                         .HasColumnName("profile_url");
 
+                    b.Property<bool>("ProfileUrlOverrideOnLogin")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("profile_url_override_on_login");
+
                     b.Property<bool>("UserConfirmedInfo")
                         .HasColumnType("boolean")
                         .HasColumnName("user_confirmed_info");

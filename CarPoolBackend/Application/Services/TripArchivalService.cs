@@ -17,7 +17,7 @@ namespace Carpool.Application.Services
     {
         private readonly ITripArchivalRepository _tripArchivalRepository;
         private readonly ILogger<TripArchivalService> _logger;
-        
+
         // Zero grace period - archive trips immediately when departure date passes
         private readonly TimeSpan _defaultGracePeriod = TimeSpan.Zero;
 

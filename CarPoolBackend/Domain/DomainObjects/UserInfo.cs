@@ -15,5 +15,6 @@ namespace Carpool.Domain.DomainObjects
             }
         }
         public bool UserConfirmedInfo { get; set; } = false;
+        public bool ProfileUrlOverrideOnLogin { get; set; } = true;
     }
 }

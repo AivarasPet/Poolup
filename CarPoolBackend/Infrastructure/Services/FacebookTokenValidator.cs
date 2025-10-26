@@ -137,8 +137,11 @@ namespace Carpool.Infrastructure.Services
                 return ServiceResult<AuthResponse>.Error(userResult.ErrorCode!.Value);
             }
 
-            await _profilePictureService.UpdateProfilePictureIfNeededAsync(
-                userResult.Result!.UserId, userData.PictureUrl);
+            if (userResult.Result!.ProfileUrlOverrideOnLogin)
+            {
+                await _profilePictureService.UpdateProfilePictureIfNeededAsync(
+                    userResult.Result.UserId, userData.PictureUrl);
+            }
 
             var token = JwtUtils.GenerateJwtToken(userResult.Result.UserId.ToString(), jwtSecret);
             var authResponse = new AuthResponse(
@@ -187,8 +190,11 @@ namespace Carpool.Infrastructure.Services
                 return ServiceResult<AuthResponse>.Error(userResult.ErrorCode!.Value);
             }
 
-            await _profilePictureService.UpdateProfilePictureIfNeededAsync(
-                userResult.Result!.UserId, claims.PictureUrl);
+            if (userResult.Result!.ProfileUrlOverrideOnLogin)
+            {
+                await _profilePictureService.UpdateProfilePictureIfNeededAsync(
+                    userResult.Result.UserId, claims.PictureUrl);
+            }
 
             var token = JwtUtils.GenerateJwtToken(userResult.Result.UserId.ToString(), jwtSecret);
             var authResponse = new AuthResponse(

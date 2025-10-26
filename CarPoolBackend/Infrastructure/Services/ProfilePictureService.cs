@@ -38,7 +38,6 @@ namespace Carpool.Infrastructure.Services
                 var hasPhoto = await _photoStorageService.PhotoExistsAsync(userId);
                 if (hasPhoto)
                 {
-                    _logger.LogDebug("User {UserId} already has a profile photo, skipping update", userId);
                     return;
                 }
 

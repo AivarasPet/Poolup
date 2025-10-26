@@ -50,7 +50,8 @@ namespace Carpool.Application.Services
                 var result = new FacebookAuthResult
                 {
                     UserId = newUser.Id,
-                    IsNewUser = true
+                    IsNewUser = true,
+                    ProfileUrlOverrideOnLogin = true
                 };
 
                 _logger.LogInformation("Created new user from Facebook: {FacebookId}", facebookId);
@@ -58,6 +59,9 @@ namespace Carpool.Application.Services
             }
             else
             {
+                var existingUser = await _userRepository.GetByIdAsync(userId!.Value);
+                var profileUrlOverride = existingUser?.Info?.ProfileUrlOverrideOnLogin ?? true;
+
                 var updated = await UpdateExistingUserAsync(userId!.Value, email, firstName, lastName, birthDate);
                 if (updated)
                 {
@@ -71,7 +75,8 @@ namespace Carpool.Application.Services
                 var result = new FacebookAuthResult
                 {
                     UserId = userId!.Value,
-                    IsNewUser = false
+                    IsNewUser = false,
+                    ProfileUrlOverrideOnLogin = profileUrlOverride
                 };
 
                 return ServiceResult<FacebookAuthResult>.Success(result);
